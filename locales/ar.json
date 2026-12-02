@@ -194,5 +194,16 @@
   "product_card.row_price": "السعر",
   "product_card.row_brand": "العلامة التجارية",
   "product_card.row_rating": "التقييم",
-  "product_card.row_stock": "التوفر"
+  "product_card.row_stock": "التوفر",
+
+  "product_page.gallery": "صور المنتج",
+  "product_page.image_of": "الصورة {n} من {total}",
+  "product_page.video_n": "الفيديو {n}",
+  "product_page.model_n": "المجسم {n}",
+  "product_page.trust": "الشحن والخدمات",
+  "product_page.ship_note": "يُحسب وقت التسليم عند إتمام الطلب",
+  "product_page.pickup": "الاستلام من الفرع",
+  "product_page.pickup_note": "تختار الفرع عند إتمام الطلب",
+  "product_page.available": "متوفر للطلب الآن",
+  "product_page.pay_with": "الدفع بواسطة"
 }

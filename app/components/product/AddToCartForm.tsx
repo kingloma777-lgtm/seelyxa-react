@@ -100,7 +100,7 @@ function WeightAndSizeGuideSection({ product }: { product: Product }) {
           className={`center-between ${product.has_size_guide ? 'pb-5 mb-5 border-b-[1px]' : ''}`}
         >
           <b className="form-label rtl:space-x-reverse space-x-1">
-            <i className="sicon-luggage-cart"></i>
+            <i className="sicon-luggage-cart" aria-hidden="true"></i>
             <span>{t('pages.products.weight')}</span>
           </b>
           <span className="product-weight text-sm">{product.weight}</span>
@@ -110,7 +110,7 @@ function WeightAndSizeGuideSection({ product }: { product: Product }) {
         <>
           <div className="center-between">
             <b className="form-label rtl:space-x-reverse space-x-1">
-              <i className="sicon-pencil-ruler"></i>
+              <i className="sicon-pencil-ruler" aria-hidden="true"></i>
               <span>{t('pages.products.size_guides')}</span>
             </b>
             <SallaButton
@@ -120,7 +120,7 @@ function WeightAndSizeGuideSection({ product }: { product: Product }) {
               onClick={() => window.salla?.event?.dispatch('size-guide::open', String(product.id))}
             >
               {t('pages.products.show_size_guides')}
-              <i className="sicon-keyboard_arrow_left"></i>
+              <i className="sicon-keyboard_arrow_left" aria-hidden="true"></i>
             </SallaButton>
           </div>
           <SallaProductSizeGuide />
@@ -161,7 +161,10 @@ function AttachmentsSection({
                 onClick={() => onToggle(noteId)}
                 className={`btn-tab btn--collapse ${activeCollapse === noteId ? 'is-opened' : 'is-closed'}`}
               >
-                <i className="font-medium sicon-chat-conversation-alt rtl:ml-1.5 ltr:mr-1.5"></i>
+                <i
+                  className="font-medium sicon-chat-conversation-alt rtl:ml-1.5 ltr:mr-1.5"
+                  aria-hidden="true"
+                ></i>
                 <span className="fix-align">{t('pages.products.add_note')}</span>
               </button>
             )}
@@ -171,7 +174,10 @@ function AttachmentsSection({
                 onClick={() => onToggle(fileId)}
                 className={`btn-tab btn--collapse ${activeCollapse === fileId ? 'is-opened' : 'is-closed'}`}
               >
-                <i className="font-medium sicon-paperclip rtl:ml-1.5 ltr:mr-1.5"></i>
+                <i
+                  className="font-medium sicon-paperclip rtl:ml-1.5 ltr:mr-1.5"
+                  aria-hidden="true"
+                ></i>
                 <span className="fix-align">{t('pages.products.add_file')}</span>
               </button>
             )}
@@ -205,7 +211,7 @@ function AttachmentsSection({
                 >
                   <div className="product-option-uploader-placholder">
                     <span className="product-option-uploader-placholder-icon">
-                      <i className="sicon-camera"></i>
+                      <i className="sicon-camera" aria-hidden="true"></i>
                     </span>
                     <p className="profile-filepond-placholder-text">
                       {t('common.uploader.drag_and_drop')}

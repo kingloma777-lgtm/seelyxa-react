@@ -194,5 +194,16 @@
   "product_card.row_price": "Price",
   "product_card.row_brand": "Brand",
   "product_card.row_rating": "Rating",
-  "product_card.row_stock": "Availability"
+  "product_card.row_stock": "Availability",
+
+  "product_page.gallery": "Product photos",
+  "product_page.image_of": "Image {n} of {total}",
+  "product_page.video_n": "Video {n}",
+  "product_page.model_n": "3D model {n}",
+  "product_page.trust": "Shipping and services",
+  "product_page.ship_note": "Delivery time is calculated at checkout",
+  "product_page.pickup": "Pickup from store",
+  "product_page.pickup_note": "Choose the branch at checkout",
+  "product_page.available": "Available to order now",
+  "product_page.pay_with": "Pay with"
 }

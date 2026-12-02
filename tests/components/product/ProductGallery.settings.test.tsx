@@ -177,6 +177,68 @@ describe('ProductGallery layouts', () => {
   });
 });
 
+/* A colour / thumbnail option can carry its own photo. The options component
+   owns the selection and announces it on `salla.event`; the gallery only
+   mirrors it, and only when the picture IS one of this product's images. */
+describe('ProductGallery option images', () => {
+  const optionHandler = () => {
+    const on = (window as unknown as { salla: { event: { on: ReturnType<typeof vi.fn> } } })
+      .salla.event.on;
+    const call = on.mock.calls.find(([name]) => name === 'product-options::change');
+    return call?.[1] as ((event: unknown) => void) | undefined;
+  };
+
+  it('switches to the photo the chosen option points at', async () => {
+    const { container } = render(<ProductGallery product={product} />);
+    await waitFor(() => expect(optionHandler()).toBeTruthy());
+
+    act(() => optionHandler()?.({ detail: { detail: { image: 'https://cdn.test/3.webp' } } }));
+
+    await waitFor(() => expect(counter(container)?.textContent).toBe('3/4'));
+  });
+
+  it('matches the same asset across a query string', async () => {
+    const { container } = render(<ProductGallery product={product} />);
+    await waitFor(() => expect(optionHandler()).toBeTruthy());
+
+    act(() => optionHandler()?.({ detail: { detail: { image: 'https://cdn.test/2.webp?v=2' } } }));
+
+    await waitFor(() => expect(counter(container)?.textContent).toBe('2/4'));
+  });
+
+  it('leaves the gallery alone when the option image is not in it', async () => {
+    const { container } = render(<ProductGallery product={product} />);
+    await waitFor(() => expect(optionHandler()).toBeTruthy());
+    await waitFor(() => expect(counter(container)?.textContent).toBe('1/4'));
+
+    act(() => optionHandler()?.({ detail: { detail: { image: 'https://cdn.test/other.webp' } } }));
+
+    await waitFor(() => expect(counter(container)?.textContent).toBe('1/4'));
+  });
+
+  it('ignores a colour hex and an empty payload', async () => {
+    const { container } = render(<ProductGallery product={product} />);
+    await waitFor(() => expect(optionHandler()).toBeTruthy());
+
+    act(() => optionHandler()?.({ detail: { detail: { image: '#c0392b' } } }));
+    act(() => optionHandler()?.({ detail: {} }));
+
+    await waitFor(() => expect(counter(container)?.textContent).toBe('1/4'));
+  });
+
+  it('unsubscribes with the same handler on unmount', async () => {
+    const { unmount } = render(<ProductGallery product={product} />);
+    await waitFor(() => expect(optionHandler()).toBeTruthy());
+
+    unmount();
+
+    const off = (window as unknown as { salla: { event: { off: ReturnType<typeof vi.fn> } } })
+      .salla.event.off;
+    const call = off.mock.calls.find(([name]) => name === 'product-options::change');
+    expect(call?.[1]).toBe(optionHandler());
+  });
+});
+
 describe('ProductGallery thumbnails', () => {
   it('makes each thumb a keyboard-reachable control with its own name', async () => {
     const { container } = render(<ProductGallery product={product} />);

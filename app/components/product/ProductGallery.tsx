@@ -147,6 +147,12 @@ export function ProductGallery({ product, settings = PRODUCT_PAGE_DEFAULTS }: Pr
         ? [product.image]
         : [];
 
+  /* Read inside the option-change listener: the image list is rebuilt on every
+     render, and an effect keyed on it would unsubscribe and resubscribe each
+     time the page re-rendered. */
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
+
   const { posterUrl, hidePoster } = useSliderPoster(images[0]);
 
   const hasManyImages = images.length > 1;
@@ -184,6 +190,35 @@ export function ProductGallery({ product, settings = PRODUCT_PAGE_DEFAULTS }: Pr
     },
     [sliderId]
   );
+
+  /*
+   * A colour / thumbnail option that carries its own photo shows it.
+   *
+   * The platform emits `product-options::change` on `salla.event` with
+   * `{ option, detail, productId }` (documented on
+   * `/web-components/salla-product-options`), and `detail.image` is the chosen
+   * value's image URL — or its hex for a colour, which simply never matches a
+   * gallery URL, so no type check is needed. The switch only happens when that
+   * URL IS one of this product's images: an option picture we cannot place in
+   * the gallery would otherwise replace the main image with something the
+   * shopper cannot page through. The options component still owns the
+   * selection; this only mirrors its result onto the slider.
+   */
+  useEffect(() => {
+    const events = window.salla?.event;
+    if (!sliderReady || !events?.on) return;
+
+    const onOptionChange = (...args: unknown[]) => {
+      const event = args[0] as { detail?: { detail?: { image?: string } } } | undefined;
+      const url = event?.detail?.detail?.image;
+      if (typeof url !== 'string' || !/^(https?:)?\/\//.test(url)) return;
+      const index = imagesRef.current.findIndex((image) => sameImageUrl(image.url, url));
+      if (index >= 0) goToSlide(index);
+    };
+
+    events.on('product-options::change', onOptionChange);
+    return () => events.off?.('product-options::change', onOptionChange);
+  }, [goToSlide, sliderReady]);
 
   return (
     // Sticky only when there's nothing under the slider. `top-24` clears the
@@ -386,6 +421,19 @@ function imageLabel(
   return t('product_page.image_of', 'الصورة {n} من {total}')
     .replace('{n}', String(index + 1))
     .replace('{total}', String(total));
+}
+
+/** Two CDN URLs for the same asset can differ by query string or size segment. */
+function sameImageUrl(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const clean = (url: string) => {
+    try {
+      return new URL(url, 'https://x.invalid').pathname.replace(/\/+$/, '');
+    } catch {
+      return url.replace(/[?#].*$/, '').replace(/\/+$/, '');
+    }
+  };
+  return clean(a) === clean(b);
 }
 
 function galleryClassName(product: Product, first: ProductImage | undefined): string {
