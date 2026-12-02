@@ -88,7 +88,7 @@
        (engine `applyTheme`) — before that runs (SSR, first paint, early
        hydration) the property is unset and the pill would render with no
        background at all, i.e. invisible against the bar's own white. */
-    background: var(--color-primary, #9ca3af);
+    background: var(--color-accent, #9ca3af);
     color: var(--color-primary-reverse, #ffffff);
     padding: 0 10px;
   }
@@ -114,16 +114,16 @@
    "horizontal ellipsis" in icons.tsx), sized to read at the same visual
    weight as the 24px stroke icons beside it. */
 .mobile-bottom-bar__icon .sicon-ellipsis {
-  font-size: 22px;
-  line-height: 1;
+  font-size: calc(22px * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
 }
 
 .mobile-bottom-bar__label {
   @apply block overflow-hidden whitespace-nowrap font-semibold;
   max-width: 0;
   margin-inline-start: 0;
-  font-size: 14px;
-  line-height: 1;
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
   opacity: 0;
   transform: translateX(4px);
   /* deactivating: label fades + slides out quickly, then the pill collapses */
@@ -161,13 +161,13 @@
   border: 2px solid #ffffff;
   background: var(--mbb-badge-bg);
   color: var(--mbb-badge-text);
-  font-size: 10px;
-  line-height: 1;
+  font-size: calc(10px * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
   animation: mbb-badge-pop 0.28s ease;
 }
 
 .mobile-bottom-bar__item.is-active .mobile-bottom-bar__badge {
-  border-color: var(--color-primary, #9ca3af);
+  border-color: var(--color-accent, #9ca3af);
 }
 
 @keyframes mbb-badge-pop {
@@ -207,20 +207,8 @@
   }
 }
 
-/* The engine's default product-page "add to cart" bar (`04-components/product.scss`,
-   `.sticky-product-bar`) is also `position: fixed; bottom: 0`, at a far lower
-   z-index (2) than this bar (220) — it would render directly underneath ours,
-   covered and untappable, with `product.scss`'s own `pb-28` reserving space only
-   for its own height, not ours on top of it. Lift it clear of this bar's real
-   footprint (76px, matching the reservation above) and extend the page's reserved
-   space to match. A stopgap until `product.scss` gets its own theme-owned sticky
-   bar (a later PR in this split) with its own coordination. */
-@media (max-width: 767px) {
-  body.product-single.is-sticky-product-bar {
-    padding-bottom: calc(76px + 112px + var(--safe-bottom)) #{!important};
-  }
-
-  body.product-single .sticky-product-bar {
-    bottom: calc(76px + var(--safe-bottom)) #{!important};
-  }
-}
+/* The product page's buy bar used to be `position: fixed` from the first paint,
+   so this file had to lift it clear of the nav (and reserve 190px of page). The
+   bar now floats only after the buy area scrolls off the top — see
+   `04-components/product-page.scss` §5, which owns both the offset and the
+   space the bar leaves behind. Nothing to coordinate here any more. */

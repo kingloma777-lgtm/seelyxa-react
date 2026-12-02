@@ -21,7 +21,7 @@
         font-weight: normal;
         font-variant: normal;
         text-transform: none;
-        line-height: 1;
+        line-height: calc(1 * var(--line-scale, 1));
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         background: white;
@@ -31,7 +31,7 @@
         width: 20px;
         height: 20px;
         // color: ;
-        font-size: 14px;
+        font-size: calc(14px * var(--type-scale, 1));
         display: flex;
         justify-content: center;
         align-items: center;

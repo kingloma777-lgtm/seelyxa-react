@@ -8,9 +8,15 @@
   --font-main: var(--font-ar);
 }
 
-/* Apply fonts from Salla SDK if available */
+/* Apply fonts from Salla SDK if available.
+   `--font-body` is the merchant's `global_base_font` (written by
+   `storeSettings.globalVars()` on `<html>`); when it is absent — the default —
+   `var()` falls through to `--font-main`, which is the very variable Salla's
+   own typography panel writes. So an untouched panel computes exactly what it
+   computed before the setting existed, and the store's chosen face is never
+   overwritten by a theme default. */
 body {
-  font-family: var(--font-main);
+  font-family: var(--font-body, var(--font-main));
 }
 
 /* Reserve the scrollbar gutter on the viewport at all times. When a modal or
@@ -45,12 +51,20 @@ body.modal-is-open {
    scrollbar gutter). `clip` doesn't create a scroll container, so it won't
    affect the fixed header or vertical dropdowns.
 
-   `bg-white`: an ordinary browser tab's default canvas is white regardless, so
-   this never had to be explicit -- but the Themes Editor renders the storefront
-   inside an iframe whose own background shows through anywhere the page itself
-   doesn't paint one, which read as a grey/transparent flash behind every
-   section before its own background loaded. */
+   `background-color`: an ordinary browser tab's default canvas is white
+   regardless, so this never had to be explicit -- but the Themes Editor
+   renders the storefront inside an iframe whose own background shows through
+   anywhere the page itself doesn't paint one, which read as a grey/transparent
+   flash behind every section before its own background loaded.
+
+   It is a TOKEN and not `@apply bg-white` on purpose. The utility class put a
+   `html.dark .bg-white { … !important }` remap in the cascade, and an
+   `!important` declaration cannot be overridden by any selector — so the one
+   case that must repaint this sheet (a media page background, which needs it
+   transparent) could only win by shouting back with another `!important`.
+   Reading `--bg-store` directly keeps the same paint and removes the arms race;
+   `01-settings/background.scss` owns the two mode faces and the one exception. */
 .app-inner {
-  @apply bg-white;
+  background-color: var(--bg-store);
   overflow-x: clip;
 }

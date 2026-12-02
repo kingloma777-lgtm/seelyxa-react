@@ -292,8 +292,11 @@ describe('the global settings reach a real consumer', () => {
     expect(selia['--selia-radius']).toMatch(/^var\(--gs-radius,/);
     expect(selia['--selia-max']).toMatch(/^var\(--gs-container,/);
     expect(selia['--selia-pad']).toMatch(/^var\(--gs-gutter,/);
-    // the accent chain: merchant's global → Salla's own colour → Selia's default
-    expect(selia['--selia-accent']).toMatch(/^var\(--gs-accent,\s*var\(--color-primary,/);
+    // the accent chain is COLLAPSED into one token, not repeated per consumer:
+    // `--color-accent` already resolves merchant → Salla → theme (see
+    // `01-settings/global.scss`), so Selia reads that one name and nothing else.
+    expect(selia['--selia-accent']).toMatch(/^var\(--color-accent,/);
+    expect(selia['--selia-accent']).not.toContain('--gs-accent');
   });
 });
 

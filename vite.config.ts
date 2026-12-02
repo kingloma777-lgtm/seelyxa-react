@@ -82,6 +82,12 @@ export default defineConfig(async ({ command }) => {
 
   return {
   server: {
+    // QA harnesses write throwaway fixtures under the project root (scripts/.tmp-*,
+    // qa-shots). Vite watches them as source, so one 60-file background batch
+    // produced 60 full-page reloads. None of these paths are app source.
+    watch: {
+      ignored: ['**/.tmp*/**', '**/qa-shots/**', '**/_dist_prev*/**'],
+    },
     hmr: {
       // workerd on Windows can still die with a native "access violation" on a
       // cold render. `scripts/dev-local.cjs` restarts it and the next request

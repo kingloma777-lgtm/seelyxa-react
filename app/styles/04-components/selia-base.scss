@@ -25,7 +25,7 @@
      then the colour Salla writes from the dashboard, then Selia's own default.
      Three layers, one declaration — a block that wants its own accent still
      overrides this variable locally and nothing above it is copied down. */
-  --selia-accent: var(--gs-accent, var(--color-primary, #004956));
+  --selia-accent: var(--color-accent, #004956);
   /* the shared shell reads the store's layout settings before its own design */
   --selia-pad: var(--gs-gutter, clamp(16px, 4vw, 40px));
   --selia-max: var(--gs-container, 1320px);
@@ -78,7 +78,7 @@
 
 .selia__title {
   margin: 0;
-  font-size: clamp(1.35rem, 2.6vw, 2.35rem);
+  font-size: calc(clamp(1.35rem, 2.6vw, 2.35rem) * var(--type-scale, 1));
   /* the two heading roles: the merchant's face and weight reach all 34 ported
      blocks through these two tokens, and their defaults are the values this
      rule shipped with — 700, carried here rather than on `:root`, because the
@@ -86,7 +86,7 @@
      re-weighted whichever family did not own it */
   font-family: var(--font-heading);
   font-weight: var(--fw-heading, 700);
-  line-height: 1.3;
+  line-height: calc(1.3 * var(--line-scale, 1));
   letter-spacing: -0.01em;
   color: var(--ink-1);
   text-wrap: balance;
@@ -95,8 +95,8 @@
 .selia__subtitle {
   margin: 0;
   max-width: 62ch;
-  font-size: clamp(0.85rem, 1.05vw, 1.02rem);
-  line-height: 1.75;
+  font-size: calc(clamp(0.85rem, 1.05vw, 1.02rem) * var(--type-scale, 1));
+  line-height: calc(1.75 * var(--line-scale, 1));
   color: var(--ink-3);
   text-wrap: pretty;
 }
@@ -176,7 +176,7 @@
   border: 1px dashed var(--line-2);
   border-radius: var(--selia-radius);
   color: var(--ink-3);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--type-scale, 1));
   text-align: center;
 }
 

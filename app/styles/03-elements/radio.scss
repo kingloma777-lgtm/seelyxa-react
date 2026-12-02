@@ -21,7 +21,7 @@
         background-repeat: no-repeat;
         background-position: center;
         text-align: center;
-        line-height: 40px;
+        line-height: calc(40px * var(--line-scale, 1));
         box-shadow: 0 1px 3px 0 rgba(#000, 0.075);
 
         &::after {
@@ -35,11 +35,11 @@
           font-weight: normal;
           font-variant: normal;
           text-transform: none;
-          line-height: 1;
+          line-height: calc(1 * var(--line-scale, 1));
           -webkit-font-smoothing: antialiased;
           content: "\ea9d";
           color: #fff;
-          font-size: 20px;
+          font-size: calc(20px * var(--type-scale, 1));
           font-weight: bold;
         }
       }
@@ -80,8 +80,8 @@
   }
 
   &--icons {
-    font-size: 40px;
-    line-height: 42px;
+    font-size: calc(40px * var(--type-scale, 1));
+    line-height: calc(42px * var(--line-scale, 1));
 
     input[type="radio"] {
       + label {

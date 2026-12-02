@@ -50,6 +50,33 @@
   cursor: default;
 }
 
+/* The four controls are a hover affordance on a pointer device, not a toolbar
+   printed on every card. `focus-within` is what keeps them keyboard-reachable:
+   tabbing into a hidden button reveals the whole rail before the focus ring
+   lands on it. Touch has no hover, so the rail stays visible there. */
+@media (hover: hover) {
+  /* ONE CONTROL ALWAYS, THREE ON DEMAND. The heart is the only action a
+     shopper looks for before deciding, so it stays printed on the corner;
+     quick view, compare and similar products are hover affordances and arrive
+     with the pointer. Hiding the whole rail (what this used to do) left the
+     corner empty and made the wishlist — the most-used control — disappear. */
+  .pc-actions__btn:not(.pc-actions__btn--wish) {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .s-product-card-vertical:hover .pc-actions__btn:not(.pc-actions__btn--wish),
+  .s-product-card-vertical:focus-within .pc-actions__btn:not(.pc-actions__btn--wish) {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
 /* A FULL-WIDTH BAND OWNS THE STRIP THE RAIL LIVES IN. The tag is a band across
    the card's top edge, so the discs would otherwise sit ON it — a white heart on
    a white band has no edge at all, and on a coloured band it reads as a hole
@@ -115,7 +142,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
@@ -125,8 +152,8 @@
      (scale) carries the state, so the group never grows a second loud disc. */
   &.is-active {
     background: var(--pc-bg);
-    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-    color: var(--color-primary);
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    color: var(--color-accent);
   }
 }
 
@@ -144,8 +171,8 @@
   border-radius: 6px;
   background: color-mix(in srgb, var(--ink-1) 94%, transparent);
   color: var(--surface-1);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: calc(11px * var(--type-scale, 1));
+  line-height: calc(1.4 * var(--line-scale, 1));
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -173,8 +200,8 @@ html.dark .pc-actions__btn {
   color: var(--ink-1);
 
   &.is-active {
-    color: var(--color-primary);
-    border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
+    color: var(--color-accent);
+    border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   }
 }
 
@@ -328,7 +355,7 @@ html.dark .pc-actions__btn {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
@@ -374,7 +401,9 @@ html.dark .pc-actions__btn {
    The panel measures like the product page (1024px) and splits like it: the
    gallery on one side with its own arrows and page dots, the words and the
    price on the other, in the page's own order — category, name, price, the
-   merchant's opening lines, then the buy row at the floor of the column.
+   merchant's opening lines, then the real buy box. The reference's rhythm is
+   16px between major rows and boxes, 8px inside a chip or a control row, and
+   12px of padding in every raised box.
 
    THE CLOSE IS A TAB IN THE CORNER
    --------------------------------
@@ -389,7 +418,12 @@ html.dark .pc-actions__btn {
    off the radius ramp.
    ========================================================================== */
 
+/* The product-page box uses 6px corners on its option and price surfaces.
+   Derive that step from the ramp instead of inventing a seventh corner: the
+   panel then follows the merchant's radius setting with every other surface. */
 .pc-dialog.pc-quick {
+  --qv-box-radius: calc(var(--radius-xs) * 1.5);
+
   overflow: hidden;
 }
 
@@ -485,8 +519,8 @@ html.dark .pc-actions__btn {
 
 .pc-quick__monogram {
   font-family: var(--font-display);
-  font-size: 64px;
-  line-height: 1;
+  font-size: calc(64px * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
   color: color-mix(in srgb, var(--ink-1) 18%, transparent);
 }
 
@@ -519,11 +553,11 @@ html.dark .pc-actions__btn {
   }
 
   &:hover {
-    color: var(--color-primary);
+    color: var(--color-accent);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
@@ -563,22 +597,25 @@ html.dark .pc-actions__btn {
     opacity 0.2s;
 
   &[aria-current='true'] {
-    background: var(--color-primary);
+    background: var(--color-accent);
     opacity: 1;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
 
 /* ---------- the words ---------- */
 
+/* The reference's rhythm is one step: 16px between every major row, 8px
+   inside a chip or a control cluster. The old 12px blurred the description
+   into the price and the buy form into the copy above it. */
 .pc-quick__info {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -610,19 +647,20 @@ html.dark .pc-actions__btn {
   align-items: center;
   width: fit-content;
   max-width: 100%;
-  padding: 4px 10px;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--surface-1));
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--surface-1));
+  color: var(--color-accent);
   font-size: var(--fs-xs);
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--line-scale, 1));
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 
   &:hover {
-    background: color-mix(in srgb, var(--color-primary) 16%, var(--surface-1));
+    background: color-mix(in srgb, var(--color-accent) 16%, var(--surface-1));
   }
 }
 
@@ -649,7 +687,7 @@ html.dark .pc-actions__btn {
 
   .sicon-star2 {
     color: var(--pc-star, #c9a227);
-    font-size: 13px;
+    font-size: calc(13px * var(--type-scale, 1));
   }
 }
 
@@ -699,21 +737,21 @@ html.dark .pc-actions__btn {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
   /* saved to the wishlist: the store's own filled disc */
   &.is-active {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
+    border-color: var(--color-accent);
+    background: var(--color-accent);
     color: #fff;
   }
 
   /* the link was copied instead of shared */
   &.is-done {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
 }
 
@@ -723,7 +761,7 @@ html.dark .pc-actions__btn {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   font-size: var(--fs-lg);
   font-weight: 700;
@@ -744,11 +782,11 @@ html.dark .pc-actions__btn {
 .pc-quick__off {
   padding: 4px 8px;
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--surface-1));
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--surface-1));
+  color: var(--color-accent);
   font-size: var(--fs-xs);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--line-scale, 1));
 }
 
 .pc-quick__stock {
@@ -761,14 +799,16 @@ html.dark .pc-actions__btn {
   }
 }
 
-/* The merchant's opening lines, in the page's own grey block. Clamped: this is
-   a summary, and «التفاصيل الكاملة» is one line below it.
+/* The merchant's opening lines, in the product page's 12px grey block. The
+   reference gives this box the same surface, shadow and floor step as the
+   option and price boxes below it; the 16px that follows comes from the
+   column's own gap, not from a one-off margin.
    The padding sits on the BOX and the clamp on the text inside it — Chromium
    counts the clamp against the padding box, so a padded element shows a sliver
    of the line it just cut. */
 .pc-quick__desc {
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  border-radius: var(--qv-box-radius);
   background: var(--surface-2);
 }
 
@@ -785,26 +825,27 @@ html.dark .pc-actions__btn {
 
 /* ---------- the buy form, after the description ---------- */
 
-/* The column is as tall as the square photograph, so this block keeps the
-   floor: options, price and the buy row sit together at the bottom instead of
-   floating halfway down an empty column. */
+/* The reference runs straight on from the description: 16px between the
+   option box, the price box and the buy row, 8px down to the outlined link.
+   The earlier `margin-block-start: auto` pushed this block to the photograph's
+   floor and opened a dead band in a short column — the exact gap the product
+   page reference does not have. */
 .pc-quick__buy {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-block-start: auto;
+  gap: var(--space-2);
 }
 
 .pc-quick__buy-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
   margin: 0;
 }
 
 .pc-quick__options-box {
-  padding: 12px;
-  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  border-radius: var(--qv-box-radius);
   background: var(--surface-2);
 
   /* The wrapper arrives with the product page's card padding and paper. */
@@ -823,14 +864,15 @@ html.dark .pc-actions__btn {
 }
 
 /* The second price line is a label and its figures, not another sale banner:
-   the badges live in the headline row above the description. */
+   the badges live in the headline row above the description. The reference
+   paints it as the same 12px raised box as the options above it. */
 .pc-quick__price-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--qv-box-radius);
   background: var(--surface-2);
 }
 
@@ -844,7 +886,7 @@ html.dark .pc-actions__btn {
 .pc-quick__price-values {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   white-space: nowrap;
 }
 
@@ -864,10 +906,13 @@ html.dark .pc-actions__btn {
   color: var(--ink-2);
 }
 
+/* The stepper leads and the primary action takes the rest of the row — the
+   product page's own `justify-content: space-between` pair. */
 .pc-quick__buy-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .pc-quick__cta {
@@ -877,40 +922,47 @@ html.dark .pc-actions__btn {
   salla-add-product-button {
     display: block;
     width: 100%;
+    min-height: 48px;
   }
 
   .s-button-btn,
   .s-button-element {
-    border-radius: var(--radius-sm);
+    min-height: 48px;
+    border-radius: var(--qv-box-radius);
   }
 }
 
 /* Three selectors beat the shared `04-components/quantity-stepper.scss`, which
-   is imported AFTER this file. The stepper lives on the panel's own surfaces,
-   so the night mode never shows a white pill on a dark sheet. */
+   is imported AFTER this file. The reference uses a 48px square-edged stepper
+   with a 48px numeral, not the product card's 40px pill; the panel's own
+   surfaces keep night mode from showing a white pill on a dark sheet. */
 .pc-quick .pc-quick__qty {
   flex: 0 0 auto;
 
   .s-quantity-input-container {
-    height: 40px;
+    height: 48px;
     border-color: var(--line-1);
     background: var(--surface-1);
-    border-radius: var(--radius-full);
+    border-radius: var(--qv-box-radius);
   }
 
   .s-quantity-input-button {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 46px;
   }
 
   .s-quantity-input-input {
-    width: 32px;
+    width: 48px;
+    padding-inline: var(--space-2);
     color: var(--ink-1);
     background: transparent;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-bold);
+    line-height: calc(1.5 * var(--line-scale, 1));
   }
 
   .s-quantity-input-increase-button {
-    background: var(--color-primary);
+    background: var(--color-accent);
     color: var(--color-primary-reverse);
     fill: var(--color-primary-reverse);
   }
@@ -922,16 +974,45 @@ html.dark .pc-actions__btn {
   }
 }
 
+/* The reference closes the column with a full-width outlined door to the
+   product page, not a centred underlined aside. It stays inside the panel's
+   margins and shares the 6px step with the boxes above it. */
 .pc-quick__more {
-  align-self: center;
-  font-size: var(--fs-sm);
+  display: block;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line-1);
+  border-radius: var(--qv-box-radius);
+  background: var(--surface-1);
   color: var(--ink-2);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
 
-  &:hover {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (hover: hover) {
+  .pc-quick__more:hover {
+    background: var(--surface-2);
     color: var(--ink-1);
   }
+}
+
+/* All three boxes carry the reference's small neutral lift in daylight. At
+   night the surface step already separates them, and the ink-based shadow
+   ramp would turn into a white halo. */
+html:not(.dark) .pc-quick__desc,
+html:not(.dark) .pc-quick__options-box,
+html:not(.dark) .pc-quick__price-line {
+  box-shadow: var(--shadow-xs);
 }
 
 @media (min-width: 768px) {
@@ -1000,7 +1081,7 @@ html.dark .pc-actions__btn {
 
 .pc-similar__monogram {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: calc(32px * var(--type-scale, 1));
   color: color-mix(in srgb, var(--ink-1) 18%, transparent);
 }
 
@@ -1129,7 +1210,7 @@ html.dark .pc-actions__btn {
   padding: 7px 16px;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-primary);
+  background: var(--color-accent);
   color: var(--color-primary-reverse);
   font-family: var(--font-main);
   font-size: var(--fs-sm);
@@ -1143,7 +1224,7 @@ html.dark .pc-actions__btn {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 }
@@ -1235,7 +1316,7 @@ html.dark .pc-actions__btn {
 
 .pc-compare__monogram {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: calc(28px * var(--type-scale, 1));
   color: color-mix(in srgb, var(--ink-1) 18%, transparent);
 }
 
@@ -1299,7 +1380,7 @@ html.dark .pc-actions__btn {
 
   .sicon-star2 {
     color: var(--pc-star, #c9a227);
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale, 1));
   }
 }
 
@@ -1322,10 +1403,12 @@ html.dark .pc-actions__btn {
 /* ---------- motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .pc-actions,
   .pc-actions__btn,
   .pc-actions__btn::after,
   .pc-dialog,
   .pc-dialog__backdrop,
+  .pc-quick__more,
   .pc-similar__frame img {
     transition-duration: 1ms;
   }

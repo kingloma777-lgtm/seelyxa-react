@@ -123,13 +123,14 @@ describe('readProductCardSettings', () => {
   it('reads the image presentation: how the photo fills the plate, and where it is cut', () => {
     expect(readProductCardSettings({ product_card_img_fit: 'contain' }).imgFit).toBe('contain');
     expect(readProductCardSettings({ product_card_img_position: 'top' }).imgPosition).toBe('top');
-    /* the default is what the storefront has always painted — a new default
-       would re-frame every photo in every grid on upgrade */
+    /* The card's default is a 3:4 fashion frame cut from the top — the crop
+       keeps the collar, the sleeve and the waist, which is where a garment is
+       designed and where a model's face sits. `cover` is still the fill. */
     expect(readProductCardSettings(undefined).imgFit).toBe('cover');
-    expect(readProductCardSettings(undefined).imgPosition).toBe('center');
+    expect(readProductCardSettings(undefined).imgPosition).toBe('top');
     /* an unknown value falls back rather than reaching CSS as a broken keyword */
     expect(readProductCardSettings({ product_card_img_fit: 'stretch' }).imgFit).toBe('cover');
-    expect(readProductCardSettings({ product_card_img_position: 'left' }).imgPosition).toBe('center');
+    expect(readProductCardSettings({ product_card_img_position: 'left' }).imgPosition).toBe('top');
   });
 
   it('reads the hover choice, and falls back to the design on garbage', () => {
@@ -171,9 +172,10 @@ describe('productCardVars', () => {
     /* The store card's ratio block keys off `--pc-ar-pad` and the mega menu's
        media plate off `--pc-ar-num` — both derived here from ONE setting, so
        the two card contexts can never disagree about the merchant's ratio. */
-    const square = productCardVars(readProductCardSettings({}));
-    expect(square['--pc-ar-num']).toBe('1');
-    expect(square['--pc-ar-pad']).toBe('100%');
+    /* the shipped default is the fashion frame: 3:4 portrait, top-anchored */
+    const byDefault = productCardVars(readProductCardSettings({}));
+    expect(byDefault['--pc-ar-num']).toBe('0.75');
+    expect(byDefault['--pc-ar-pad']).toBe('133.3333%');
 
     const portrait = productCardVars(
       readProductCardSettings({ product_card_img_ratio: 'portrait' })
@@ -203,7 +205,7 @@ describe('productCardVars', () => {
 
     const byDefault = productCardVars(readProductCardSettings({}));
     expect(byDefault['--pc-img-fit']).toBe('cover');
-    expect(byDefault['--pc-img-pos']).toBe('center');
+    expect(byDefault['--pc-img-pos']).toBe('top');
     /* the shipped hover is the design's: the tile rises and the photo grows */
     expect(byDefault['--pc-hover-lift']).toBe('-4px');
     expect(byDefault['--pc-img-zoom']).toBe('1.045');

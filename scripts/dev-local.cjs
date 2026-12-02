@@ -37,6 +37,10 @@
  * Set SEELYXA_KEEP_PROXY=1 if this machine really needs an outbound proxy.
  * Set SEELYXA_NO_RETRY=1 to see the raw Vite failure on the first attempt.
  * Set SEELYXA_SKIP_DISK_CHECK=1 to skip the free-space preflight.
+ * The wrapper always points TMP/TEMP/TMPDIR at `<theme>/.tmp` on the project's
+ * drive, so the run never depends on the system temp drive.
+ * Set SEELYXA_TEMP_DIR to pick another temp directory, or SEELYXA_KEEP_TEMP=1
+ * to keep the shell's %TEMP% untouched.
  * Set SEELYXA_MIN_FREE_MB (default 2048) / SEELYXA_TRACE_STORE_CAP_MB
  * (default 256) to move the two thresholds.
  */
@@ -341,6 +345,63 @@ function checkDiskSpace() {
   process.exit(1);
 }
 
+/**
+ * A full temp drive is not a theme problem, and the user should not have to
+ * export TMP/TEMP/TMPDIR before every `salla theme preview`. The CLI spawns
+ * this wrapper with the shell's %TEMP% (C:, which is 100% full on this
+ * machine), so every CLI-driven run died in the preflight while the project's
+ * own drive had tens of gigabytes free.
+ *
+ * So this theme always runs on the project's own drive (D: here): temp files
+ * go to `<theme>/.tmp` and never to the system temp drive, whether or not C:
+ * has room. Every tool this dev server spawns (vite, wrangler, workerd) reads
+ * TMP/TEMP/TMPDIR, so setting them here covers the whole run.
+ *
+ * Set SEELYXA_TEMP_DIR to choose another directory, or SEELYXA_KEEP_TEMP=1 to
+ * keep the shell's %TEMP%. If the project drive itself has no room, the disk
+ * check below reports it instead of silently falling back to C:.
+ */
+const PROJECT_TEMP_DIR = path.join(root, '.tmp');
+
+function useTempDir(dir) {
+  process.env.TMP = dir;
+  process.env.TEMP = dir;
+  process.env.TMPDIR = dir;
+}
+
+function ensureTempSpace() {
+  if (process.env.SEELYXA_KEEP_TEMP === '1') return;
+
+  const dir = process.env.SEELYXA_TEMP_DIR || PROJECT_TEMP_DIR;
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+  } catch (error) {
+    console.error(
+      `[dev-local] cannot use ${dir} for temp files (${error.code ?? error.message}); ` +
+        `falling back to ${os.tmpdir()}.`
+    );
+    return;
+  }
+
+  const free = freeBytes(dir);
+  if (free === null || free >= MIN_FREE_BYTES) {
+    const systemTemp = os.tmpdir();
+    useTempDir(dir);
+    if (path.resolve(systemTemp) !== path.resolve(dir)) {
+      console.log(
+        `[dev-local] temp files: ${dir}` +
+          (free === null ? '' : ` (${formatBytes(free)} free on ${path.parse(dir).root})`)
+      );
+    }
+    return;
+  }
+
+  console.error(
+    `[dev-local] ${dir} has only ${formatBytes(free)} free — ` +
+      `${formatBytes(MIN_FREE_BYTES)} required for temp files.`
+  );
+}
+
 /** Clear workerd's unbounded local trace store when it outgrows the cap. */
 function capTraceStore() {
   if (!fs.existsSync(TRACE_STORE_DIR)) return;
@@ -363,6 +424,7 @@ function capTraceStore() {
 }
 
 async function preflight() {
+  ensureTempSpace();
   checkDiskSpace();
   capTraceStore();
 

@@ -278,13 +278,16 @@ describe('the real manifest', () => {
       }
     }
 
-    // 58 = 53 before «كارت المنتج في الميجا منيو» added the three card-colour
-    // OVERRIDES (`mega_card_bg` / `mega_card_image_bg` / `mega_card_ink`) and
-    // «إعدادات كارت المنتج» added the badge's own two faces
-    // (`product_card_badge_bg` / `product_card_badge_ink`). The number is pinned
-    // on purpose: a colour the panel cannot reach is a colour the merchant
-    // cannot change, so adding one must be a deliberate edit here.
-    expect(declared.size).toBe(58);
+    // 75 = 62 before the background system and the per-element surfaces:
+    //   +2  `global_bg_color` / `global_bg_color_dark`      (solid page)
+    //   +2  `global_bg_gradient_from` / `_to`               (gradient stops)
+    //   +1  `global_bg_pattern_color`                       (pattern ink)
+    //   +6  `global_surface_1..3_color` + `_color_dark`     (three surfaces)
+    //   +2  `global_muted_text_color` + `_color_dark`       (muted ink)
+    // The number is pinned on purpose: a colour the panel cannot reach is a
+    // colour the merchant cannot change, so adding one must be a deliberate
+    // edit here.
+    expect(declared.size).toBe(75);
     expect([...rowless]).toEqual(['ticker_rows.background', 'ticker_rows.color']);
     for (const id of declared) expect(collected.has(id)).toBe(!rowless.has(id));
     for (const id of collected) expect(declared.has(id)).toBe(true);

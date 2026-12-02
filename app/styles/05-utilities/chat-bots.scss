@@ -91,3 +91,19 @@ iframe.tawk-widget {
     }
   }
 }
+
+/* Product page: the buy bar floats in the same strip as a chat bubble (both sit
+   just above the mobile nav). The bubble only steps up while that bar is
+   actually floating — otherwise it would hang 100px off the floor for a bar that
+   is not there, which is what the rule above did unconditionally.
+   `:has()` reads the bar's own state, so no second switch has to be kept in sync
+   from JavaScript. */
+@media (max-width: 640px) {
+  body.product-single:has(.sticky-product-bar[data-floating='1']) {
+    [id^="gb-widget"],
+    iframe.tawk-widget,
+    #fb-root .fb_dialog iframe[data-testid="bubble_iframe"] {
+      bottom: calc(76px + var(--bar-h, 92px) + 20px + var(--safe-bottom, 0px)) !important;
+    }
+  }
+}

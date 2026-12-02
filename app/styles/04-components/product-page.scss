@@ -1,0 +1,948 @@
+/* =========================================================================
+   Product page — buy box, reading section, services strip, gallery chrome.
+
+   WHAT THIS SHEET IS
+   ------------------
+   The page-specific layer of the product route. It holds no palette and no
+   scale of its own: every colour is a role (`--ink-*`, `--surface-*`,
+   `--line-*`, `--color-accent`, `--danger-*`) and every size steps on the
+   global hooks (`--type-scale`, `--line-scale`, `--density`,
+   `--radius-scale`, `--motion-scale`). A merchant who changes the accent, the
+   font scale or the corner radius sees it here, on the same paint.
+
+   Each `var()` carries a fallback because `critical-product.scss` inlines this
+   sheet without `01-settings/tokens` — the first paint has the palette but not
+   the ramp, and a bare `var(--space-4)` would compute to nothing there.
+
+   Markup: `app/components/product/{ProductDetails,ProductDetailsPanel,
+   ProductTrust,ProductGallery,AddToCartForm}.tsx`.
+   ========================================================================= */
+
+/* Local aliases for the spacing and radius roles used more than once, so a
+   fallback is written once per role instead of once per rule. Type sizes are
+   written out in full at each use: `tests/styles/typography-scaling.test.ts`
+   requires every `font-size` / `line-height` to show its scale hook in the
+   declaration itself, and a Sass alias hides it. */
+$space-2: var(--space-2, 8px);
+$space-3: var(--space-3, 12px);
+$space-4: var(--space-4, 16px);
+$space-5: var(--space-5, 20px);
+$space-6: var(--space-6, 24px);
+$space-8: var(--space-8, 32px);
+$radius-sm: var(--radius-sm, 8px);
+$radius-md: var(--radius-md, 12px);
+$radius-lg: var(--radius-lg, 18px);
+$radius-full: var(--radius-full, 999px);
+$hairline: 1px solid var(--line-1, rgb(20 20 30 / 8%));
+$ease: var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+$motion: var(--motion-base, 280ms);
+
+/* =========================================================================
+   1. Gallery chrome — layout modes, the thumb rail, the position counter
+   ========================================================================= */
+
+.product-gallery__stage {
+  position: relative;
+}
+
+/* `under` is the shipped shape: the slider with its own thumb strip beneath.
+   `side` turns the stage into a row on `md`+ and prints the theme's own
+   vertical rail instead — real buttons, so a keyboard can reach them (the
+   engine's thumbs are divs driven by Swiper's own click handling). `dots`
+   drops thumbnails everywhere and leaves the pager as the only navigation. */
+.product-gallery[data-gallery='side'] {
+  .product-gallery__stage {
+    @media (min-width: 768px) {
+      display: flex;
+      align-items: flex-start;
+      gap: $space-3;
+    }
+
+    > salla-slider {
+      @media (min-width: 768px) {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+    }
+  }
+
+  /* The SSR poster is a copy of the first image over the slider skeleton —
+     it must not paint over the rail column beside it. */
+  @media (min-width: 768px) {
+    .product-gallery__poster {
+      inset-inline-start: calc(72px + #{$space-3});
+    }
+  }
+}
+
+.product-gallery__rail {
+  display: none;
+  gap: $space-2;
+  flex: 0 0 72px;
+  max-height: 480px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.product-gallery__rail-btn {
+  display: block;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-md;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--surface-2, #f5f7f9);
+  /* A hairline ring, thickening to the accent when selected — one property
+     change, so the state reads at a glance without a second frame. */
+  box-shadow: inset 0 0 0 1px var(--line-1, rgb(20 20 30 / 8%));
+  transition: box-shadow $motion $ease;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--line-2, rgb(20 20 30 / 16%));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent, #231f1e);
+    outline-offset: 2px;
+  }
+
+  &[aria-current='true'] {
+    box-shadow: inset 0 0 0 2px var(--color-accent, #231f1e);
+  }
+}
+
+/* `dots`: the pager is the navigation on every screen, not just on a phone. */
+.product-gallery[data-gallery='dots'] .details-slider .swiper-pagination {
+  @media (min-width: 768px) {
+    display: flex;
+  }
+}
+
+/* Position counter (`3/7`). A dark scrim on purpose: it sits on the product
+   photo, where no theme colour is guaranteed to be readable.
+
+   ANCHORED TO THE TOP, not the bottom. The thumbnail strip is slotted into
+   `salla-slider`, so it lives INSIDE the stage: the stage's bottom edge is the
+   strip's bottom edge, and a `inset-block-end` pill landed on the last
+   thumbnail (measured at 1440px: pill at y≈665, image ended at y≈630). The
+   stage's TOP edge is always the image's top edge in all three layouts, so the
+   overlay hangs from there and stacks under the calories badge when one exists. */
+.product-gallery__counter {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: $space-3;
+  inset-inline-end: $space-3;
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: $radius-full;
+  background: rgb(18 18 24 / 55%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  /* White on the scrim, not an ink role: the pill sits on the merchant's own
+     photo, where no surface token can guarantee contrast. `npm run audit:design`
+     reports this one literal; it is the only place in this sheet that has to be
+     a literal. */
+  color: #fff;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+  font-weight: var(--fw-medium, 500);
+  line-height: calc(1 * var(--line-scale, 1));
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+
+  /* A position reads left-to-right even in an Arabic page: `1/5`, never `5/1`.
+     `direction` (not `unicode-bidi` alone) also fixes the flex order, which is
+     what actually put the total first in RTL — but it must stay on this inner
+     box: on the pill it would also flip the pill's own logical insets. */
+  &-num {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    direction: ltr;
+  }
+
+  i {
+    font-style: normal;
+    opacity: 0.6;
+    padding-inline: 1px;
+  }
+}
+
+/* The calories disc owns the same corner (`inset-block-start/inline-end`), so
+   the counter moves below it rather than on top of it. Both offsets are the
+   disc's own (72px + `$space-4`), not a measurement. */
+.product-gallery__stage:has(.product-gallery__calories) .product-gallery__counter {
+  inset-block-start: calc(#{$space-4} + 72px + #{$space-2});
+}
+
+/* Calorie badge — the store's own field, printed as a quiet disc. */
+.product-gallery__calories {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: $space-4;
+  inset-inline-end: $space-4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: $radius-full;
+  background: color-mix(in srgb, var(--surface-1, #fff) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink-1, #231f1e);
+  pointer-events: none;
+
+  b {
+    font-size: var(--fs-md, calc(1.125rem * var(--type-scale, 1)));
+    line-height: calc(1 * var(--line-scale, 1));
+    font-weight: var(--fw-bold, 700);
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    margin-block-start: 2px;
+    font-size: calc(10px * var(--type-scale, 1));
+    color: var(--ink-3, #7c8082);
+  }
+
+  /* On a phone the floating gallery bar owns both top corners. */
+  @media (max-width: 767px) {
+    inset-block-start: calc(var(--flow-safe-top, 0px) + 60px);
+    inset-inline-end: $space-3;
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* `<salla-social-share>` is styled by the engine for the store's dark header —
+   a white glyph — and the theme puts it on a white disc in the gallery bar and
+   on a plain surface beside the title. Left alone the button rendered as an
+   empty white circle (measured: `color: rgb(255,255,255)` on a white
+   background). The host is the surface here, so the colour is set on it. */
+salla-social-share.product-gallery__bar-btn,
+salla-social-share.pp-tool {
+  color: var(--ink-2, #465058) !important;
+}
+
+/* =========================================================================
+   2. Buy box — brand, name, rating, price, stock, tools
+   ========================================================================= */
+
+.pp-brand {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin-block-end: $space-3;
+}
+
+.pp-brand__logo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-full;
+  overflow: hidden;
+  flex: none;
+  background: var(--surface-2, #f5f7f9);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.pp-brand__name {
+  font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+  font-weight: var(--fw-medium, 500);
+  letter-spacing: 0.01em;
+  color: var(--ink-2, #465058);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ink-1, #231f1e);
+  }
+}
+
+.pp-heading {
+  margin-block-end: $space-3;
+}
+
+/* The name is the page's first fact: the largest thing on the screen after
+   the photo, on the heading face, at the tight line. */
+.pp-title {
+  font-family: var(--font-heading, inherit);
+  font-size: var(--fs-xl, calc(1.75rem * var(--type-scale, 1)));
+  line-height: var(--lh-tight, calc(1.15 * var(--line-scale, 1)));
+  font-weight: var(--fw-bold, 700);
+  color: var(--ink-1, #231f1e);
+  text-wrap: balance;
+
+  @media (min-width: 768px) {
+    font-size: var(--fs-2xl, calc(2.25rem * var(--type-scale, 1)));
+  }
+}
+
+.pp-subtitle {
+  margin-block-start: $space-2;
+  font-size: var(--fs-base, calc(1rem * var(--type-scale, 1)));
+  line-height: var(--lh-snug, calc(1.35 * var(--line-scale, 1)));
+  color: var(--ink-2, #465058);
+}
+
+.pp-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-block-end: $space-4;
+}
+
+.pp-tools {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+
+  /* The share dropdown is absolutely positioned inside this row; anchored to
+     its inline-end it opens inward from the last button instead of hanging off
+     the column. The buy column no longer clips it (`ProductPage.tsx`). */
+  .s-social-share-list {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    inset-block-start: calc(100% + 6px);
+  }
+}
+
+.pp-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-full;
+  background: transparent;
+  color: var(--ink-2, #465058);
+  cursor: pointer;
+  transition:
+    background-color $motion $ease,
+    color $motion $ease;
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  i {
+    font-size: calc(18px * var(--type-scale, 1));
+  }
+
+  &:hover {
+    background: var(--surface-2, #f5f7f9);
+    color: var(--ink-1, #231f1e);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent, #231f1e);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    color: var(--color-accent, #231f1e);
+  }
+
+  /* `<salla-social-share>` wraps its trigger in its own box; flatten it so the
+     three tools are the same 36px target. */
+  .s-social-share-wrapper,
+  .s-social-share-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+}
+
+/* ---------- price ---------- */
+
+/* The clearest figure on the page. Tabular numerals so a variant change never
+   reflows the line, and the saving is a quiet caption under it — the shopper
+   reads "what do I pay" first, "what did I save" second. */
+.pp-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $space-2 $space-3;
+  margin-block: $space-4 $space-3;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-price__from {
+  flex-basis: 100%;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+  color: var(--ink-3, #7c8082);
+}
+
+.pp-price__now {
+  /* One notch under the product name, never above it: the shopper reads what
+     the thing is, then what it costs. Both are bold and tabular, so the figure
+     is still the second-largest mark on the page. */
+  font-size: var(--fs-lg, calc(1.375rem * var(--type-scale, 1)));
+  line-height: calc(1 * var(--line-scale, 1));
+  font-weight: var(--fw-bold, 700);
+  letter-spacing: -0.01em;
+  color: var(--ink-1, #231f1e);
+
+  @media (min-width: 768px) {
+    font-size: var(--fs-xl, calc(1.75rem * var(--type-scale, 1)));
+  }
+}
+
+.pp-price__was {
+  font-size: var(--fs-md, calc(1.125rem * var(--type-scale, 1)));
+  color: var(--ink-3, #7c8082);
+  text-decoration-thickness: 1px;
+}
+
+.pp-price__save {
+  flex-basis: 100%;
+  font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+  font-weight: var(--fw-medium, 500);
+  /* Not `--danger-*`: "you save 1,469" is the best news on the page, and the
+     danger family painted it the same red as "out of stock" two lines below.
+     The store's own accent is the theme's positive-emphasis channel. The ink
+     fallback is the same one every other accent rule in this sheet uses —
+     reading `--color-primary` directly would bypass the accent bridge. */
+  color: var(--color-accent, #231f1e);
+}
+
+/* ---------- stock ---------- */
+
+.pp-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+  font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+  color: var(--ink-2, #465058);
+}
+
+.pp-stock__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: $radius-full;
+  background: var(--color-accent, #231f1e);
+  flex: none;
+}
+
+.pp-stock[data-state='out'] .pp-stock__dot {
+  background: var(--danger, #dc2626);
+}
+
+.pp-stock__label {
+  font-weight: var(--fw-medium, 500);
+  color: var(--ink-1, #231f1e);
+}
+
+.pp-stock__sold {
+  color: var(--ink-3, #7c8082);
+}
+
+.pp-note {
+  margin-block-start: $space-2;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+  color: var(--ink-3, #7c8082);
+}
+
+/* ---------- tags + specs ---------- */
+
+.pp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: $space-4;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+  color: var(--ink-3, #7c8082);
+}
+
+.pp-tag {
+  color: var(--ink-2, #465058);
+  text-decoration: none;
+  border-block-end: 1px solid transparent;
+
+  &:hover {
+    color: var(--ink-1, #231f1e);
+    border-block-end-color: var(--line-2, rgb(20 20 30 / 16%));
+  }
+}
+
+.pp-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-6;
+  margin-block-start: $space-4;
+  padding-block-start: $space-3;
+  border-block-start: $hairline;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+}
+
+.pp-specs__row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+
+  dt {
+    color: var(--ink-3, #7c8082);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink-2, #465058);
+    font-weight: var(--fw-medium, 500);
+  }
+}
+
+/* ---------- branch availability ---------- */
+
+.pp-availability {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  width: 100%;
+  margin-block-start: $space-4;
+  padding: $space-3;
+  border: $hairline;
+  border-radius: $radius-md;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+  color: var(--ink-1, #231f1e);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color $motion $ease,
+    background-color $motion $ease;
+
+  i {
+    color: var(--ink-3, #7c8082);
+  }
+
+  &:hover {
+    border-color: var(--line-2, rgb(20 20 30 / 16%));
+    background: var(--surface-2, #f5f7f9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent, #231f1e);
+    outline-offset: 2px;
+  }
+}
+
+.pp-availability__cta {
+  margin-inline-start: auto;
+  color: var(--ink-3, #7c8082);
+}
+
+/* ---------- chips ---------- */
+
+.pp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-end: $space-3;
+}
+
+.pp-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: $radius-full;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+  font-weight: var(--fw-medium, 500);
+  line-height: calc(1 * var(--line-scale, 1));
+  white-space: nowrap;
+  background: var(--surface-2, #f5f7f9);
+  color: var(--ink-2, #465058);
+
+  /* A state that changes the purchase outranks a computed number: sold out and
+     pre-order are solid ink, the discount is the one soft tint. */
+  &[data-tone='state'],
+  &[data-tone='preorder'] {
+    background: var(--ink-1, #231f1e);
+    color: var(--surface-1, #fff);
+  }
+
+  &[data-tone='off'] {
+    background: var(--danger-soft, #fdeeee);
+    color: var(--danger-ink-on-soft, #cf3b3b);
+  }
+}
+
+/* =========================================================================
+   3. Reading section — description + specs, accordion or tabs
+   ========================================================================= */
+
+.pp-details {
+  margin-block-start: $space-8;
+  padding-block-start: $space-6;
+  border-block-start: $hairline;
+  max-width: 78ch;
+}
+
+.pp-details__block + .pp-details__block {
+  margin-block-start: $space-8;
+}
+
+.pp-details__title {
+  margin-block-end: $space-3;
+  font-family: var(--font-heading, inherit);
+  font-size: var(--fs-md, calc(1.125rem * var(--type-scale, 1)));
+  line-height: var(--lh-snug, calc(1.35 * var(--line-scale, 1)));
+  font-weight: var(--fw-bold, 700);
+  color: var(--ink-1, #231f1e);
+}
+
+.pp-tabs {
+  display: flex;
+  gap: $space-5;
+  margin-block-end: $space-5;
+  border-block-end: $hairline;
+}
+
+.pp-tab {
+  position: relative;
+  padding: 0 0 $space-3;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+  font-weight: var(--fw-medium, 500);
+  color: var(--ink-3, #7c8082);
+  cursor: pointer;
+  transition: color $motion $ease;
+
+  /* The underline is a pseudo-element, not a border: it must not move the
+     label when the selected tab changes. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-accent, #231f1e);
+    transform: scaleX(0);
+    transition: transform $motion $ease;
+  }
+
+  &:hover {
+    color: var(--ink-1, #231f1e);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent, #231f1e);
+    outline-offset: 2px;
+  }
+
+  &[aria-selected='true'] {
+    color: var(--ink-1, #231f1e);
+    font-weight: var(--fw-bold, 700);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+.pp-desc__body {
+  font-size: var(--fs-base, calc(1rem * var(--type-scale, 1)));
+  line-height: var(--lh-normal, calc(1.6 * var(--line-scale, 1)));
+  color: var(--ink-2, #465058);
+
+  /* The engine's five-line clamp with its own "read more" button. */
+  &[data-clamped='1'] {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :where(img, video, iframe) {
+    max-width: 100%;
+    height: auto;
+    border-radius: $radius-md;
+  }
+
+  :where(h2, h3, h4) {
+    margin-block: $space-5 $space-2;
+    color: var(--ink-1, #231f1e);
+  }
+
+  :where(ul, ol) {
+    padding-inline-start: $space-5;
+    list-style: revert;
+  }
+
+  :where(a) {
+    color: var(--color-accent, #231f1e);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.pp-desc__more {
+  margin-block-start: $space-3;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+  font-weight: var(--fw-bold, 700);
+  color: var(--ink-1, #231f1e);
+  cursor: pointer;
+  border-block-end: 1px solid var(--line-2, rgb(20 20 30 / 16%));
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent, #231f1e);
+    outline-offset: 2px;
+  }
+}
+
+/* =========================================================================
+   4. Services strip — shipping / pickup / stock / payment methods
+   ========================================================================= */
+
+.pp-trust {
+  margin-block-start: $space-6;
+  padding-block-start: $space-5;
+  border-block-start: $hairline;
+}
+
+.pp-trust__list {
+  display: grid;
+  gap: $space-3;
+}
+
+.pp-trust__row {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+  color: var(--ink-1, #231f1e);
+
+  &[data-state='out'] {
+    color: var(--danger-ink-on-soft, #cf3b3b);
+  }
+}
+
+.pp-trust__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-full;
+  background: var(--surface-2, #f5f7f9);
+  color: var(--ink-2, #465058);
+  font-size: calc(16px * var(--type-scale, 1));
+
+  [data-state='out'] & {
+    color: var(--danger, #dc2626);
+  }
+}
+
+.pp-trust__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-block-start: 5px;
+
+  b {
+    font-weight: var(--fw-medium, 500);
+  }
+
+  small {
+    font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+    color: var(--ink-3, #7c8082);
+  }
+}
+
+.pp-trust__pay {
+  margin-block-start: $space-4;
+}
+
+.pp-trust__pay-label {
+  display: block;
+  margin-block-end: 6px;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+  color: var(--ink-3, #7c8082);
+}
+
+.pp-trust__pay-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pp-pay-chip,
+.pp-trust__pay-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: $hairline;
+  border-radius: $radius-sm;
+  font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+  color: var(--ink-2, #465058);
+  background: transparent;
+}
+
+/* =========================================================================
+   5. The buy bar — in flow, and floating only once it has scrolled away
+   ========================================================================= */
+
+.sticky-product-bar__slot {
+  position: relative;
+}
+
+/* A fixed child cannot escape a containing block created by an ancestor's
+   `translate`. `scroll-reveal.scss` keeps `translate: 0 0` on every revealed
+   unit (`animation-fill-mode: both`), so a tagged buy column turned the floating
+   bar into an absolutely positioned one — measured at 390px: bar `y = -581`
+   instead of `650`, i.e. 581px above the viewport. The hero opts out of the
+   reveal (`data-no-sr` in `ProductPage.tsx`); this clears any `translate` that
+   still reaches the form, so the bar's containing block is the viewport again. */
+.product-form {
+  translate: none !important;
+}
+
+@media (max-width: 640px) {
+  /* While the bar is out of flow its slot holds the same height open, so the
+     description below never jumps up and back down. `--bar-h` is measured by
+     `useFloatingBuyBar` (the height depends on the type scale and the length of
+     the button label, so no constant can stand in for it). `:has()` because the
+     floating flag lives on the bar itself, one level down. */
+  .sticky-product-bar__slot:has(> .sticky-product-bar[data-floating='1']) {
+    min-height: var(--bar-h, 0px);
+  }
+}
+
+@media (max-width: 640px) {
+  .is-sticky-product-bar .sticky-product-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: $space-3;
+    border-radius: $radius-lg;
+    background: var(--surface-1, #fff);
+
+    /* Only the floating copy needs to leave the page. In flow, the bar IS the
+       buy area — hiding it would hide the add-to-cart button. */
+    &[data-floating='1'] {
+      position: fixed;
+      inset-inline: 16px;
+      /* Clear of the mobile bottom nav (52px content + 12px gap + 12px air,
+         `mobile-bottom-bar.scss`) and of the phone's own safe area. */
+      inset-block-end: calc(76px + var(--safe-bottom, 0px) + 8px);
+      width: auto;
+      z-index: 60;
+      box-shadow: 0 10px 34px -12px rgb(0 0 0 / 22%);
+      animation: buy-bar-rise $motion $ease;
+    }
+
+    &__quantity {
+      width: 100%;
+      margin: 0;
+
+      salla-quantity-input {
+        width: 100%;
+
+        .s-quantity-input-container,
+        .s-quantity-input-input {
+          width: 100%;
+        }
+      }
+    }
+
+    &__price,
+    .form-label {
+      display: none;
+    }
+
+    salla-add-product-button {
+      width: 100%;
+      margin: 0;
+      flex: 1;
+    }
+
+    .price-wrapper {
+      gap: $space-3;
+    }
+
+    /* The bar's figure follows the same ink as the buy box above it — a red
+       number here read as an error, and it was the only red price on the page. */
+    .total-price {
+      color: var(--ink-1, #231f1e);
+      font-size: calc(18px * var(--type-scale, 1));
+    }
+
+    .before-price {
+      color: var(--ink-3, #7c8082);
+      font-size: var(--fs-sm, calc(0.8125rem * var(--type-scale, 1)));
+    }
+
+    .starting-price-title {
+      color: var(--ink-3, #7c8082);
+      font-size: var(--fs-xs, calc(0.75rem * var(--type-scale, 1)));
+    }
+  }
+}
+
+@keyframes buy-bar-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-sticky-product-bar .sticky-product-bar[data-floating='1'] {
+    animation: none;
+  }
+}
+
+/* The merchant's own motion switch (`global_reduce_motion`) lands as
+   `html[data-reduce-motion]`; honour it for the one animation this sheet adds. */
+html[data-reduce-motion] .is-sticky-product-bar .sticky-product-bar[data-floating='1'] {
+  animation: none;
+}

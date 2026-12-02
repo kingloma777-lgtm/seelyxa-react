@@ -85,9 +85,9 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  font-size: calc(clamp(1.5rem, 2.6vw, 2.15rem) * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 1.25;
+  line-height: calc(1.25 * var(--line-scale, 1));
   letter-spacing: -0.012em;
   color: var(--ink-1);
   text-wrap: balance;
@@ -98,8 +98,8 @@
   z-index: 1;
   margin: 0;
   max-width: 34ch;
-  font-size: clamp(0.86rem, 1vw, 0.98rem);
-  line-height: 1.75;
+  font-size: calc(clamp(0.86rem, 1vw, 0.98rem) * var(--type-scale, 1));
+  line-height: calc(1.75 * var(--line-scale, 1));
   color: var(--ink-3);
   text-wrap: pretty;
 }
@@ -162,15 +162,15 @@
 }
 
 .selia-contact__rowlabel {
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--type-scale, 1));
   font-weight: 500;
   color: var(--ink-3);
 }
 
 .selia-contact__rowvalue {
-  font-size: 0.94rem;
+  font-size: calc(0.94rem * var(--type-scale, 1));
   font-weight: 600;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--line-scale, 1));
   color: var(--ink-1);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -299,9 +299,9 @@ a.selia-contact__rowvalue:focus-visible {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.74rem;
+  font-size: calc(0.74rem * var(--type-scale, 1));
   font-weight: 600;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--line-scale, 1));
   color: var(--ink-3);
   transition: color 160ms ease;
   cursor: pointer;
@@ -325,8 +325,8 @@ a.selia-contact__rowvalue:focus-visible {
   background: transparent;
   color: var(--ink-1);
   font: inherit;
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: calc(1rem * var(--type-scale, 1));
+  line-height: calc(1.6 * var(--line-scale, 1));
 }
 
 .selia-field__input:focus {
@@ -352,7 +352,7 @@ a.selia-contact__rowvalue:focus-visible {
   position: absolute;
   inset-block-end: 7px;
   inset-inline-end: 14px;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--type-scale, 1));
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   opacity: 0.72;
@@ -362,7 +362,7 @@ a.selia-contact__rowvalue:focus-visible {
 .selia-field__error {
   margin: 0;
   padding-inline-start: 4px;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--type-scale, 1));
   font-weight: 500;
   color: var(--ct-danger);
 }
@@ -457,17 +457,17 @@ html[dir='rtl'] .selia-contact__send:hover .selia-contact__sendico {
 
 .selia-contact__privacy {
   margin: 0;
-  font-size: 0.76rem;
-  line-height: 1.6;
+  font-size: calc(0.76rem * var(--type-scale, 1));
+  line-height: calc(1.6 * var(--line-scale, 1));
   color: var(--ink-3);
   text-align: center;
 }
 
 .selia-contact__status {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--type-scale, 1));
   font-weight: 500;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--line-scale, 1));
   color: var(--ct-danger);
   text-align: center;
 }
@@ -506,9 +506,9 @@ html[dir='rtl'] .selia-contact__send:hover .selia-contact__sendico {
 .selia-contact__donetitle {
   margin: 0;
   max-width: 34ch;
-  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
+  font-size: calc(clamp(0.98rem, 1.4vw, 1.12rem) * var(--type-scale, 1));
   font-weight: 600;
-  line-height: 1.7;
+  line-height: calc(1.7 * var(--line-scale, 1));
   color: var(--ink-1);
   text-wrap: balance;
 }
@@ -541,8 +541,8 @@ html[dir='rtl'] .selia-contact__send:hover .selia-contact__sendico {
 .selia-contact__directlede {
   margin: 0;
   max-width: 46ch;
-  font-size: clamp(0.88rem, 1vw, 0.98rem);
-  line-height: 1.75;
+  font-size: calc(clamp(0.88rem, 1vw, 0.98rem) * var(--type-scale, 1));
+  line-height: calc(1.75 * var(--line-scale, 1));
   color: var(--ink-2);
 }
 
@@ -562,7 +562,7 @@ html[dir='rtl'] .selia-contact__send:hover .selia-contact__sendico {
 }
 
 .selia-contact__platecap {
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--type-scale, 1));
   font-weight: 600;
   color: var(--ink-3);
 }
@@ -571,7 +571,7 @@ html[dir='rtl'] .selia-contact__send:hover .selia-contact__sendico {
   flex: 1 1 auto;
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: clamp(0.86rem, 1.1vw, 0.98rem);
+  font-size: calc(clamp(0.86rem, 1.1vw, 0.98rem) * var(--type-scale, 1));
   font-weight: 600;
   color: var(--ink-1);
   text-decoration: none;
@@ -595,7 +595,7 @@ html[dir='rtl'] .selia-contact__send:hover .selia-contact__sendico {
   background: var(--surface-1);
   color: var(--ink-2);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--type-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition:

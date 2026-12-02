@@ -135,7 +135,7 @@
 
 .arc-coverflow__brand {
   font-weight: 700;
-  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  font-size: calc(clamp(1rem, 1.6vw, 1.35rem) * var(--type-scale, 1));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ac-ink);
@@ -144,8 +144,8 @@
 .arc-coverflow__masthead-note {
   margin: 0;
   max-width: 46ch;
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: calc(11px * var(--type-scale, 1));
+  line-height: calc(1.5 * var(--line-scale, 1));
   letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: end;
@@ -175,7 +175,7 @@
   align-items: center;
   gap: 0.9rem;
   margin: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--type-scale, 1));
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--ac-ink) 62%, var(--ac-bg));
@@ -192,23 +192,23 @@
 
 .arc-coverflow__title {
   margin: 0;
-  font-size: clamp(1.35rem, 3.2vw, 2.1rem);
+  font-size: calc(clamp(1.35rem, 3.2vw, 2.1rem) * var(--type-scale, 1));
   font-weight: 500;
-  line-height: 1.15;
+  line-height: calc(1.15 * var(--line-scale, 1));
   color: var(--ac-ink);
 }
 
 .arc-coverflow__note {
   margin: 0;
   max-width: 34ch;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: calc(13px * var(--type-scale, 1));
+  line-height: calc(1.5 * var(--line-scale, 1));
   color: color-mix(in srgb, var(--ac-ink) 70%, var(--ac-bg));
 }
 
 .arc-coverflow__hint {
   margin: 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--type-scale, 1));
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--ac-ink) 52%, var(--ac-bg));
 }

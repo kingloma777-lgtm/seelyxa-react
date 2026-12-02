@@ -111,3 +111,22 @@ export function enrichMenuNode(
     children: children.map((child) => enrichMenuNode(child, index, level + 1)),
   };
 }
+
+/* ── every id the store actually owns (all levels) ──────────────────────
+   A menu row can outlive the category behind it: a menu imported from another
+   store, or a category the merchant deleted, keeps its `/c<id>` url — and
+   `source=categories` answers **422** for an id that is not this store's, so
+   the featured rectangle never paints. The category tree the curtain already
+   fetches is the only authority; this set is what a url id is checked
+   against. */
+export function categoryIdSet(categories: Category[]): Set<number> {
+  const ids = new Set<number>();
+  const walk = (rows: Category[]) => {
+    for (const row of rows ?? []) {
+      if (typeof row.id_ === 'number' && Number.isFinite(row.id_)) ids.add(row.id_);
+      walk([...(row.sub_categories ?? []), ...(row.items ?? [])] as Category[]);
+    }
+  };
+  walk(categories ?? []);
+  return ids;
+}

@@ -121,9 +121,9 @@ salla-modal.s-login-modal[visible] {
       border-inline-end: var(--login-seam);
       color: var(--login-ink);
       font-family: var(--font-condensed);
-      font-size: clamp(1.9rem, 2.5vw, 2.55rem);
+      font-size: calc(clamp(1.9rem, 2.5vw, 2.55rem) * var(--type-scale, 1));
       font-weight: 900;
-      line-height: 1.04;
+      line-height: calc(1.04 * var(--line-scale, 1));
       letter-spacing: -0.02em;
       animation: login-rail-copy 0.55s ease 0.14s both;
     }
@@ -147,9 +147,9 @@ salla-modal.s-login-modal[visible] {
         radial-gradient(circle 240px at 18% 108%, color-mix(in srgb, var(--login-accent) 12%, transparent) 0%, transparent 70%);
       border-inline-end: var(--login-seam);
       color: var(--login-muted);
-      font-size: 0.84rem;
+      font-size: calc(0.84rem * var(--type-scale, 1));
       font-weight: 500;
-      line-height: 1.8;
+      line-height: calc(1.8 * var(--line-scale, 1));
       animation: login-rail-copy 0.55s ease 0.24s both;
     }
   }
@@ -378,7 +378,7 @@ html[dir='ltr'] salla-modal.s-login-modal[visible] .s-modal-body.s-modal-xs::aft
           inset-block-start: 12px;
           inset-inline-start: 18px;
           color: var(--login-ink);
-          font-size: 0.95rem;
+          font-size: calc(0.95rem * var(--type-scale, 1));
           font-weight: 800;
           letter-spacing: -0.01em;
           white-space: nowrap;

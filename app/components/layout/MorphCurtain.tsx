@@ -9,7 +9,7 @@ import type { MenuItem } from '@salla.sa/twilight-theme-engine/types';
 import { Link } from '@salla.sa/twilight-theme-engine/common';
 import { category } from '@salla.sa/twilight-theme-engine/api/category';
 import { product, type ProductsListSource } from '@salla.sa/twilight-theme-engine/api/product';
-import { buildCategoryIndex, enrichMenuNode } from '../../lib/menuCategoryIndex';
+import { buildCategoryIndex, categoryIdSet, enrichMenuNode } from '../../lib/menuCategoryIndex';
 import { MorphMenuCard, type MenuCardProduct } from '../product/MorphMenuCard';
 import {
   ProductCardSettingsContext,
@@ -293,10 +293,13 @@ function FeaturedRow({
   node,
   labels,
   pieces,
+  knownIds,
 }: {
   node: CurtainMenu;
   labels: CurtainLabels;
   pieces: (n: number) => string;
+  /** the ids the CURRENT store owns (its category tree, all levels) */
+  knownIds: Set<number>;
 }) {
   const { isRTL } = useTranslation();
   const ids = menuProductIds(node.products);
@@ -322,7 +325,18 @@ function FeaturedRow({
      `id_` as the second source (the node's own `id` is a menu-ROW id and
      answers 422 — rule 29). The built-in offers page keeps a source of its
      own; anything else gets the honest empty state. */
-  const categoryId = categoryIdFromUrl(node.url) || node.categoryId || null;
+  /* A url id is the only place the products API takes a category id from —
+     but a row can carry one this store does not own (a menu imported from
+     another store, a deleted category) and `source=categories` answers
+     **422** for it: the rectangle then never paints and the browser logs a
+     failed request on every hover. The store's own tree is the authority, so
+     the url id is trusted only while it exists there. An EMPTY tree (the
+     query is still in flight, or failed) must not block the row — trusting
+     the url there is the state every menu worked in before this guard. */
+  const urlCategoryId = categoryIdFromUrl(node.url);
+  const urlIdTrusted =
+    !urlCategoryId || knownIds.size === 0 || knownIds.has(Number(urlCategoryId));
+  const categoryId = (urlIdTrusted ? urlCategoryId : '') || node.categoryId || null;
   const offers = !hasFeatured && !categoryId && builtInMenuKind(node) === 'offers';
   const source: ProductsListSource = hasFeatured
     ? 'selected'
@@ -535,6 +549,9 @@ export function MorphCurtain({
     () => buildCategoryIndex(categoryTree ?? []),
     [categoryTree]
   );
+  /* every category the store owns: a menu url can point at another store's
+     category, and asking the products API for it is a 422 (see FeaturedRow) */
+  const knownCategoryIds = useMemo(() => categoryIdSet(categoryTree ?? []), [categoryTree]);
   const activeMenu = useMemo(
     () => (menu ? enrichMenuNode(menu, categoryIndex) : null),
     [menu, categoryIndex]
@@ -626,7 +643,12 @@ export function MorphCurtain({
                entrances (morphCurtainIn on the featured rectangle) — React keeps
                the wrapper, so a remount is what replays the same transition. */
             <div data-morph-dyn="featured" key={String((focus ?? activeMenu).id)}>
-              <FeaturedRow node={focus ?? activeMenu} labels={labels} pieces={pieces} />
+              <FeaturedRow
+                node={focus ?? activeMenu}
+                labels={labels}
+                pieces={pieces}
+                knownIds={knownCategoryIds}
+              />
             </div>
           )}
         </div>

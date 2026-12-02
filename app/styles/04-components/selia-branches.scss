@@ -17,7 +17,7 @@
 }
 
 .selia-branches__country {
-  font-size: 0.74rem;
+  font-size: calc(0.74rem * var(--type-scale, 1));
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ink-3);
@@ -30,7 +30,7 @@
   border: 1px solid var(--line-1);
   background: var(--surface-1);
   color: var(--ink-2);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--type-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition:

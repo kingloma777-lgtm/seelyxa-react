@@ -61,6 +61,21 @@ export interface ScrollRevealOptions {
   enabled?: boolean;
   /** Re-scan after late-mounted blocks (`renderWhenVisible`). */
   watchMutations?: boolean;
+  /**
+   * The merchant's `global_reduce_motion` switch.
+   *
+   * It is NOT the same question as `prefers-reduced-motion`: that one is the
+   * VISITOR asking, this one is the STORE deciding for everyone. Both must
+   * stop the observer, because arming it under either preference leaves the
+   * page's sections at `opacity: 0.08` and shifted 58px until the observer
+   * fires — content that is technically going to appear, but reads as a blank
+   * page on a slow or busy frame.
+   *
+   * MEASURED BEFORE THE FIX: with the switch on, an armed `[data-sr]` computed
+   * `opacity: 0.08; translate: 0 58px`. The CSS collapsed the ANIMATION to
+   * 1ms, but the hidden START state was still applied and nothing un-hid it.
+   */
+  reduceMotion?: boolean;
 }
 
 /** A wrapper element with no box can never intersect (display: contents). */
@@ -160,10 +175,18 @@ function unitsOf(section: HTMLElement): HTMLElement[] {
  */
 export function initScrollReveal(
   root: HTMLElement,
-  { enabled = true, watchMutations = true }: ScrollRevealOptions = {}
+  { enabled = true, watchMutations = true, reduceMotion = false }: ScrollRevealOptions = {}
 ): () => void {
   if (!enabled || typeof window === 'undefined') return () => {};
-  if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return () => {};
+  /* Two separate permissions, both of which must be granted:
+       · the visitor's OS preference (`prefersReducedMotion()`),
+       · the merchant's store-wide switch (`reduceMotion`).
+     Returning here — before anything is tagged — is what keeps the page fully
+     visible: nothing gets `[data-sr]`, so the stylesheet's `:not([data-sr-visible])`
+     start state never applies to it. */
+  if (reduceMotion || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+    return () => {};
+  }
 
   const tagged: HTMLElement[] = [];
   const split: HTMLElement[] = [];

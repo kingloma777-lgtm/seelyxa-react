@@ -231,9 +231,9 @@
   display: grid;
   place-items: center;
   font-family: var(--font-display, var(--font-main));
-  font-size: 30cqw;
+  font-size: calc(30cqw * var(--type-scale, 1));
   font-weight: 500;
-  line-height: 1;
+  line-height: calc(1 * var(--line-scale, 1));
   color: color-mix(in srgb, var(--pc-ink) 16%, transparent);
   user-select: none;
   pointer-events: none;
@@ -334,7 +334,7 @@
   color: var(--pc-tag-ink);
   font-size: var(--pc-tag-fs, 10px);
   font-weight: var(--pc-tag-fw, 700);
-  line-height: 1.3;
+  line-height: calc(1.3 * var(--line-scale, 1));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
@@ -460,6 +460,17 @@
   color: var(--pc-bg);
 }
 
+/* THE DISCOUNT WEARS THE STORE'S ACCENT BY DEFAULT. `inherit` used to mean the
+   shared ink face, so a discount and an availability label were the same dark
+   stub on the same photograph — the one tag that is an OFFER looked like the
+   one that is an ABSENCE. Availability keeps `quiet` (it is not news), the
+   discount takes the accent, and both are still one tag in one place. A
+   merchant who picks a tone explicitly still wins, below. */
+[data-pc-badge-sale='inherit'] .pc-badge:not(.pc-badge--out) {
+  background: var(--color-accent);
+  color: var(--color-primary-reverse, #fff);
+}
+
 /* ── the optional details ────────────────────────────────────────────────── */
 
 /* a dot before the words — a printed bullet, not an icon */
@@ -537,8 +548,8 @@
     color 0.3s;
 
   i {
-    font-size: 14px;
-    line-height: 1;
+    font-size: calc(14px * var(--type-scale, 1));
+    line-height: calc(1 * var(--line-scale, 1));
   }
 
   &:hover {
@@ -547,7 +558,7 @@
 }
 
 .s-product-card-vertical .s-product-card-wishlist-added {
-  color: var(--color-primary);
+  color: var(--color-accent);
 
   i {
     color: inherit;
@@ -576,7 +587,7 @@
      never between the name and what it is. `minmax(auto, 1fr)`, not `1fr`: a
      bare `1fr` collapses to zero when there is no slack and the price row then
      overflows the tile (which `overflow: hidden` clips mid-glyph). */
-  grid-template-rows: minmax(18px, auto) auto auto minmax(auto, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(auto, 1fr) auto;
   align-content: start;
   align-items: start;
   /* the floor's two ends never touch: the figure's longest money string and a
@@ -630,24 +641,19 @@
   gap: 4px;
   margin: 0 0 5px;
   min-width: 0;
-  /* The row is RESERVED even when a product has neither a maker nor a score.
-     That is not an empty element on show — nothing is printed — it is the
-     label's first line kept at one height, so the names of four cards in a row
-     sit on one baseline. Without it a card with a brand starts its name 18px
-     lower than its neighbour and the grid reads as a staircase. */
-  min-height: 13px;
-  /* the air under the rail is the ROW's, not the element's margin: a reserved
-     row and a filled one must be the same height, or the reservation only
-     moves the staircase */
+  /* NO reserved height. The row used to hold 13px open for a product with no
+     score and no maker, so an unreviewed catalogue wore a blank band above
+     every name. The row is now exactly as tall as its content; the price
+     floor, not the rail, is what keeps a row of cards aligned. */
   margin: 0;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--type-scale, 1));
   font-weight: 600;
-  line-height: 1.25;
+  line-height: calc(1.25 * var(--line-scale, 1));
   font-variant-numeric: tabular-nums;
   color: var(--pc-ink);
 
   i {
-    font-size: 9.5px;
+    font-size: calc(9.5px * var(--type-scale, 1));
     color: var(--pc-star);
     transform: translateY(-0.5px);
   }
@@ -670,9 +676,9 @@
   min-width: 0;
   margin: 0 0 5px;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--type-scale, 1));
   font-weight: 500;
-  line-height: 1.25;
+  line-height: calc(1.25 * var(--line-scale, 1));
   letter-spacing: 0;
   color: var(--pc-muted);
   text-overflow: ellipsis;
@@ -733,9 +739,9 @@
   /* 15.5/1.42, not 15/1.45: Arabic sits smaller than Latin at the same size and
      its marks need the extra leading, so the name gets a little more body and
      the block below it tightens to compensate */
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--type-scale, 1));
   font-weight: 600;
-  line-height: 1.42;
+  line-height: calc(1.42 * var(--line-scale, 1));
   letter-spacing: -0.005em;
   color: var(--pc-ink);
   overflow: hidden;
@@ -771,8 +777,8 @@
   margin: 4px 0 0;
   /* 12.5/1.65: the line is a caption, one step under the name in size and two
      steps under it in weight — it must never compete with the figure below */
-  font-size: 12.5px;
-  line-height: 1.65;
+  font-size: calc(12.5px * var(--type-scale, 1));
+  line-height: calc(1.65 * var(--line-scale, 1));
   color: var(--pc-muted);
   opacity: 1;
   overflow: hidden;
@@ -814,11 +820,12 @@
 .s-product-card-vertical .s-product-card-sale-price h4,
 .s-product-card-vertical .s-product-card-starting-price h4 {
   /* `product.scss` paints every sale price red with `!important`; the card
-     wants the merchant's ink, so the override has to be as loud as the rule. */
-  color: var(--pc-ink) !important;
-  font-size: 20px;
+     wants ONE accent, and that accent is the store's own — so the override
+     has to be as loud as the rule. */
+  color: var(--color-accent, var(--pc-ink)) !important;
+  font-size: calc(20px * var(--type-scale, 1));
   font-weight: 650;
-  line-height: 1.05;
+  line-height: calc(1.05 * var(--line-scale, 1));
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -859,21 +866,24 @@
   gap: 2px 7px;
 
   span {
-    font-size: 11.5px;
+    /* 13px and a SOLID mix, not `--pc-muted`: the muted token measured ~3.4:1
+       on the ivory card, under AA for the one number a discount shopper
+       compares. 76% ink clears 6:1 and still reads as secondary. */
+    font-size: calc(13px * var(--type-scale, 1));
     font-weight: 500;
     /* `1`, not 1.3: the struck price sits ON the figure's baseline, and extra
        leading there hangs ~3px of empty line box below it — which inflated the
        flex container and lifted the whole price 3px off the floor of every
        discounted card. Measured, not guessed. */
-    line-height: 1;
-    color: var(--pc-muted);
+    line-height: calc(1 * var(--line-scale, 1));
+    color: color-mix(in srgb, var(--pc-ink) 76%, var(--pc-bg));
     /* `product.scss` halves the whole span with `opacity-50`; the muted token
        already carries the intended weight, and stacking both left the old
        price at ~33% alpha — measured as a ghost, not as a price. */
     opacity: 1;
     text-decoration: line-through;
     text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, var(--pc-ink) 42%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--pc-ink) 55%, transparent);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -886,9 +896,9 @@
 
   p {
     margin: 0;
-    font-size: 9.5px;
+    font-size: calc(9.5px * var(--type-scale, 1));
     font-weight: 400;
-    line-height: 1.2;
+    line-height: calc(1.2 * var(--line-scale, 1));
     color: var(--pc-muted);
   }
 }
@@ -900,7 +910,7 @@
    the header's: the merchant's accent, else Salla's primary, else the element's
    own ink. Never a hardcoded hue. */
 .s-product-card-vertical :is(a, button, [tabindex]):focus-visible {
-  outline: 2px solid var(--gs-accent, var(--color-primary, currentColor));
+  outline: 2px solid var(--color-accent, currentColor);
   outline-offset: 2px;
 }
 
@@ -917,7 +927,7 @@
    `:has(:focus-visible)` rather than `:focus-within` so a mouse click on the
    cart does not leave a ring behind. */
 .s-product-card-vertical:has(:focus-visible) {
-  outline: 2px solid var(--gs-accent, var(--color-primary, currentColor));
+  outline: 2px solid var(--color-accent, currentColor);
   outline-offset: 2px;
 }
 
@@ -1054,12 +1064,15 @@
 
 [data-pc-cart='bar'] .s-product-card-vertical salla-add-product-button .s-button-element {
   width: 100%;
-  height: 40px;
+  /* 44px is the touch floor; the bar is the card's one action, so it is also
+     the largest target on it. 12px corners tie it to the card's own ramp
+     instead of a pill borrowed from a header button. */
+  height: 44px;
   padding-inline: 16px;
-  border-radius: 999px;
-  background: var(--color-primary);
+  border-radius: 12px;
+  background: var(--color-accent);
   color: var(--color-primary-reverse);
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale, 1));
   font-weight: 600;
   white-space: nowrap;
 
@@ -1216,6 +1229,92 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
   }
 }
 
+/* The card's two arrows are the mouse path to the same slides the swipe and
+   the dots already reach. They live on the plate, not in the photo's anchor:
+   buttons inside a link are invalid, and the anchor would swallow the click.
+   A light neutral disc is deliberate — like the dots, it has to read on a
+   white studio shot in both themes, so it cannot follow `--pc-ink`. */
+.pc-card-arrows {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 6px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  /* the strip is transparent to the pointer; the two buttons take it back */
+  pointer-events: none;
+}
+
+.pc-card-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 86%);
+  color: rgb(0 0 0 / 72%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 10%);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.88);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    color 0.2s;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* The rail owns the print's inline-end corner. The arrow on that side is the
+   second one in both directions, so give it the rail's reserved width plus a
+   4px clearance instead of stacking two control clusters on the same edge. */
+.pc-card-arrow--next {
+  margin-inline-end: calc(var(--pc-actions-w, 38px) + 4px);
+}
+
+@media (hover: hover) {
+  .s-product-card-vertical:hover .pc-card-arrow,
+  .s-product-card-vertical:focus-within .pc-card-arrow {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .pc-card-arrow:hover {
+    color: var(--color-accent);
+  }
+}
+
+/* No hover to reveal them: keep the arrows on the print, where a thumb can
+   actually reach them. */
+@media (hover: none) {
+  .pc-card-arrow {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+/* RTL is the base: «previous» points at the start of the row, the RIGHT edge.
+   An LTR page flips both glyphs, the same rule the quick-view arrows use. */
+[dir='ltr'] .pc-card-arrow svg {
+  transform: scaleX(-1);
+}
+
 /* dots — a printed progress rule, not a row of confetti.
  *
  * The gallery used to print one 4px dot per photo, centred under the picture,
@@ -1237,37 +1336,43 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
      rises into it — at 15px from the photo's floor they were buried under the
      plate and disappeared from every card in the grid */
   inset-block-end: calc(var(--pc-lift, 32px) + 12px);
-  inset-inline-start: 12px;
+  /* centred under the photo: a slider's indicator is one object, and the plate
+     below already owns both corners. The strip still clears the plate's inset
+     on each side, so a long gallery never runs into the card's corners. */
+  inset-inline: 0;
   z-index: 2;
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
   padding: 0;
-  /* the strip keeps clear of the plate's own inset on both ends, so a long
-     gallery never runs its dots into the card's corners */
   max-width: calc(100% - 60px);
+  margin-inline: auto;
   overflow: hidden;
 }
 
 .pc-dots__dot {
   position: relative;
   flex: 0 0 auto;
-  width: 5px;
-  height: 2px;
+  width: 6px;
+  height: 6px;
   padding: 0;
   border: 0;
-  border-radius: 1px;
-  background: rgb(0 0 0 / 34%);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 50%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 55%);
+  /* the shape is carried by the DARK ring, so the dot reads on a white studio
+     shot and on a night photo alike, in either theme */
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 26%);
   cursor: pointer;
   transition:
-    background 0.3s,
-    transform 0.3s;
+    width 0.24s ease,
+    background 0.3s;
 
+  /* the active photo is a pill, not a louder dot: one shape says "you are
+     here" without adding a second size to the row */
   &[aria-current='true'] {
-    background: rgb(0 0 0 / 88%);
-    transform: scaleY(1.6);
+    width: 18px;
+    background: rgb(255 255 255 / 96%);
   }
 
   /* a 5×2 target is not a target — grow the hit area without moving the mark */
@@ -1321,21 +1426,21 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
       'desc   desc'
       '.      .'
       'price  cart';
-    grid-template-rows: minmax(16px, auto) auto auto minmax(auto, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(auto, 1fr) auto;
     padding: 9px var(--pc-pad, 10px) 10px;
   }
 
   .s-product-card-vertical .s-product-card-content-title {
-    font-size: 13.5px;
-    line-height: 1.4;
+    font-size: calc(13.5px * var(--type-scale, 1));
+    line-height: calc(1.4 * var(--line-scale, 1));
   }
 
   /* the short line is a caption: on a 130px card it keeps ONE line — enough to
      say what the thing is, not enough to become a paragraph — and the maker's
      mark steps out entirely, because a truncated brand name is noise */
   .s-product-card-vertical .s-product-card-content-subtitle {
-    font-size: 11.5px;
-    line-height: 1.55;
+    font-size: calc(11.5px * var(--type-scale, 1));
+    line-height: calc(1.55 * var(--line-scale, 1));
     margin-top: 3px;
     -webkit-line-clamp: 1;
   }
@@ -1350,7 +1455,7 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
   .s-product-card-vertical .s-product-card-price,
   .s-product-card-vertical .s-product-card-sale-price h4,
   .s-product-card-vertical .s-product-card-starting-price h4 {
-    font-size: 14px;
+    font-size: calc(14px * var(--type-scale, 1));
     letter-spacing: -0.01em;
   }
 
@@ -1363,7 +1468,7 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
   }
 
   .s-product-card-vertical .s-product-card-sale-price span {
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--type-scale, 1));
   }
 
   /* the tag and the heart share one 107px photo at 768 — both step DOWN so the
@@ -1409,7 +1514,7 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
   .s-product-card-vertical .s-product-card-rating,
   .pc-rating {
     margin-bottom: 4px;
-    font-size: 10px;
+    font-size: calc(10px * var(--type-scale, 1));
   }
 
   /* the disc shrinks with the card and keeps the floor's end — it is the same
@@ -1437,9 +1542,9 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
        comes later in the cascade, so a bar that only re-declared its height
        kept the disc's width and rendered as a 30px pill */
     width: 100%;
-    height: 36px;
+    height: 40px;
     padding-inline: 12px;
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale, 1));
   }
 
   /* a bar is a FOOTER, so it takes a row of its own across the full label —
@@ -1454,7 +1559,7 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
       '.'
       'price'
       'cart';
-    grid-template-rows: minmax(16px, auto) auto auto minmax(auto, 1fr) auto auto;
+    grid-template-rows: auto auto auto minmax(auto, 1fr) auto auto;
   }
 
   /* and the wrapper spans it, instead of ending on the floor as the disc does */
@@ -1501,6 +1606,7 @@ html.dark [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-but
 @media (prefers-reduced-motion: reduce) {
   .s-product-card-vertical,
   .s-product-card-vertical .s-product-card-image img,
+  .pc-card-arrow,
   .s-product-card-vertical .s-product-card-image .s-product-card-wishlist-btn,
   [data-pc-cart='circle'] .s-product-card-vertical salla-add-product-button .s-button-element {
     transition-duration: 1ms;

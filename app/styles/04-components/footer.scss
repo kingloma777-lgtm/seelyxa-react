@@ -1,49 +1,1156 @@
 /*
-  When the page ends on a full-bleed block (`s-block--full-bg` — its own colour
-  band runs edge-to-edge and butts against the footer), drop the gap above the
-  footer. Trailing empty `<salla-hook>`s aren't the last block, so match the
-  last `<section>`.
+  Footer — a measured copy of the reference colophon (theme.selia-tech.com).
+
+  Composition, top to bottom (all four bands are real siblings; the markup is
+  this theme's own fork in `app/components/layout/Footer.tsx`):
+
+    1. newsletter band   `.store-footer__newsletter`   32 / 32 padding
+    2. three columns     `.store-footer__inner`        64 / 32 padding
+    3. channels + social `.store-footer__connect`      16 / 16 padding
+    4. legal bar         `.store-footer__bottom`       16 / gutter padding
+
+  Every number below was read off the reference's computed styles, not
+  estimated: #0E0F0F page over #1D1F1F bands, 1px dashed rgba(255,255,255,.1)
+  separators, a 24px column gap, 18/28 headings, 16/24 links, 15/26 body,
+  14/20 legal in #9CA3AF, 32px social rings and 48×32 payment plates.
+
+  ── RESPONSIVE (measured, not invented) ───────────────────────────────────
+  The reference moves in three steps, so this file does too. Values are the
+  reference's own computed numbers at each width:
+
+    ≥1280px  gutter 30px                        (below: 10px)
+    ≥1024px  3 columns, 24px gap, brand -45px   (below: 1 column, 16px, no lift)
+    ≥640px   newsletter on one row, 24/32 title, pills 8px/32px, legal row
+             side by side                       (below: stacked, 18/28 title,
+                                                  pills 6px/28px, legal stacked)
+
+  ── MOTION ────────────────────────────────────────────────────────────────
+  The reference tweens exactly one property: `opacity .15s
+  cubic-bezier(.4, 0, .2, 1)`, and marks links and pills `will-change:
+  transform, opacity`. That is `--ft-tween` below — one declaration, so the
+  merchant's motion-speed setting still scales the duration and nothing in the
+  footer invents a second curve.
+
+  ── SPACING ───────────────────────────────────────────────────────────────
+  Deliberately NOT on the `--space-*` scale: that scale multiplies by
+  `--density` (a merchant-wide multiplier), and the reference is a fixed
+  design. A store set to a relaxed density would otherwise push the footer's
+  measured gaps to 28.3 / 23.6 / 9.4px instead of 24 / 20 / 8. The three
+  merchant pixel values (`--ft-gap`, `--ft-pad-y`, `--ft-max`) stay merchant
+  values and are read as-is.
+
+  ── PALETTE OWNERSHIP ─────────────────────────────────────────────────────
+  The settings layer (`app/lib/footerSettings.ts`) writes merchant deviations
+  as `--ft-*-user` on `.app-inner`; each role here falls back to the reference
+  value, so "untouched" means the design above and a merchant colour still
+  wins. `data-footer-dark` selects the face — never `html.dark`, because
+  `footer_is_dark` is a colour choice, not the visitor's mode.
 */
+
 #main-content:has(> section[class*='full-bg']:last-of-type) + .store-footer {
   margin-top: 0;
 }
 
-/* `Footer` (`@salla.sa/twilight-theme-engine/layout`) owns its own structure
-   and colors (including footer_is_dark) via Tailwind classNames in the
-   component itself now -- nothing left to add there. What's left here is
-   just the handful of pieces rendered by web components Footer has no markup
-   of its own for, which it explicitly leaves to the consuming theme. */
-.store-footer {
-  .social-link {
-    @apply flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-sm transition duration-300 hover:opacity-75;
+/* ── palette ──────────────────────────────────────────────────────────────── */
+
+.app-inner .store-footer {
+  /* The reference face. Every literal is a `var()` fallback so a merchant
+     colour — written as `--ft-*-user` — always takes precedence. */
+  --ft-ink: var(--ft-ink-dark-user, #ffffff);
+  --ft-surface: var(--ft-surface-dark-user, #0e0f0f);
+  --ft-band: var(--ft-band-dark-user, #1d1f1f);
+  /* The dashed rule between bands. */
+  --ft-rule: var(--ft-rule-dark-user, rgba(255, 255, 255, 0.1));
+  /* The solid hairline around contact pills and social rings. */
+  --ft-outline: var(--ft-outline-dark-user, #e5e7eb);
+  /* The newsletter field's own border, one step lighter than the band. */
+  --ft-field: var(--ft-field-dark-user, #6b7280);
+  /* The subscribe button is outlined, not filled: its border is a whisper. */
+  --ft-soft: var(--ft-soft-dark-user, rgba(237, 237, 237, 0.07));
+  /* The legal bar's only muted ink. */
+  --ft-legal: var(--ft-legal-dark-user, #9ca3af);
+  /* Payment logos ride on a white plate so mada / visa keep their contrast. */
+  --ft-plate: var(--ft-plate-dark-user, #ffffff);
+  /* The page gutter: 10px until the reference's xl step, then 30px. */
+  --ft-gutter: 10px;
+  /* The reference's one animation: opacity over .15s, standard material ease.
+     `--motion-scale` still applies, so a merchant who slows motion down gets a
+     slower footer instead of a frozen one. */
+  --ft-tween: calc(150ms * var(--motion-scale)) cubic-bezier(0.4, 0, 0.2, 1);
+  /* ── the refinement layer ────────────────────────────────────────────────
+     Every value below is DERIVED from `--ft-ink`, never a second palette: the
+     footer has two faces (dark and light) and one ink token, so a single mix
+     gives each face the right edge — a lifted highlight on the dark band and a
+     soft shade on the light one — and a merchant who recolours the footer
+     recolours its light with it. */
+  --ft-sheen: color-mix(in srgb, var(--ft-ink) 4%, transparent);
+  --ft-sheen-strong: color-mix(in srgb, var(--ft-ink) 12%, transparent);
+  /* The newsletter band's single decoration: a soft light behind the sentence. */
+  --ft-glow: color-mix(in srgb, var(--ft-ink) 7%, transparent);
+  /* Hover fills and rims for pills, rings and chips. */
+  --ft-hover-bg: color-mix(in srgb, var(--ft-ink) 7%, transparent);
+  --ft-hover-rim: color-mix(in srgb, var(--ft-ink) 42%, transparent);
+  /* Lifted shadow for the two controls that physically rise on hover. */
+  --ft-lift-shadow: 0 8px 18px -10px color-mix(in srgb, var(--ft-ink) 55%, transparent);
+  /* The entrance: 24px rise over 900ms, 70ms between siblings. `--motion-scale`
+     still applies, so the merchant's motion-speed setting scales the whole
+     footer entrance instead of being ignored by it. */
+  --ft-rise: 24px;
+  --ft-enter-dur: calc(900ms * var(--motion-scale));
+  --ft-enter-step: calc(70ms * var(--motion-scale));
+  --ft-enter-ease: cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  background-color: var(--ft-surface);
+  color: var(--ft-ink);
+  font-size: calc(15px * var(--type-scale, 1));
+  line-height: calc(26px * var(--line-scale, 1));
+  letter-spacing: normal;
+  /* The reference draws in IBM Plex Sans Arabic — which is simply *its*
+     `--font-main`. Reading the store's own face keeps this theme's rule that
+     the merchant's Salla font setting is the single source of type, and a
+     store on the default Salla face renders this footer identically. */
+  font-family: var(--font-main, 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif);
+}
+
+/* The reference sits 80px clear of the block above it. The sheet copy is
+   already inside a padded panel, so it keeps its own spacing. */
+.app-inner .store-footer:not(.store-footer--sheet) {
+  margin-block-start: 80px;
+}
+
+@media (min-width: 1280px) {
+  .app-inner .store-footer {
+    --ft-gutter: 30px;
+  }
+}
+
+.app-inner[data-footer-dark='0'] .store-footer {
+  --ft-ink: var(--ft-ink-light-user, #111827);
+  --ft-surface: var(--ft-surface-light-user, #ffffff);
+  --ft-band: var(--ft-band-light-user, #f9fafb);
+  --ft-rule: var(--ft-rule-light-user, rgba(17, 24, 39, 0.1));
+  --ft-outline: var(--ft-outline-light-user, #e5e7eb);
+  --ft-field: var(--ft-field-light-user, #d1d5db);
+  --ft-soft: var(--ft-soft-light-user, rgba(17, 24, 39, 0.1));
+  --ft-legal: var(--ft-legal-light-user, #6b7280);
+  --ft-plate: var(--ft-plate-light-user, #f3f4f6);
+}
+
+/* `02-generic/dark.scss` re-points the engine's `.text-gray-600/700/900`
+   classes to `--ink-2` with `!important`. That is right for the page, but the
+   fork keeps those classes on the footer root and its headings. With a LIGHT
+   footer on a visitor's dark page the remap would paint pale ink on a pale
+   surface. This is the one place where `!important` is the only way to return
+   the palette to its owner; the token still decides the colour. */
+html.dark .app-inner[data-footer-dark] .store-footer,
+html.dark .app-inner[data-footer-dark] .store-footer__links h3,
+html.dark .app-inner[data-footer-dark] .store-footer__apps salla-apps-icons h3,
+html.dark .app-inner[data-footer-dark] .store-footer__newsletter-title {
+  color: var(--ft-ink) !important;
+}
+
+html.dark .app-inner[data-footer-dark] .store-footer .s-menu-footer-item,
+html.dark .app-inner[data-footer-dark] .store-footer .s-social-link > a,
+html.dark .app-inner[data-footer-dark] .store-footer__desc,
+html.dark .app-inner[data-footer-dark] .store-footer__contacts,
+html.dark .app-inner[data-footer-dark] .store-footer__contacts a,
+html.dark .app-inner[data-footer-dark] .store-footer__contact-list,
+html.dark .app-inner[data-footer-dark] .store-footer__contact-list a,
+html.dark .app-inner[data-footer-dark] .store-footer .copyright-text {
+  color: var(--ft-ink) !important;
+}
+
+html.dark .app-inner[data-footer-dark] .store-footer .copyright-text,
+html.dark .app-inner[data-footer-dark] .store-footer .copyright-text a {
+  color: var(--ft-legal) !important;
+}
+
+/* Same `!important` field, so the legal link's hover has to be restated here
+   to reach the ink — the muted grey above would otherwise win on hover too. */
+html.dark .app-inner[data-footer-dark] .store-footer .copyright-text a:hover,
+html.dark .app-inner[data-footer-dark] .store-footer .copyright-text a:focus-visible {
+  color: var(--ft-ink) !important;
+}
+
+html.dark .app-inner[data-footer-dark] .store-footer__contact-list a:hover,
+html.dark .app-inner[data-footer-dark] .store-footer__contact-list a:focus-visible,
+html.dark .app-inner[data-footer-dark] .store-footer__contacts a:hover,
+html.dark .app-inner[data-footer-dark] .store-footer__contacts a:focus-visible {
+  color: var(--ft-ink) !important;
+}
+
+/* The social ring inverts on hover: the disc takes the ink and the glyph takes
+   the band colour. The ink return above is `!important`, so without this the
+   glyph would be painted the same colour as the disc it now sits on and the
+   network logo would disappear at exactly the moment it is being pointed at. */
+html.dark .app-inner[data-footer-dark] .store-footer .s-social-link > a:hover,
+html.dark .app-inner[data-footer-dark] .store-footer .s-social-link > a:focus-visible {
+  color: var(--ft-band) !important;
+}
+
+/* `02-generic/dark.scss` also repaints every text field from `--surface-2`
+   through `html.dark input:not([type=button]):not([type=submit])`, which
+   outranks the newsletter field's own rule. Same reason as the ink above: the
+   footer owns its field, so the band's transparent plate comes back here. */
+html.dark .app-inner[data-footer-dark] .store-footer__newsletter-input {
+  background-color: transparent;
+  border-color: var(--ft-field);
+  color: var(--ft-ink);
+}
+
+html.dark .app-inner[data-footer-dark] .store-footer__newsletter-input::placeholder {
+  color: var(--ft-legal);
+}
+
+/* ── bands ────────────────────────────────────────────────────────────────── */
+
+.app-inner .store-footer__newsletter,
+.app-inner .store-footer__inner,
+.app-inner .store-footer__connect {
+  background-color: var(--ft-band);
+  /* The measured flat band, lifted by a 4% ink sheen that dies out before the
+     band's own rule. It is a gradient, not a second colour: the merchant's
+     band value stays the only surface, and both faces get their own edge from
+     the one ink token. */
+  background-image: linear-gradient(180deg, var(--ft-sheen), transparent 72%);
+  border-block-end: 1px dashed var(--ft-rule);
+}
+
+/* One measured container for all four bands: `--ft-max` of content (1440px is
+   the design), the reference's gutter on each side. `max-width` is written
+   physically as well as logically because the bottom bar also carries the
+   engine's `.container` utility, and a Tailwind `max-width` must not win. */
+.app-inner .store-footer__newsletter > .container,
+.app-inner .store-footer__connect > .container,
+.app-inner .store-footer__inner > .container,
+.app-inner .store-footer__bottom {
+  inline-size: 100%;
+  max-width: min(var(--ft-max, 1440px), 100%);
+  max-inline-size: min(var(--ft-max, 1440px), 100%);
+  margin-inline: auto;
+  padding-inline: var(--ft-gutter);
+}
+
+/* ── band 1: the newsletter ───────────────────────────────────────────────── */
+
+.app-inner .store-footer__newsletter {
+  position: relative;
+  padding-block: 32px;
+}
+
+/* One soft light behind the sentence — the band's only decoration. A pseudo
+   element costs no box and no layout, it is inert to pointers and to the
+   accessibility tree, and it is derived from the ink token so the light face
+   gets the same softness instead of a second hardcoded gradient. */
+.app-inner .store-footer__newsletter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(58% 130% at 50% 0%, var(--ft-glow), transparent 68%);
+  pointer-events: none;
+}
+
+/* Below 640px the reference stacks the sentence over the field. */
+.app-inner .store-footer__newsletter > .container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.app-inner .store-footer__newsletter-title {
+  margin: 0;
+  color: var(--ft-ink);
+  font-size: calc(18px * var(--type-scale, 1));
+  font-weight: 700;
+  line-height: calc(28px * var(--line-scale, 1));
+  letter-spacing: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.app-inner .store-footer__newsletter-form {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+/* The field is 321px wide at full size and shrinks with the row — the
+   reference's own behaviour: 321 at 1440 and 1024, 287.8 at 900, 224.7 at 768.
+   The width is a real `inline-size` rather than a flex-basis: an intrinsic
+   `max-content` pass reads a definite width, not a basis, so the form around it
+   sizes correctly and the row's `space-between` has something to spread. */
+.app-inner .store-footer__newsletter-input {
+  flex: 0 1 auto;
+  inline-size: 321px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 12px 20px;
+  border: 1px solid var(--ft-field);
+  border-radius: var(--ft-radius, 6px);
+  background-color: transparent;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  color: var(--ft-ink);
+  font-size: calc(16px * var(--type-scale, 1));
+  line-height: calc(24px * var(--line-scale, 1));
+  caret-color: var(--ft-ink);
+  transition: border-color var(--ft-tween), box-shadow var(--ft-tween);
+}
+
+/* The field answers the pointer before it is focused: the rim steps from the
+   measured `#6B7280` to the ink at 55%, so the control reads as live without
+   changing size, colour of the band or the reference's border width. */
+.app-inner .store-footer__newsletter-input:hover {
+  border-color: color-mix(in srgb, var(--ft-ink) 55%, transparent);
+}
+
+.app-inner .store-footer__newsletter-input::placeholder {
+  color: var(--ft-legal);
+}
+
+/* One focus language for the whole footer: a 2px ink outline two pixels clear
+   of the control, on both faces. It replaces the reference's own 1px halo so
+   the input, the button, the links, the pills and the social rings all answer
+   the keyboard the same way. */
+.app-inner .store-footer__newsletter-input:focus-visible {
+  outline: 2px solid var(--ft-ink);
+  outline-offset: 2px;
+  border-color: var(--ft-ink);
+}
+
+/* The button is 105px wide on a phone and 113px from 640px up, which is the
+   padding step below — the reference's, not a scale. */
+.app-inner .store-footer__newsletter-button {
+  position: relative;
+  flex: none;
+  margin-inline-start: 0;
+  padding: 12px 20px;
+  overflow: hidden;
+  border: 1px solid var(--ft-soft);
+  border-radius: var(--ft-radius, 6px);
+  background-color: transparent;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  color: var(--ft-ink);
+  font-size: calc(16px * var(--type-scale, 1));
+  font-weight: 500;
+  line-height: calc(24px * var(--line-scale, 1));
+  text-align: center;
+  cursor: pointer;
+  translate: 0 0;
+  scale: 1;
+  transition:
+    border-color var(--ft-tween),
+    background-color var(--ft-tween),
+    box-shadow var(--ft-tween),
+    translate var(--ft-tween),
+    scale var(--ft-tween);
+}
+
+/* The sheen: one translucent band that crosses the face once, on hover and on
+   keyboard focus. It is a pseudo element on a compositor-only `transform`, so
+   it costs no layout, no repaint of the label and no extra node in the DOM. */
+.app-inner .store-footer__newsletter-button::after {
+  content: '';
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: 0;
+  inline-size: 55%;
+  background: linear-gradient(100deg, transparent, var(--ft-sheen-strong), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-160%) skewX(-18deg);
+  transition:
+    transform calc(650ms * var(--motion-scale)) cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 120ms linear;
+}
+
+/* `translateX` is physical, so the sweep is mirrored by hand: in RTL it parks
+   outside the right edge and crosses leftwards, i.e. from the reading edge. */
+html[dir='rtl'] .app-inner .store-footer__newsletter-button::after {
+  transform: translateX(160%) skewX(18deg);
+}
+
+.app-inner .store-footer__newsletter-button:hover,
+.app-inner .store-footer__newsletter-button:focus-visible {
+  border-color: var(--ft-hover-rim);
+  background-color: var(--ft-hover-bg);
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    var(--ft-lift-shadow);
+  translate: 0 -1px;
+}
+
+.app-inner .store-footer__newsletter-button:hover::after,
+.app-inner .store-footer__newsletter-button:focus-visible::after {
+  opacity: 1;
+  transform: translateX(340%) skewX(-18deg);
+}
+
+html[dir='rtl'] .app-inner .store-footer__newsletter-button:hover::after,
+html[dir='rtl'] .app-inner .store-footer__newsletter-button:focus-visible::after {
+  transform: translateX(-340%) skewX(18deg);
+}
+
+/* The press: a single pixel down and a hair smaller — enough to feel the
+   click, small enough that nothing around it moves. */
+.app-inner .store-footer__newsletter-button:active {
+  translate: 0 1px;
+  scale: 0.99;
+  transition-duration: calc(60ms * var(--motion-scale));
+}
+
+@media (min-width: 640px) {
+  .app-inner .store-footer__newsletter > .container {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
   }
 
-  /* Footer menu — `<salla-menu source="footer">` renders a bare
-     `.s-menu-footer-list` of `.s-menu-footer-item` anchors (no list markup).
-     Two presentations, picked by the modifier class `Footer` adds:
-       `--stacked` (columns layout) — a vertical list, splitting into two
-       columns once it has 6+ links;
-       `--inline`  (centered layout) — a single pipe-separated row. */
+  .app-inner .store-footer__newsletter-title {
+    font-size: calc(24px * var(--type-scale, 1));
+    line-height: calc(32px * var(--line-scale, 1));
+    letter-spacing: -0.6px;
+  }
+
+  /* 8px of form gap plus the reference's own 12px = the measured 20px. */
+  .app-inner .store-footer__newsletter-button {
+    margin-inline-start: 12px;
+    padding: 12px 24px;
+  }
+}
+
+/* ── band 2: the three columns ────────────────────────────────────────────── */
+
+.app-inner .store-footer__inner {
+  padding-block: var(--ft-pad-y, 64px) 32px;
+}
+
+/* One column until the reference's lg step, then three. */
+.app-inner .store-footer--columns .store-footer__inner > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  text-align: center;
+}
+
+/* Both labelled columns share one heading: 18/28, 20px under it. The reference
+   draws no accent mark, so none is added here. */
+.app-inner .store-footer__links h3,
+.app-inner .store-footer__apps salla-apps-icons h3 {
+  margin: 0 0 20px;
+  color: var(--ft-ink);
+  font-size: calc(18px * var(--type-scale, 1));
+  font-weight: 700;
+  line-height: calc(28px * var(--line-scale, 1));
+  letter-spacing: normal;
+  text-align: center;
+}
+
+.app-inner .store-footer__links,
+.app-inner .store-footer__apps {
+  min-inline-size: 0;
+  text-align: center;
+}
+
+/* ── the links column ─────────────────────────────────────────────────────── */
+
+.app-inner .store-footer__menu--stacked .s-menu-footer-list {
+  display: block;
+  margin-block-end: 16px;
+  column-count: 1;
+}
+
+/* `<salla-menu>` renders each row as the anchor ITSELF — `<a class="s-menu-footer-item">`
+   — not as a `<li>` wrapping one. Every rule here therefore targets the row; a
+   `.s-menu-footer-item a` selector would be dead code that looks alive. */
+.app-inner .store-footer__menu--stacked .s-menu-footer-item {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ft-ink);
+  font-size: calc(16px * var(--type-scale, 1));
+  line-height: calc(24px * var(--line-scale, 1));
+  text-align: center;
+  /* The underline is the text's own, so it is exactly as wide as the word: no
+     pseudo element, no width guess, no `transform-origin` swap for RTL. Only
+     its colour animates, which is a paint-only change — no reflow, no CLS. */
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition: opacity var(--ft-tween), text-decoration-color var(--ft-tween);
+}
+
+.app-inner .store-footer__menu--stacked .s-menu-footer-item:hover,
+.app-inner .store-footer__menu--stacked .s-menu-footer-item:focus-visible {
+  color: var(--ft-ink);
+  opacity: 0.8;
+  text-decoration-color: currentColor;
+}
+
+/* ── the brand column ─────────────────────────────────────────────────────── */
+
+.app-inner .store-footer--columns .store-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-start: 0;
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.app-inner .store-footer--columns .store-footer__brand > * {
+  margin: 0;
+}
+
+.app-inner .store-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  scale: 1;
+  transition: opacity var(--ft-tween), scale var(--ft-tween);
+}
+
+/* The mark answers the pointer with a 2% lift instead of the usual fade — a
+   fade makes a logo look disabled, a lift makes it look alive. */
+.app-inner .store-footer__logo:hover,
+.app-inner .store-footer__logo:focus-visible {
+  opacity: 0.92;
+  scale: 1.02;
+}
+
+.app-inner .store-footer__logo img {
+  display: block;
+  inline-size: auto;
+  block-size: 64px;
+  max-inline-size: 100%;
+  object-fit: contain;
+}
+
+/* 20px above the sentence and 46px below it (the reference's 20 + 26). */
+.app-inner .store-footer__desc {
+  margin-block: 20px;
+  color: var(--ft-ink);
+  font-size: calc(15px * var(--type-scale, 1));
+  line-height: calc(26px * var(--line-scale, 1));
+  text-align: center;
+  /* Merchant HTML: a centred paragraph with one orphan word is the difference
+     between "typed into a box" and "set". */
+  text-wrap: pretty;
+}
+
+.app-inner .store-footer__desc > * {
+  margin: 0;
+}
+
+/* The reference keeps one 26px blank line between the sentence and the badges. */
+.app-inner .store-footer__trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-block-start: 26px;
+}
+
+/* The wrapper is always rendered so the platform widget can fill it. When the
+   store has no VAT number, no SBC certificate and `<salla-trust-badges>` draws
+   nothing, it would still cost that 26px. Content is never hidden here — only
+   an empty wrapper collapses. */
+.app-inner .store-footer__trust:not(:has(img, svg, a)) {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+  gap: 0;
+}
+
+/* VAT: the mark, then the label over the number. */
+.app-inner .store-footer__tax {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+
+.app-inner .store-footer__tax img {
+  display: block;
+  inline-size: 40px;
+  block-size: auto;
+  aspect-ratio: 200 / 255;
+  border-radius: 2px;
+}
+
+.app-inner .store-footer__tax p {
+  margin: 0 0 4px;
+  color: var(--ft-ink);
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(20px * var(--line-scale, 1));
+}
+
+.app-inner .store-footer__tax b {
+  color: var(--ft-ink);
+  font-size: calc(14px * var(--type-scale, 1));
+  font-weight: 700;
+  line-height: calc(20px * var(--line-scale, 1));
+}
+
+.app-inner .store-footer__tax-cert {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* ── the apps column ──────────────────────────────────────────────────────── */
+
+.app-inner .store-footer__apps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-inner .store-footer__apps .s-apps-icons-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-block: 12px;
+}
+
+.app-inner .store-footer__apps .s-apps-icons-item {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.app-inner .store-footer__apps .s-apps-icons-item img {
+  display: block;
+  inline-size: 135px;
+  block-size: 40px;
+  object-fit: contain;
+}
+
+/* The SBC mark is a platform stamp, not an app button: 72px, its caption
+   directly under it, 20px clear of the store buttons. */
+.app-inner .store-footer__apps .store-footer__sbc,
+.app-inner .store-footer__sbc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-start: 20px;
+  color: var(--ft-ink);
+  font-size: calc(15px * var(--type-scale, 1));
+  line-height: calc(26px * var(--line-scale, 1));
+  text-align: center;
+  transition: opacity var(--ft-tween);
+}
+
+.app-inner .store-footer__sbc:hover,
+.app-inner .store-footer__sbc:focus-visible {
+  opacity: 0.8;
+}
+
+.app-inner .store-footer__sbc img {
+  display: block;
+  inline-size: 72px;
+  block-size: auto;
+  aspect-ratio: 192 / 146;
+  margin-block-end: 6px;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+/* ── badges that ride a light plate ───────────────────────────────────────── */
+
+.app-inner .store-footer__trust img,
+.app-inner .store-footer__apps img {
+  opacity: 0.9;
+  transition: opacity var(--ft-tween);
+}
+
+.app-inner .store-footer__trust:hover img,
+.app-inner .store-footer__apps:hover img {
+  opacity: 1;
+}
+
+.app-inner[data-footer-badges='0'] .store-footer__trust img,
+.app-inner[data-footer-badges='0'] .store-footer__apps img {
+  opacity: 1;
+}
+
+/* ── band 3: channels + social ────────────────────────────────────────────── */
+
+.app-inner .store-footer__connect {
+  padding-block: 16px;
+}
+
+.app-inner .store-footer__connect > .container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+/* The widget renders one item per channel; here they become one wrapping row
+   of outlined pills instead of the vertical list it defaults to. */
+.app-inner .store-footer__contact-list salla-contacts {
+  display: block;
+  inline-size: 100%;
+}
+
+.app-inner .store-footer__contact-list .s-contacts-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.app-inner .store-footer__contact-list .s-contacts-item {
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--ft-outline);
+  border-radius: var(--ft-radius, 4px);
+  color: var(--ft-ink);
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(14px * var(--line-scale, 1));
+  text-decoration: none;
+  scale: 1;
+  will-change: transform, opacity;
+  transition:
+    color var(--ft-tween),
+    border-color var(--ft-tween),
+    background-color var(--ft-tween),
+    scale var(--ft-tween);
+}
+
+.app-inner .store-footer__contact-list .s-contacts-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* The widget's own skin boxes this span at 32px, which alone makes the pill
+     50px tall. The reference's icon box is the icon. */
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-end: 6px;
+}
+
+.app-inner .store-footer__contact-list .s-contacts-icon svg {
+  inline-size: 14px;
+  block-size: 14px;
+  fill: currentColor;
+}
+
+/* The pill fills instead of fading: the measured hairline steps to the ink at
+   42% and the face takes a 7% ink wash, so the channel reads as a control. */
+.app-inner .store-footer__contact-list .s-contacts-item:hover,
+.app-inner .store-footer__contact-list .s-contacts-item:focus-visible {
+  color: var(--ft-ink);
+  border-color: var(--ft-hover-rim);
+  background-color: var(--ft-hover-bg);
+  scale: 1.02;
+}
+
+/* The compact "Contact us: …" row is what the centered layout uses. */
+.app-inner .store-footer__contacts {
+  display: flex;
+  justify-content: center;
+  color: var(--ft-ink);
+  font-size: calc(14px * var(--type-scale, 1));
+}
+
+.app-inner .store-footer__contacts salla-contacts,
+.app-inner .store-footer__contacts .s-contacts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-inner .store-footer__contacts .s-contacts-topnav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 28px;
+  color: var(--ft-ink);
+  text-decoration: none;
+  transition: opacity var(--ft-tween);
+}
+
+.app-inner .store-footer__contacts a:hover,
+.app-inner .store-footer__contacts a:focus-visible {
+  opacity: 0.8;
+}
+
+/* ── social ───────────────────────────────────────────────────────────────── */
+
+/* `<salla-social>` renders its own list: one `<li class="s-social-link">` per
+   network, each holding a 32px `<a>` with an `.s-social-icon` inside. The
+   engine's older `.social-link` class is gone, so the colours are pinned on the
+   markup the widget actually draws -- otherwise the icons keep the component's
+   own palette and never follow `--ft-*`. */
+.app-inner .store-footer__connect salla-social,
+.app-inner .store-footer__social {
+  display: flex;
+  justify-content: center;
+}
+
+.app-inner .store-footer .s-social-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.app-inner .store-footer .s-social-link {
+  display: block;
+  margin: 0;
+}
+
+.app-inner .store-footer .s-social-link > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--ft-outline);
+  border-radius: 9999px;
+  color: var(--ft-ink);
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(20px * var(--line-scale, 1));
+  scale: 1;
+  transition:
+    color var(--ft-tween),
+    background-color var(--ft-tween),
+    border-color var(--ft-tween),
+    box-shadow var(--ft-tween),
+    scale var(--ft-tween);
+}
+
+.app-inner .store-footer .s-social-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.app-inner .store-footer .s-social-icon svg {
+  inline-size: 32px;
+  block-size: 32px;
+  fill: currentColor;
+}
+
+/* The signature interaction: the ring fills with the ink and the glyph
+   inverts to the band colour, so a social icon reads as a stamp that has been
+   pressed. `currentColor` on the widget's own `svg` does the inversion — no
+   per-network icon is touched, and both faces get it from the same two tokens
+   (dark: white disc under a #1D1F1F glyph; light: the inverse). */
+.app-inner .store-footer .s-social-link > a:hover,
+.app-inner .store-footer .s-social-link > a:focus-visible {
+  background-color: var(--ft-ink);
+  border-color: var(--ft-ink);
+  color: var(--ft-band);
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--ft-ink) 70%, transparent);
+  scale: 1.08;
+}
+
+.app-inner .store-footer .s-social-link > a:active {
+  scale: 0.96;
+  transition-duration: calc(70ms * var(--motion-scale));
+}
+
+.app-inner .store-footer__brand salla-social,
+.app-inner .store-footer__brand > div:not(.store-footer__desc):not(.store-footer__trust) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ── band 4: the legal bar ────────────────────────────────────────────────── */
+
+.app-inner .store-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-block: 16px;
+  background-color: var(--ft-surface);
+  color: var(--ft-legal);
+  text-align: center;
+}
+
+.app-inner .store-footer .copyright-text {
+  color: var(--ft-legal);
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(20px * var(--line-scale, 1));
+  text-align: center;
+}
+
+.app-inner .store-footer .copyright-text a {
+  color: var(--ft-legal);
+  transition: color var(--ft-tween);
+}
+
+/* The legal bar's link brightens toward the ink instead of fading: at 14px in
+   a muted grey, a fade makes it unreadable exactly when the visitor is trying
+   to read it. */
+.app-inner .store-footer .copyright-text a:hover,
+.app-inner .store-footer .copyright-text a:focus-visible {
+  color: var(--ft-ink);
+}
+
+/* Payment logos ride on 48×32 white plates so mada / visa keep their contrast
+   on the dark band. */
+.app-inner .store-footer .s-payments-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+}
+
+.app-inner .store-footer .s-payments-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 32px;
+  padding: 4px;
+  background-color: var(--ft-plate);
+  border-radius: var(--ft-radius, 12px);
+  translate: 0 0;
+  transition: translate var(--ft-tween);
+}
+
+.app-inner .store-footer .s-payments-list-item img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+}
+
+/* The chips are the last thing a visitor sees, so they get the smallest
+   possible lift rather than a fade: 2px up, no size change. A shadow is
+   deliberately omitted — on the dark face it would have to be a white glow,
+   and a glowing payment logo reads as an error state. */
+.app-inner .store-footer .s-payments-list-item:hover {
+  translate: 0 -2px;
+}
+
+/* ── one focus language for the whole footer ─────────────────────────────── */
+
+/* `outline` and not a box-shadow ring: forced-colors and Windows High Contrast
+   only repaint outlines, so a ring built from shadows disappears for exactly
+   the visitors who need it most. `:focus-visible` keeps it off mouse clicks. */
+.app-inner .store-footer :where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--ft-ink);
+  outline-offset: 2px;
+}
+
+/* Selection inverts rather than tints: a 26% wash of the ink under ink-coloured
+   text would lower the contrast of the very text being selected. */
+.app-inner .store-footer ::selection {
+  background-color: var(--ft-ink);
+  color: var(--ft-band);
+}
+
+/* ── the entrance ────────────────────────────────────────────────────────── */
+
+/* Every staged element is a GROUP — a column, a row, a form — never a link or
+   a pill. A CSS animation holds the properties it animates for as long as it
+   runs, and `opacity` on an interactive element would stop answering its own
+   hover fade. So: entrance on the container, hover on the children.
+
+   The wrapper is addressed as `.store-footer__shell`, not `.container`: the dev
+   CSS pipeline rewrites a `.container` that is followed by a child combinator
+   (it collides with a generated ad-block class), which silently turned these
+   rules into dead selectors. A class of the footer's own cannot collide. */
+.app-inner .store-footer__shell > * {
+  --ft-i: 0;
+}
+
+.app-inner .store-footer__shell > :nth-child(2) {
+  --ft-i: 1;
+}
+
+.app-inner .store-footer__shell > :nth-child(3) {
+  --ft-i: 2;
+}
+
+/* The hidden frame exists only between hydration and the first sight of the
+   footer: `data-ft-armed` is written by `initFooterReveal` after mount, and the
+   server's HTML is always fully visible. No JS, a failed observer or reduced
+   motion therefore cannot leave a blank band behind. */
+.app-inner .store-footer[data-ft-armed]:not([data-ft-in]) :is(.store-footer__shell, .store-footer__bottom) > * {
+  opacity: 0;
+  translate: 0 var(--ft-rise);
+}
+
+/* `backwards`, not `both`: the first frame holds through the stagger delay and
+   the element then returns to its own styles, so nothing stays locked to a
+   fill mode after the entrance has played. `[data-ft-armed]` is required as
+   well, so a footer that was already on screen when it armed never animates. */
+.app-inner .store-footer[data-ft-armed][data-ft-in] :is(.store-footer__shell, .store-footer__bottom) > * {
+  animation: ft-enter var(--ft-enter-dur) var(--ft-enter-ease)
+    calc(var(--ft-i, 0) * var(--ft-enter-step)) backwards;
+}
+
+@keyframes ft-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--ft-rise);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ── the reference's breakpoints, applied to the whole composition ────────── */
+
+@media (min-width: 640px) {
+  .app-inner .store-footer__contact-list .s-contacts-list {
+    gap: 20px;
+  }
+
+  .app-inner .store-footer__contact-list .s-contacts-item {
+    padding: 8px;
+  }
+
+  .app-inner .store-footer__bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-inner .store-footer--columns .store-footer__inner > .container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ft-gap, 24px);
+  }
+
+  /* The logo leads the composition: the reference lifts this column 45px above
+     the two side columns so the mark sits over their headings. */
+  .app-inner .store-footer--columns .store-footer__brand {
+    margin-block-start: -45px;
+  }
+}
+
+/* ── centered layout ──────────────────────────────────────────────────────── */
+
+.app-inner .store-footer--centered .store-footer__inner > .container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-inline-size: min(672px, 100%);
+  gap: var(--ft-gap, 24px);
+  text-align: center;
+}
+
+.app-inner .store-footer--centered .store-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.app-inner .store-footer--centered .store-footer__menu--inline .s-menu-footer-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  row-gap: 8px;
+}
+
+.app-inner .store-footer--centered .store-footer__menu--inline .s-menu-footer-item {
+  padding-inline: 12px;
+  border-inline-end: 1px solid var(--ft-rule);
+  color: var(--ft-ink);
+  font-size: calc(16px * var(--type-scale, 1));
+  line-height: calc(24px * var(--line-scale, 1));
+  text-align: center;
+}
+
+.app-inner .store-footer--centered .store-footer__menu--inline .s-menu-footer-item:first-child {
+  padding-inline-start: 0;
+}
+
+.app-inner .store-footer--centered .store-footer__menu--inline .s-menu-footer-item:last-child {
+  border-inline-end: 0;
+  padding-inline-end: 0;
+}
+
+/* Reduced motion is a still composition: the entrance never arms (the runtime
+   checks the preference before writing `data-ft-armed`), and if the visitor
+   flips the switch mid-visit this block finishes the job — every unit visible,
+   every hover state still readable from colour and rim alone, the sheen gone. */
+@media (prefers-reduced-motion: reduce) {
+  .app-inner .store-footer :where(a, button, input, img) {
+    transition-duration: 1ms;
+  }
+
+  .app-inner
+    .store-footer[data-ft-armed]
+    :is(.store-footer__shell, .store-footer__bottom)
+    > * {
+    animation: none;
+    opacity: 1;
+    translate: none;
+  }
+
+  .app-inner .store-footer__newsletter-button::after {
+    display: none;
+  }
+
+  .app-inner .store-footer :where(
+      .store-footer__newsletter-button,
+      .store-footer__logo,
+      .s-social-link > a,
+      .s-contacts-item,
+      .s-payments-list-item
+    ):hover {
+    translate: none;
+    scale: none;
+  }
+}
+
+/* ── the pieces `<salla-menu>` renders without markup of its own ────────────
+   These rules are also used by the mobile sheet, which is why they stay
+   unscoped; the sheet's own sheet-coloured overrides follow in its stylesheet.
+     --stacked (columns layout) — vertical list
+     --inline  (centered layout) — one pipe-separated row */
+.store-footer {
   &__menu {
     @apply block;
 
     &--stacked {
       .s-menu-footer-list {
         @apply block;
-
-        /* 6+ links → two columns on desktop (`:nth-child(6)` = "a 6th item exists") */
-        @media (min-width: 1024px) {
-          &:has(> .s-menu-footer-item:nth-child(6)) {
-            column-count: 2;
-            column-gap: 2.5rem;
-          }
-        }
       }
 
       .s-menu-footer-item {
-        @apply block text-[15px] leading-snug text-gray-600;
-        margin-bottom: 0.625rem;
-        break-inside: avoid;
+        @apply block text-[16px] leading-snug text-gray-600;
+        margin-bottom: 0;
 
         &:last-child {
           margin-bottom: 0;
@@ -53,11 +1160,14 @@
 
     &--inline {
       .s-menu-footer-list {
-        @apply flex flex-wrap items-center justify-center gap-y-2;
+        @apply flex flex-wrap items-center justify-center;
+        /* Literal, not `gap-y-2`: this footer never rides the density scale. */
+        row-gap: 8px;
       }
 
       .s-menu-footer-item {
-        @apply border-e border-gray-300 px-3 text-[15px] leading-none text-gray-600 mb-0;
+        @apply border-e border-gray-300 text-[16px] leading-none text-gray-600 mb-0;
+        padding-inline: 12px;
 
         &:first-child {
           @apply ps-0;
@@ -65,40 +1175,10 @@
       }
     }
   }
-
-  .s-payments-list-item {
-    @apply w-16;
-  }
-
-  /* The SBC badge ships 192×146, but the engine sizes its box 56×40 with
-     `h-10 w-14` — a ~6.5% squash Lighthouse reads as a distorted image
-     (image-aspect-ratio). `height: auto` on the fixed 3.5rem width restores
-     the natural ratio; CSS wins over the width/height attributes. */
-  .store-footer__sbc img {
-    @apply block w-14;
-    height: auto;
-  }
 }
 
-/* Mobile: no page footer — its widgets live in the bottom bar's account sheet
-   (`MobileAccountSheet`, `.store-footer--sheet`). Same breakpoint as the bar.
-   Hidden with CSS rather than unmounted so the SSR'd footer (links, tax / SBC
-   details) stays in the document. Only the widgets are hidden: the
-   `footer:start` / `footer:end` hook output stays visible for apps. */
-@media (max-width: 767px) {
-  .store-footer:not(.store-footer--sheet) {
-    margin-top: 0;
-
-    > .store-footer__inner,
-    > .store-footer__bottom {
-      display: none;
-    }
-  }
-}
-
-/* `footer_is_dark` darkens `.s-menu-footer-item`'s own border/text too -- the
-   one piece of dark-mode handling still theme-owned, since the two menu
-   variants above are. */
+/* `footer_is_dark` also colours the engine's own menu classes. The mobile
+   sheet deliberately opts out of that band, so this stays unscoped as before. */
 body.footer-is-dark .store-footer {
   &__menu--stacked .s-menu-footer-item {
     @apply text-white;

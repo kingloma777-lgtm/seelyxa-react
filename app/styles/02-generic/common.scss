@@ -102,7 +102,7 @@ input[type='number'] {
 }
 
 .spinner-loader {
-  border-right-color: var(--color-primary) !important;
+  border-right-color: var(--color-accent) !important;
 
   &.reverse {
     border-right-color: #9f7171 !important;
@@ -132,7 +132,7 @@ input[type='number'] {
   font-weight: normal;
   font-variant: normal;
   text-transform: none;
-  line-height: 1;
+  line-height: calc(1 * var(--line-scale, 1));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -184,9 +184,9 @@ body {
     height: 20px;
     border-radius: 50%;
     border: 2px solid;
-    border-top-color: var(--color-primary);
+    border-top-color: var(--color-accent);
     border-bottom-color: #eee;
-    border-left-color: var(--color-primary);
+    border-left-color: var(--color-accent);
     border-right-color: #eee;
     animation: loader 1s ease-in-out infinite;
 
@@ -462,7 +462,7 @@ salla-localization-modal {
 // salla app install banner
 .s-app-install-banner {
   @apply hidden flex-row items-center fixed left-0 right-0 w-[95%] my-4 mx-auto z-[999] rounded p-3 gap-2 drop-shadow-md;
-  background-color: color-mix(in srgb, var(--color-primary) 15%, white);
+  background-color: color-mix(in srgb, var(--color-accent) 15%, white);
   &[open='false'] {
     @apply hidden;
   }

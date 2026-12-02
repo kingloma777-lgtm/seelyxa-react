@@ -460,6 +460,48 @@ describe('the text tone', () => {
     }
   });
 
+  it('maps every preset to its own complete day and night ink pair', () => {
+    for (const [name, tone] of Object.entries(TEXT_TONES)) {
+      expect(globalVars(readGlobalSettings({ global_text_tone: name })), name).toEqual({
+        '--gs-ink-1': tone.ink1,
+        '--gs-ink-2': tone.ink2,
+        '--gs-ink-1-night': tone.night.ink1,
+        '--gs-ink-2-night': tone.night.ink2,
+      });
+    }
+  });
+
+  it('reads both dropdown value shapes the merchant editor saves', () => {
+    const shapes: unknown[] = [
+      'strong',
+      [{ value: 'strong', label: 'Strong — حادّ عالي التباين' }],
+      { value: 'strong' },
+    ];
+    for (const saved of shapes) {
+      expect(readGlobalSettings({ global_text_tone: saved }).textTone).toBe('strong');
+    }
+  });
+
+  it('leaves the whole surface family untouched when the tone changes', () => {
+    const before = globalVars(readGlobalSettings({ global_surface_preset: 'warm' }));
+    const after = globalVars(
+      readGlobalSettings({ global_surface_preset: 'warm', global_text_tone: 'strong' })
+    );
+    for (const [name, value] of Object.entries(before)) {
+      expect(after[name], name).toBe(value);
+    }
+    expect(
+      Object.keys(after)
+        .filter((name) => !(name in before))
+        .sort()
+    ).toEqual([
+      '--gs-ink-1',
+      '--gs-ink-1-night',
+      '--gs-ink-2',
+      '--gs-ink-2-night',
+    ]);
+  });
+
   it('stays above 4.5:1 on every surface family the panel can pair it with', () => {
     const surfaces = [
       { s1: '#ffffff', s2: '#f5f7f9' },
@@ -566,5 +608,55 @@ describe('the three palette settings compose', () => {
     );
     expect(vars['--gs-radius']).toBe('12px');
     expect(vars['--gs-surface-2']).toBe(SURFACE_PRESETS.cool.s2);
+  });
+});
+
+/**
+ * `global_base_font` — the body face.
+ *
+ * The setting exists because Salla ships a store font but no way to pick a
+ * DIFFERENT face for reading text only. The one thing it must never do is
+ * overwrite `--font-main`: that is what the merchant chose in Salla's own
+ * typography panel. So `main` resolves THROUGH it rather than restating a
+ * family, and `theme` writes nothing at all.
+ */
+describe('the body face', () => {
+  it('writes nothing when the merchant left it on the theme default', () => {
+    const vars = globalVars(readGlobalSettings({}));
+    expect(vars['--font-body']).toBeUndefined();
+  });
+
+  it('`main` follows Salla’s `--font-main` instead of hardcoding a family', () => {
+    const vars = globalVars(readGlobalSettings({ global_base_font: 'main' }));
+    expect(vars['--font-body']).toContain('var(--font-main');
+    // a literal family here would silently ignore the store's chosen face
+    expect(vars['--font-body']).toContain('system-ui');
+  });
+
+  it('`display` is the editorial face, and it is not the store font', () => {
+    const vars = globalVars(readGlobalSettings({ global_base_font: 'display' }));
+    expect(vars['--font-body']).toContain('var(--font-display');
+  });
+
+  it('never touches `--font-main`, the engine’s own variable', () => {
+    for (const baseFont of ['main', 'display']) {
+      const vars = globalVars(readGlobalSettings({ global_base_font: baseFont }));
+      expect(Object.keys(vars), baseFont).not.toContain('--font-main');
+    }
+  });
+
+  it('body and heading are independent decisions', () => {
+    const bodyOnly = globalVars(readGlobalSettings({ global_base_font: 'display' }));
+    expect(bodyOnly['--font-body']).toBeTruthy();
+    expect(bodyOnly['--font-heading']).toBeUndefined();
+
+    const headingOnly = globalVars(readGlobalSettings({ global_heading_font: 'display' }));
+    expect(headingOnly['--font-heading']).toBeTruthy();
+    expect(headingOnly['--font-body']).toBeUndefined();
+  });
+
+  it('rejects a value the resolver does not know', () => {
+    const vars = globalVars(readGlobalSettings({ global_base_font: 'comic-sans' }));
+    expect(vars['--font-body']).toBeUndefined();
   });
 });

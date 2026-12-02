@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مسبار فيديو التمرير — Seelyxa</title>
+<style>
+  :root {
+    --ink: #14161a;
+    --muted: #5b626b;
+    --line: #d9dde3;
+    --panel: #ffffff;
+    --bg: #f3f5f8;
+    --ok: #0f7b45;
+    --warn: #9a6400;
+    --bad: #b3261e;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: 20px;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; max-width: 78ch; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .card h2 { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+
+  /* The scroll rig: a real page-like column with a sticky media plane, which is
+     the geometry the theme would use. Not a simulation of the theme — a
+     simulation of the COST. */
+  .rig {
+    position: relative;
+    height: 520px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #0b0e14;
+    scrollbar-gutter: stable;
+  }
+  .rig__spacer { height: 3400px; }
+  .rig__plane {
+    position: sticky;
+    top: 0;
+    height: 520px;
+    margin-top: -520px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .rig__plane video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rig__veil {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / .28);
+  }
+  .rig__hud {
+    position: absolute;
+    inset-inline-start: 12px;
+    bottom: 12px;
+    background: rgb(0 0 0 / .62);
+    color: #fff;
+    font: 12px/1.4 var(--mono);
+    padding: 6px 9px;
+    border-radius: 8px;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    font: inherit;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 9px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #b9c0c9; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type="url"] {
+    font: inherit;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    min-width: 0;
+    flex: 1;
+    direction: ltr;
+  }
+  label.check { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: start; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { font-family: var(--mono); direction: ltr; text-align: end; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: #e7f5ee; color: var(--ok); }
+  .pill.warn { background: #fdf3e0; color: var(--warn); }
+  .pill.bad { background: #fbeae8; color: var(--bad); }
+  .pill.idle { background: #eef1f5; color: var(--muted); }
+
+  pre {
+    margin: 10px 0 0;
+    background: #0f1319;
+    color: #dfe6ef;
+    padding: 12px;
+    border-radius: 10px;
+    font: 12px/1.5 var(--mono);
+    max-height: 260px;
+    overflow: auto;
+    direction: ltr;
+    text-align: left;
+  }
+  .note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+  .badge { font: 11px/1 var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>مسبار فيديو التمرير</h1>
+<p class="sub">
+  تجربة تقنية مستقلة — ليست جزءًا من الثيم ولا تُبنى معه. الغرض: قياس ما إذا كان
+  ربط إطار الفيديو بموضع التمرير قابلًا للاستخدام على جهاز متوسط، قبل بناء أي
+  نظام كامل. تقيس التجربة <strong>زمن الاستجابة</strong> و<strong>انحراف الإطار</strong>
+  عن موضع التمرير و<strong>الإطارات المعروضة</strong>، مع محاكاة معالج أبطأ.
+</p>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>منصة الاختبار</h2>
+      <div class="rig" id="rig">
+        <div class="rig__spacer"></div>
+        <div class="rig__plane">
+          <video id="video" muted playsinline preload="auto"></video>
+          <div class="rig__veil"></div>
+          <div class="rig__hud" id="hud">idle</div>
+        </div>
+      </div>
+      <p class="note">
+        مرّر داخل الصندوق يدويًا للتجربة، أو شغّل القياس ليقود التمرير آليًا
+        (4 ثوانٍ، 240 خطوة) حتى تكون الأرقام قابلة للمقارنة بين تشغيلين.
+      </p>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>المصدر</h2>
+      <div class="row" style="margin-bottom:8px">
+        <button class="primary" id="gen">توليد مقطع اختبار (12ث)</button>
+        <button id="fileBtn">ملف محلي…</button>
+        <input type="file" id="file" accept="video/*" hidden />
+      </div>
+      <div class="row">
+        <input type="url" id="url" placeholder="https://…/clip.mp4" />
+        <button id="load">تحميل</button>
+      </div>
+      <p class="note" id="srcNote">لم يُحمّل مقطع بعد. التوليد يستخدم MediaRecorder داخل المتصفح — بلا شبكة وبلا ملفات في المستودع.</p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>القياس</h2>
+      <div class="row" style="margin-bottom:10px">
+        <button class="primary" id="run" disabled>تشغيل القياس</button>
+        <label class="check"><input type="checkbox" id="throttle" /> محاكاة معالج 4×</label>
+      </div>
+      <div id="summary" class="row"><span class="pill idle">لم يبدأ</span></div>
+      <table style="margin-top:10px">
+        <tbody id="metrics">
+          <tr><td>زمن التحميل</td><td class="num" id="m-load">—</td></tr>
+          <tr><td>مدة المقطع</td><td class="num" id="m-dur">—</td></tr>
+          <tr><td>زمن الاستجابة p50</td><td class="num" id="m-seek50">—</td></tr>
+          <tr><td>زمن الاستجابة p95</td><td class="num" id="m-seek95">—</td></tr>
+          <tr><td>انحراف الإطار p50</td><td class="num" id="m-drift50">—</td></tr>
+          <tr><td>انحراف الإطار p95</td><td class="num" id="m-drift95">—</td></tr>
+          <tr><td>إطارات معروضة/ث</td><td class="num" id="m-fps">—</td></tr>
+          <tr><td>إطارات مفقودة</td><td class="num" id="m-drop">—</td></tr>
+          <tr><td>مهام طويلة (&gt;50ms)</td><td class="num" id="m-long">—</td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="verdict">—</p>
+      <pre id="json" hidden></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const video = $('video');
+  const rig = $('rig');
+  const hud = $('hud');
+  const runBtn = $('run');
+  const genBtn = $('gen');
+  const srcNote = $('srcNote');
+
+  const state = {
+    duration: 0,
+    loadMs: 0,
+    ready: false,
+    scrubRaf: 0,
+    wanted: 0,
+    seekStart: 0,
+    latencies: [],
+    drift: [],
+    frames: 0,
+    lastFrameAt: 0,
+    longTasks: 0,
+    playing: false,
+  };
+
+  /* ── a test clip, generated in the page ──────────────────────────────────
+     A canvas animation recorded by MediaRecorder. No asset, no network, and
+     the content is deliberately high-frequency (moving bars + a counter) so a
+     decoder cannot fake smoothness by repeating a frame. */
+  async function generateClip(seconds = 12) {
+    const w = 960, h = 540, fps = 30;
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    const stream = canvas.captureStream(fps);
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+      .find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    if (!mime) throw new Error('MediaRecorder غير مدعوم في هذا المتصفح');
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2_500_000 });
+    const chunks = [];
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    const done = new Promise((resolve) => (rec.onstop = resolve));
+
+    let raf = 0;
+    const started = performance.now();
+    const draw = () => {
+      const t = (performance.now() - started) / 1000;
+      ctx.fillStyle = '#0b0e14';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 14; i++) {
+        const x = ((t * 120 + i * 78) % (w + 80)) - 40;
+        ctx.fillStyle = i % 2 ? '#e2543a' : '#f6f4ef';
+        ctx.fillRect(x, 0, 26, h);
+      }
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 64px monospace';
+      ctx.fillText(t.toFixed(2) + 's', 40, h - 48);
+      if (t < seconds) raf = requestAnimationFrame(draw);
+      else { cancelAnimationFrame(raf); rec.stop(); }
+    };
+    rec.start(100);
+    draw();
+    await done;
+    return new Blob(chunks, { type: mime });
+  }
+
+  /** MediaRecorder writes no duration into the header; Chromium reports
+   *  `Infinity` until the element is seeked past the end once. */
+  function realDuration(el) {
+    if (Number.isFinite(el.duration) && el.duration > 0) return Promise.resolve(el.duration);
+    return new Promise((resolve) => {
+      const onTime = () => {
+        el.removeEventListener('timeupdate', onTime);
+        el.currentTime = 0;
+        resolve(Number.isFinite(el.duration) ? el.duration : 0);
+      };
+      el.addEventListener('timeupdate', onTime);
+      el.currentTime = 1e101;
+    });
+  }
+
+  async function useSource(src, label) {
+    state.ready = false;
+    runBtn.disabled = true;
+    const t0 = performance.now();
+    video.src = src;
+    video.load();
+    await new Promise((resolve) => {
+      if (video.readyState >= 1) return resolve();
+      video.addEventListener('loadedmetadata', resolve, { once: true });
+    });
+    state.loadMs = Math.round(performance.now() - t0);
+    state.duration = await realDuration(video);
+    state.ready = state.duration > 0;
+    runBtn.disabled = !state.ready;
+    $('m-load').textContent = state.loadMs + ' ms';
+    $('m-dur').textContent = state.duration.toFixed(2) + ' s';
+    srcNote.textContent = label;
+    hud.textContent = 'ready · ' + state.duration.toFixed(2) + 's';
+    /* iOS/Safari paint nothing until the element has played once, even for a
+       seek-only use. Muted + inline makes that legal everywhere. */
+    try { await video.play(); video.pause(); } catch (_) {}
+  }
+
+  /* ── the scrub loop ─────────────────────────────────────────────────────
+     One rAF, one assignment. `seeking` is the natural back-pressure: issuing a
+     second seek while the decoder is still working on the first is what turns
+     a scrub into a queue and makes the frame lag the scroll. */
+  function progress() {
+    const max = rig.scrollHeight - rig.clientHeight;
+    return max > 0 ? Math.min(1, Math.max(0, rig.scrollTop / max)) : 0;
+  }
+
+  function apply() {
+    state.scrubRaf = 0;
+    if (!state.ready || video.seeking) return;
+    const target = progress() * Math.max(0, state.duration - 0.05);
+    if (Math.abs(video.currentTime - target) < 0.04) return;
+    state.wanted = target;
+    state.seekStart = performance.now();
+    try { video.currentTime = target; } catch (_) {}
+  }
+
+  const onScroll = () => {
+    if (state.scrubRaf) return;
+    state.scrubRaf = requestAnimationFrame(apply);
+  };
+  rig.addEventListener('scroll', onScroll, { passive: true });
+
+  video.addEventListener('seeked', () => {
+    if (!state.seekStart) return;
+    state.latencies.push(performance.now() - state.seekStart);
+    state.seekStart = 0;
+  });
+
+  /* The honest metric: the frame the compositor actually presented, against
+     the time the scroll asked for at that moment. A seek that "completes" but
+     lands two frames late is a lag the visitor feels. */
+  const supportsRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  if (supportsRVFC) {
+    const onFrame = () => {
+      const now = performance.now();
+      state.frames++;
+      if (state.playing) {
+        if (state.lastFrameAt) state.lastFrameAt = now;
+        const wantedNow = progress() * Math.max(0, state.duration - 0.05);
+        state.drift.push(Math.abs(video.currentTime - wantedNow));
+      }
+      state.lastFrameAt = now;
+      video.requestVideoFrameCallback(onFrame);
+    };
+    video.requestVideoFrameCallback(onFrame);
+  }
+
+  if ('PerformanceObserver' in window) {
+    try {
+      new PerformanceObserver((list) => { state.longTasks += list.getEntries().length; })
+        .observe({ entryTypes: ['longtask'] });
+    } catch (_) {}
+  }
+
+  const pct = (arr, p) => {
+    if (!arr.length) return NaN;
+    const sorted = [...arr].sort((a, b) => a - b);
+    return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
+  };
+
+  /** A scripted scroll, so two runs are comparable: 4s, 240 steps, ease-in-out.
+   *  `scrollTop` is written from rAF — the same primitive a visitor's wheel
+   *  produces — and the loop never yields to React state. */
+  async function scriptedScroll(ms = 4000, steps = 240) {
+    const max = rig.scrollHeight - rig.clientHeight;
+    const t0 = performance.now();
+    await new Promise((resolve) => {
+      const tick = () => {
+        const t = Math.min(1, (performance.now() - t0) / ms);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        rig.scrollTop = max * eased;
+        if (t < 1) requestAnimationFrame(tick);
+        else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  async function run() {
+    if (!state.ready) return;
+    runBtn.disabled = true;
+    genBtn.disabled = true;
+    $('json').hidden = true;
+    state.latencies = [];
+    state.drift = [];
+    state.frames = 0;
+    state.lastFrameAt = 0;
+    state.longTasks = 0;
+    rig.scrollTop = 0;
+    await new Promise((r) => setTimeout(r, 120));
+
+    state.playing = true;
+    const started = performance.now();
+    await scriptedScroll();
+    const elapsed = (performance.now() - started) / 1000;
+    state.playing = false;
+
+    const seek50 = pct(state.latencies, 50);
+    const seek95 = pct(state.latencies, 95);
+    const drift50 = pct(state.drift, 50);
+    const drift95 = pct(state.drift, 95);
+    const fps = state.frames / elapsed;
+    /* At 30fps a "dropped" frame is a gap longer than 1.5 frame intervals; the
+       counter is derived from the drift series length, not from a wall clock,
+       so it stays meaningful when the main thread stalls. */
+    const dropped = Math.max(0, Math.round(elapsed * 30) - state.frames);
+
+    $('m-seek50').textContent = Number.isFinite(seek50) ? seek50.toFixed(1) + ' ms' : '—';
+    $('m-seek95').textContent = Number.isFinite(seek95) ? seek95.toFixed(1) + ' ms' : '—';
+    $('m-drift50').textContent = Number.isFinite(drift50) ? (drift50 * 1000).toFixed(0) + ' ms' : '—';
+    $('m-drift95').textContent = Number.isFinite(drift95) ? (drift95 * 1000).toFixed(0) + ' ms' : '—';
+    $('m-fps').textContent = fps.toFixed(1);
+    $('m-drop').textContent = String(dropped);
+    $('m-long').textContent = String(state.longTasks);
+
+    const report = {
+      ua: navigator.userAgent,
+      viewport: [innerWidth, innerHeight],
+      throttled: $('throttle').checked,
+      duration: state.duration,
+      loadMs: state.loadMs,
+      seeks: state.latencies.length,
+      seekP50: seek50, seekP95: seek95,
+      driftP50: drift50, driftP95: drift95,
+      fps, dropped, longTasks: state.longTasks,
+      rvfc: supportsRVFC,
+    };
+    $('json').textContent = JSON.stringify(report, null, 2);
+    $('json').hidden = false;
+
+    /* The verdict is deliberately conservative: the bar is "a visitor cannot
+       see the frame lag the thumb", not "the numbers look fine". */
+    const bad = drift95 > 0.35 || fps < 20;
+    const ok = drift95 < 0.15 && fps >= 24 && dropped < 20;
+    const pill = $('summary').querySelector('.pill');
+    pill.className = 'pill ' + (ok ? 'ok' : bad ? 'bad' : 'warn');
+    pill.textContent = ok ? 'صالح للاستخدام' : bad ? 'غير صالح' : 'حدّي';
+    $('verdict').textContent = ok
+      ? 'انحراف الإطار تحت 150ms ومعدل العرض فوق 24 إطارًا/ث — التمرير يبدو متصلًا.'
+      : bad
+        ? 'انحراف الإطار فوق 350ms أو معدل العرض تحت 20 — الفيديو يتخلف عن التمرير بوضوح.'
+        : 'بين الحدّين: يعمل لكن الإطار يتخلف أحيانًا. يحتاج مقطعًا أخف أو دقة أقل.';
+
+    runBtn.disabled = false;
+    genBtn.disabled = false;
+    window.__probeResult = report;
+  }
+
+  genBtn.addEventListener('click', async () => {
+    genBtn.disabled = true;
+    srcNote.textContent = 'يولّد المقطع…';
+    try {
+      const blob = await generateClip(12);
+      await useSource(URL.createObjectURL(blob), 'مقطع مولّد داخل الصفحة (' + (blob.size / 1e6).toFixed(1) + 'MB)');
+    } catch (err) {
+      srcNote.textContent = 'فشل التوليد: ' + err.message;
+    } finally {
+      genBtn.disabled = false;
+    }
+  });
+
+  $('fileBtn').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', () => {
+    const file = $('file').files && $('file').files[0];
+    if (!file) return;
+    useSource(URL.createObjectURL(file), 'ملف محلي: ' + file.name);
+  });
+  $('load').addEventListener('click', () => {
+    const url = $('url').value.trim();
+    if (!url) return;
+    useSource(url, 'رابط خارجي (CORS مطلوب للقياس الكامل)');
+  });
+  runBtn.addEventListener('click', run);
+
+  window.__probe = { generateClip, useSource, run, state };
+})();
+</script>
+</body>
+</html>

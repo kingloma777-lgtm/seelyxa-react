@@ -1,5 +1,25 @@
 import { createContext, useContext } from 'react';
-import { readBoolean, readText, type BlockData } from './homeBlock';
+import { readBoolean, readNumber, readText, type BlockData } from './homeBlock';
+import { isCssColor } from './cssColor';
+import {
+  BACKGROUND_DEFAULTS,
+  backgroundAttributes,
+  backgroundCanvas,
+  backgroundLayer,
+  type BackgroundSettings,
+  type BgDevices,
+  type BgOverlay,
+  type BgPattern,
+  type BgPosition,
+  type BgRepeat,
+  type BgSize,
+  type BgType,
+} from './storeBackground';
+
+/* Re-exported so the four modules that already import it from here keep
+   working; the definition lives in `cssColor.ts` to keep this module and the
+   background module acyclic. */
+export { isCssColor } from './cssColor';
 
 /**
  * The store's shared design & behaviour settings — the layer between what Salla
@@ -78,6 +98,17 @@ export type BorderStrength = 'theme' | 'soft' | 'strong';
 /* ── typography ─────────────────────────────────────────────────────────── */
 export type TypeScale = 'theme' | '90' | '95' | '105' | '110' | '115';
 export type LineHeightChoice = 'theme' | 'tight' | 'normal' | 'relaxed';
+/**
+ * The body face. `main` is the store's own face — what Salla's typography
+ * setting already chose — so the safe defaults stay meaningful. `display` opts
+ * the READING text into the theme's editorial serif, which is a real decision
+ * for a store that wants a magazine voice rather than a neutral one.
+ *
+ * The two roles are independent: a merchant can run a serif body under sans
+ * headings, or the reverse. They are separate settings because they are
+ * separate decisions, and neither is derived from the other.
+ */
+export type BaseFont = 'theme' | 'main' | 'display';
 export type HeadingFont = 'theme' | 'main' | 'display';
 export type HeadingWeight = 'theme' | '600' | '700' | '800';
 
@@ -104,6 +135,22 @@ export type MotionEasing = 'theme' | 'soft' | 'snappy' | 'linear';
 /* ── surfaces ───────────────────────────────────────────────────────────── */
 export type OverlayStrength = 'theme' | 'light' | 'dark';
 
+/* ── per-element colour ───────────────────────────────────────────────────
+   `inherit` is the state of every element the merchant never opened: the value
+   comes from the preset below it, and NOTHING is written — which is what keeps
+   an untouched store byte-identical.
+
+   `custom` carries both faces explicitly. The night value is not derived: an
+   automatic darkening of a brand colour is a guess, and a guess that is wrong
+   on a light brand colour is worse than a second field the merchant can see. */
+export type ElementMode = 'inherit' | 'custom';
+
+export interface ElementColor {
+  mode: ElementMode;
+  day: string;
+  night: string;
+}
+
 export interface GlobalSettings {
   accentMode: AccentMode;
   /** `''` = no custom accent. */
@@ -116,8 +163,17 @@ export interface GlobalSettings {
   textTone: TextTone;
   borderStrength: BorderStrength;
 
+  /* The three surfaces and the muted ink, each its own decision. The preset
+     above supplies their DEFAULTS; an element set to `custom` ignores it. */
+  surfaces: { s1: ElementColor; s2: ElementColor; s3: ElementColor };
+  muted: ElementColor;
+
+  /* The page background as a type + the fields that type needs. */
+  background: BackgroundSettings;
+
   typeScale: TypeScale;
   lineHeight: LineHeightChoice;
+  baseFont: BaseFont;
   headingFont: HeadingFont;
   headingWeight: HeadingWeight;
 
@@ -164,8 +220,21 @@ export const GLOBAL_SETTINGS_DEFAULTS: GlobalSettings = {
   textTone: 'theme',
   borderStrength: 'theme',
 
+  /* Every element starts on `inherit`, and its colours are the theme's own —
+     the value the picker opens on, and the value it writes if the merchant
+     flips to `custom` and changes nothing. */
+  surfaces: {
+    s1: { mode: 'inherit', day: '#ffffff', night: '#141923' },
+    s2: { mode: 'inherit', day: '#f5f7f9', night: '#1b212c' },
+    s3: { mode: 'inherit', day: '#eceff3', night: '#242b37' },
+  },
+  muted: { mode: 'inherit', day: '#7c8082', night: '#8d95a2' },
+
+  background: BACKGROUND_DEFAULTS,
+
   typeScale: 'theme',
   lineHeight: 'theme',
+  baseFont: 'theme',
   headingFont: 'theme',
   headingWeight: 'theme',
 
@@ -381,6 +450,20 @@ export const HEADING_FONTS: Record<Exclude<HeadingFont, 'theme'>, string> = {
   display: 'var(--font-display, Georgia, serif)',
 };
 
+/**
+ * The body face, and the one thing it must not do: overwrite `--font-main`.
+ *
+ * Salla's own typography panel writes `--font-main`, and a merchant who picked
+ * a face there expects it. So `main` resolves THROUGH `var(--font-main)` rather
+ * than restating a family — the setting chooses *which role* the body reads,
+ * and the store's face stays the value. Only `display` introduces a different
+ * family, and it never touches the heading role.
+ */
+export const BASE_FONTS: Record<Exclude<BaseFont, 'theme'>, string> = {
+  main: 'var(--font-main, system-ui, sans-serif)',
+  display: 'var(--font-display, Georgia, serif)',
+};
+
 export const HEADING_WEIGHTS: Record<Exclude<HeadingWeight, 'theme'>, number> = {
   '600': 600,
   '700': 700,
@@ -541,20 +624,81 @@ const MOTION_SPEED_KEYS = ['theme', 'off', 'calm', 'lively'] as const;
 const MOTION_EASING_KEYS = ['theme', 'soft', 'snappy', 'linear'] as const;
 const OVERLAY_KEYS = ['theme', 'light', 'dark'] as const;
 
+/* ── per-element colours and the background system ─────────────────────── */
+const ELEMENT_MODE_KEYS = ['inherit', 'custom'] as const;
+
 /**
- * A value that is safe to put in a `style` attribute.
+ * ONE ROW PER ELEMENT — the whole registry.
  *
- * The field is a colour picker, but a settings payload is not a trusted
- * channel — the same reason `MapLocation.mapSrc()` exists. Anything that is
- * not a hex colour or a plain `rgb()/hsl()` call is dropped, so a pasted
- * `url(…)` or `;background:red` cannot escape into the stylesheet.
+ * Reading, emitting and the preset fallback all walk this table, so adding a
+ * sixth element is a row plus its manifest fields, not five edits in four
+ * places. It is also the place where the ownership rule is legible:
+ *
+ *   · `mode` / `day` / `night` are the manifest field suffixes;
+ *   · `varDay` / `varNight` are the ONLY custom properties the element may
+ *     write — an element cannot reach another element's variable, because it
+ *     does not know its name;
+ *   · `preset` says which value the surface family supplies while the element
+ *     is on `inherit`. That is the entire inheritance rule, per row.
+ *
+ * `tests/settings/element-separation.test.ts` asserts the key sets; a row that
+ * writes a neighbour's variable fails there.
  */
-export function isCssColor(value: string): boolean {
-  const text = value.trim();
-  if (!text) return false;
-  if (/^#[0-9a-f]{3,8}$/i.test(text)) return true;
-  return /^(rgb|hsl)a?\(\s*[0-9.,%\s/]+\)$/i.test(text);
+interface ElementSpec {
+  id: 's1' | 's2' | 's3' | 'muted';
+  mode: string;
+  day: string;
+  night: string;
+  varDay: string;
+  varNight: string;
+  preset: (family: SurfaceFamily) => { day: string; night: string };
 }
+
+const ELEMENT_SPECS: readonly ElementSpec[] = [
+  {
+    id: 's1',
+    mode: 'surface_1_mode',
+    day: 'surface_1_color',
+    night: 'surface_1_color_dark',
+    varDay: '--gs-surface-1',
+    varNight: '--gs-surface-1-night',
+    preset: (f) => ({ day: f.s1, night: f.night.s1 }),
+  },
+  {
+    id: 's2',
+    mode: 'surface_2_mode',
+    day: 'surface_2_color',
+    night: 'surface_2_color_dark',
+    varDay: '--gs-surface-2',
+    varNight: '--gs-surface-2-night',
+    preset: (f) => ({ day: f.s2, night: f.night.s2 }),
+  },
+  {
+    id: 's3',
+    mode: 'surface_3_mode',
+    day: 'surface_3_color',
+    night: 'surface_3_color_dark',
+    varDay: '--gs-surface-3',
+    varNight: '--gs-surface-3-night',
+    preset: (f) => ({ day: f.s3, night: f.night.s3 }),
+  },
+  {
+    id: 'muted',
+    mode: 'muted_text_mode',
+    day: 'muted_text_color',
+    night: 'muted_text_color_dark',
+    varDay: '--gs-ink-3',
+    varNight: '--gs-ink-3-night',
+    preset: (f) => ({ day: f.ink3, night: f.night.ink3 }),
+  },
+];
+const BG_TYPE_KEYS = ['theme', 'solid', 'gradient', 'image', 'video', 'scroll', 'pattern'] as const;
+const BG_SIZE_KEYS = ['cover', 'contain', 'auto'] as const;
+const BG_POS_KEYS = ['center', 'top', 'bottom', 'left', 'right'] as const;
+const BG_REPEAT_KEYS = ['no-repeat', 'repeat', 'repeat-x', 'repeat-y'] as const;
+const BG_OVERLAY_KEYS = ['none', 'soft', 'medium', 'strong'] as const;
+const BG_PATTERN_KEYS = ['dots', 'grid', 'lines', 'linen', 'grain'] as const;
+const BG_DEVICE_KEYS = ['all', 'desktop'] as const;
 
 export function readGlobalSettings(settings: BlockData | undefined): GlobalSettings {
   const d = GLOBAL_SETTINGS_DEFAULTS;
@@ -565,6 +709,22 @@ export function readGlobalSettings(settings: BlockData | undefined): GlobalSetti
      is actually read here, and a helper would hide every one of them. */
   const read = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
     oneOf(readText(settings, key, PREFIX, fallback), allowed, fallback);
+
+  /* One element, three fields — driven by `ELEMENT_SPECS` so the field ids and
+     the variable names it may write are declared in one place. The ids are
+     still string literals in that table, which is what the manifest audit
+     (`tests/settings/no-dead-settings.test.ts`) matches against. */
+  const element = (spec: ElementSpec): ElementColor => {
+    const fallback = spec.id === 'muted' ? d.muted : d.surfaces[spec.id];
+    return {
+      mode: read(spec.mode, ELEMENT_MODE_KEYS, 'inherit'),
+      day: readText(settings, spec.day, PREFIX, fallback.day),
+      night: readText(settings, spec.night, PREFIX, fallback.night),
+    };
+  };
+  const elements = Object.fromEntries(
+    ELEMENT_SPECS.map((spec) => [spec.id, element(spec)])
+  ) as Record<ElementSpec['id'], ElementColor>;
 
   return {
     accentMode: read('accent_mode', ['salla', 'custom'] as const, d.accentMode),
@@ -579,8 +739,52 @@ export function readGlobalSettings(settings: BlockData | undefined): GlobalSetti
     textTone: read('text_tone', TONE_KEYS, d.textTone),
     borderStrength: read('border_strength', BORDER_KEYS, d.borderStrength),
 
+    surfaces: {
+      s1: elements.s1,
+      s2: elements.s2,
+      s3: elements.s3,
+    },
+    muted: elements.muted,
+
+    background: {
+      type: read('bg_type', BG_TYPE_KEYS, d.background.type),
+      solid: {
+        day: readText(settings, 'bg_color', PREFIX, d.background.solid.day),
+        night: readText(settings, 'bg_color_dark', PREFIX, d.background.solid.night),
+      },
+      gradient: {
+        angle: readNumber(settings, 'bg_gradient_angle', PREFIX, d.background.gradient.angle),
+        from: readText(settings, 'bg_gradient_from', PREFIX, d.background.gradient.from),
+        to: readText(settings, 'bg_gradient_to', PREFIX, d.background.gradient.to),
+      },
+      image: {
+        src: readText(settings, 'bg_image', PREFIX, ''),
+        size: read('bg_image_size', BG_SIZE_KEYS, d.background.image.size),
+        position: read('bg_image_position', BG_POS_KEYS, d.background.image.position),
+        repeat: read('bg_image_repeat', BG_REPEAT_KEYS, d.background.image.repeat),
+        overlay: read('bg_image_overlay', BG_OVERLAY_KEYS, d.background.image.overlay),
+      },
+      video: {
+        src: readText(settings, 'bg_video', PREFIX, ''),
+        poster: readText(settings, 'bg_video_poster', PREFIX, ''),
+        devices: read('bg_video_devices', BG_DEVICE_KEYS, d.background.video.devices),
+        overlay: read('bg_video_overlay', BG_OVERLAY_KEYS, d.background.video.overlay),
+      },
+      scroll: {
+        src: readText(settings, 'bg_scroll_video', PREFIX, ''),
+        poster: readText(settings, 'bg_scroll_poster', PREFIX, ''),
+      },
+      pattern: {
+        kind: read('bg_pattern', BG_PATTERN_KEYS, d.background.pattern.kind),
+        color: readText(settings, 'bg_pattern_color', PREFIX, d.background.pattern.color),
+        scale: readNumber(settings, 'bg_pattern_scale', PREFIX, d.background.pattern.scale),
+        opacity: readNumber(settings, 'bg_pattern_opacity', PREFIX, d.background.pattern.opacity),
+      },
+    },
+
     typeScale: read('type_scale', TYPE_SCALE_KEYS, d.typeScale),
     lineHeight: read('line_height', LH_KEYS, d.lineHeight),
+    baseFont: read('base_font', HEADING_FONT_KEYS, d.baseFont),
     headingFont: read('heading_font', HEADING_FONT_KEYS, d.headingFont),
     headingWeight: read('heading_weight', HEADING_WEIGHT_KEYS, d.headingWeight),
 
@@ -655,40 +859,102 @@ export function globalVars(g: GlobalSettings): Record<string, string> {
   if (gap !== undefined) vars['--gs-section-gap'] = `${gap}px`;
 
   /* ── palette (the one `--gs-*` family, read by the CSS bridge) ──────────
-     The surface family: canvas + the three surface levels + the muted ink that
-     was measured against them. Emitted together or not at all — a half family
-     (new canvas, old muted ink) is exactly the readability regression the
-     family exists to prevent. */
-  const surface = SURFACE_PRESETS[g.surfacePreset as Exclude<SurfacePreset, 'theme'>];
-  if (surface) {
-    vars['--gs-canvas'] = surface.canvas;
-    vars['--gs-surface-1'] = surface.s1;
-    vars['--gs-surface-2'] = surface.s2;
-    vars['--gs-surface-3'] = surface.s3;
-    vars['--gs-ink-3'] = surface.ink3;
-    /* The card panel's own surface. `product-card.scss` gives `--pc-bg` the
-       designed ivory as its fallback and the card's inline `--pc-bg` wins when
-       the merchant picked a card colour — so this is the only channel by which
-       a surface preset reaches the largest surface on the page.
+     THE ORDER, WRITTEN ONCE
+     -----------------------
+       element (mode = custom, colour valid)
+         → the preset (`surface_preset` / `text_tone`)
+           → nothing (the bridge falls through to the theme's own token)
 
-       It points at `--gs-surface-1` rather than carrying the literal, because
-       `--pc-bg` is written INLINE and an inline value cannot be mode-aware:
-       with a literal, a warm store's cards and category tiles stayed near-white
-       circles on a dark night page. The bridge is the mode-aware half, so the
-       reference resolves to the day face by day and the night face after dark. */
-    vars['--gs-card-surface'] = 'var(--gs-surface-1)';
-    /* The well the product photo sits in — one step below the card panel, the
-       way the card's own `#f4ebdc` sits below its `#fdfaf3`. `--pc-image-bg`
-       is inline and cannot be mode-aware, so the mode is decided by the bridge
-       and the card only names the variable (see `product-card.scss`). */
-    vars['--gs-card-image-day'] = surface.s2;
-    vars['--gs-card-image-night'] = surface.night.s2;
-    /* the same family at night — the bridge reads these from `html.dark` */
-    vars['--gs-canvas-night'] = surface.night.canvas;
-    vars['--gs-surface-1-night'] = surface.night.s1;
-    vars['--gs-surface-2-night'] = surface.night.s2;
-    vars['--gs-surface-3-night'] = surface.night.s3;
-    vars['--gs-ink-3-night'] = surface.night.ink3;
+     `face()` is the whole of it. An element on `inherit` produces the preset's
+     value, so a store that picked "warm" and never opened an element renders
+     exactly the twelve variables it rendered before the elements existed. An
+     element on `custom` produces its own colour and the preset is not consulted
+     for it — which is the entire point of splitting the knob. */
+  const surface = SURFACE_PRESETS[g.surfacePreset as Exclude<SurfacePreset, 'theme'>];
+
+  const face = (
+    el: ElementColor,
+    presetDay: string | undefined,
+    presetNight: string | undefined
+  ): { day?: string; night?: string } => {
+    if (el.mode === 'custom') {
+      const day = isCssColor(el.day) ? el.day.trim() : undefined;
+      /* Half an element is not an element. If the day colour is unusable the
+         override is rejected WHOLE — emitting only the night face would leave a
+         surface that is the theme's by day and the merchant's by night, which
+         reads as a rendering bug rather than as a rejected value. */
+      if (!day) return {};
+      return { day, night: isCssColor(el.night) ? el.night.trim() : undefined };
+    }
+    return { day: presetDay, night: presetNight };
+  };
+
+  /* The canvas: a flat-colour background type is an explicit decision and wins
+     over the preset; otherwise the preset's canvas applies as before. */
+  const canvas = backgroundCanvas(g.background);
+  const canvasDay = canvas?.day ?? surface?.canvas;
+  const canvasNight = canvas?.night ?? surface?.night.canvas;
+  if (canvasDay) vars['--gs-canvas'] = canvasDay;
+  if (canvasNight) vars['--gs-canvas-night'] = canvasNight;
+  /* The NIGHT shell, and the reason it is not `--gs-canvas-night`.
+     `.app-inner` has always painted `--surface-1` after dark (that is what the
+     `.bg-white` remap in `02-generic/dark.scss` did), not the preset's canvas —
+     the two night values differ by a step. Re-pointing the shell at the canvas
+     would therefore re-tint every store that ever picked a preset, which is
+     exactly the unasked-for change the compatibility rule forbids. So a flat
+     background colour publishes its night face separately, and the shell reads
+     it FIRST with the old value as the fallback: a store that never chose a
+     background colour still paints `--surface-1`, byte for byte. */
+  if (canvas?.night) vars['--gs-shell-night'] = canvas.night;
+
+  /* Every element, one pass. The loop is the registry: an element can only
+     write the two variables its row names, so two rows cannot collide and a
+     new row cannot forget to emit. */
+  const emitted: Record<string, { day?: string; night?: string }> = {};
+  for (const spec of ELEMENT_SPECS) {
+    const value = spec.id === 'muted' ? g.muted : g.surfaces[spec.id];
+    const fromPreset = surface ? spec.preset(surface) : { day: undefined, night: undefined };
+    const resolved = face(value, fromPreset.day, fromPreset.night);
+    if (resolved.day) vars[spec.varDay] = resolved.day;
+    if (resolved.night) vars[spec.varNight] = resolved.night;
+    emitted[spec.id] = resolved;
+  }
+
+  const s1 = emitted.s1;
+  const s2 = emitted.s2;
+
+  /* The card panel's own surface. `product-card.scss` gives `--pc-bg` the
+     designed ivory as its fallback and the card's inline `--pc-bg` wins when
+     the merchant picked a card colour — so this is the only channel by which a
+     surface reaches the largest surface on the page.
+
+     It points at `--gs-surface-1` rather than carrying the literal, because
+     `--pc-bg` is written INLINE and an inline value cannot be mode-aware: with
+     a literal, a warm store's cards and category tiles stayed near-white
+     circles on a dark night page. The bridge is the mode-aware half. */
+  if (s1.day) vars['--gs-card-surface'] = 'var(--gs-surface-1)';
+
+  /* The well the product photo sits in — one step below the card panel. It
+     follows surface 2 by default, so customising the band moves the well with
+     it; the card's own `product_card_image_bg` still wins when the merchant set
+     it there. */
+  if (s2.day) vars['--gs-card-image-day'] = s2.day;
+  if (s2.night) vars['--gs-card-image-night'] = s2.night;
+
+  /* ── the background layer ───────────────────────────────────────────────
+     Every string is composed in `storeBackground.ts`; this only names it. The
+     two modes are separate variables because the layer is painted by a
+     stylesheet rule that can say `:not(.dark)` — an inline gradient could never
+     be flipped back to day. */
+  const layer = backgroundLayer(g.background);
+  if (layer) {
+    vars['--gs-bg-media-day'] = layer.image;
+    vars['--gs-bg-media-night'] = layer.imageNight;
+    vars['--gs-bg-media-size'] = layer.size;
+    vars['--gs-bg-media-position'] = layer.position;
+    vars['--gs-bg-media-repeat'] = layer.repeat;
+    vars['--gs-bg-scrim'] = layer.scrim;
+    vars['--gs-bg-scrim-night'] = layer.scrimNight;
   }
 
   /* Text tone owns the two reading inks only; `--gs-ink-3` is the family's. */
@@ -718,6 +984,9 @@ export function globalVars(g: GlobalSettings): Record<string, string> {
 
   const lh = LINE_HEIGHTS[g.lineHeight as Exclude<LineHeightChoice, 'theme'>];
   if (lh !== undefined) vars['--line-scale'] = String(lh);
+
+  const baseFont = BASE_FONTS[g.baseFont as Exclude<BaseFont, 'theme'>];
+  if (baseFont) vars['--font-body'] = baseFont;
 
   const headingFont = HEADING_FONTS[g.headingFont as Exclude<HeadingFont, 'theme'>];
   if (headingFont) vars['--font-heading'] = headingFont;
@@ -818,6 +1087,15 @@ export const GLOBAL_VAR_NAMES = [
   '--gs-ink-3-night',
   '--gs-line-1-night',
   '--gs-line-2-night',
+  /* the page background layer — composed in `storeBackground.ts` */
+  '--gs-bg-media-day',
+  '--gs-bg-media-night',
+  '--gs-bg-media-size',
+  '--gs-bg-media-position',
+  '--gs-bg-media-repeat',
+  '--gs-bg-scrim',
+  '--gs-bg-scrim-night',
+  '--gs-shell-night',
   /* shape and layout */
   '--gs-radius',
   '--radius-scale',
@@ -831,6 +1109,7 @@ export const GLOBAL_VAR_NAMES = [
   /* typography */
   '--type-scale',
   '--line-scale',
+  '--font-body',
   '--font-heading',
   '--fw-heading',
   /* elevation */
@@ -865,6 +1144,7 @@ export const GLOBAL_ATTR_NAMES = [
   'data-gs-heading-weight',
   'data-gs-container',
   'data-reduce-motion',
+  'data-bg-media',
 ] as const;
 
 /**
@@ -897,6 +1177,10 @@ export function globalAttributes(g: GlobalSettings): Record<string, string> {
   if (g.headingWeight !== 'theme') attrs['data-gs-heading-weight'] = g.headingWeight;
   if (g.container !== 'theme') attrs['data-gs-container'] = '1';
   if (g.reduceMotion) attrs['data-reduce-motion'] = '1';
+  /* A media background also flips a STRUCTURAL switch: `.app-inner` is painted
+     `bg-white`, so the layer would be hidden behind an opaque sheet. The
+     attribute is the only thing that rule reads. */
+  Object.assign(attrs, backgroundAttributes(g.background));
   return attrs;
 }
 

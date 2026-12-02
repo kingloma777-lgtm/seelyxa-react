@@ -173,16 +173,22 @@ html.dark :where(.selia) {
 }
 
 /* The canvas is PAINTED, not only re-pointed: `.app-inner` covers the viewport
-   and `app.css` gives it `@apply bg-white`, which is a hard white regardless of
-   any token.
+   and `app.css` paints it from `--bg-store`, which is the store canvas but not
+   the whole story here.
 
-   Only the day half needs a rule. At night `02-generic/dark.scss` already
-   remaps `.bg-white` to `var(--surface-1)`, and `--surface-1` is the token the
-   night bridge above re-points — so the night face reaches the page through
-   the remap that is already there, and the untouched panel keeps painting
-   `#141923`, the level it paints today. */
+   Both halves are written out. Day reads the canvas token; night reads
+   `--gs-shell-night`, which is published only when the merchant picked a flat
+   background colour. The fallback is the night SHELL the theme has always
+   shipped, written as a literal — NOT `var(--surface-1)`. Surface 1 is a panel
+   the merchant can recolour on its own; borrowing it here made a custom panel
+   colour repaint the whole page after dark and the gutter beside a media
+   background. Same byte as before for an untouched store, without the leak. */
 html:not(.dark) .app-inner {
   background-color: var(--gs-canvas, var(--bg-store));
+}
+
+html.dark .app-inner {
+  background-color: var(--gs-shell-night, #141923);
 }
 
 /* ==========================================================================

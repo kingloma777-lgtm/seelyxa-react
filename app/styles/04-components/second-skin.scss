@@ -116,7 +116,7 @@
 
 .second-skin__eyebrow {
   font-family: var(--ss-mono);
-  font-size: 0.6875rem;
+  font-size: calc(0.6875rem * var(--type-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.14em;
 }
@@ -125,9 +125,9 @@
   font-family: var(--ss-display);
   font-weight: 700;
   text-transform: uppercase;
-  line-height: 0.9;
+  line-height: calc(0.9 * var(--line-scale, 1));
   letter-spacing: -0.02em;
-  font-size: clamp(3.75rem, 12vw, 11rem);
+  font-size: calc(clamp(3.75rem, 12vw, 11rem) * var(--type-scale, 1));
   margin: 0;
 }
 
@@ -136,14 +136,14 @@
 [dir='rtl'] .second-skin__title,
 .second-skin:dir(rtl) .second-skin__title {
   letter-spacing: 0;
-  line-height: 1.05;
+  line-height: calc(1.05 * var(--line-scale, 1));
 }
 
 .second-skin__subtitle {
   font-family: var(--ss-ui);
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--type-scale, 1));
   font-weight: 400;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--line-scale, 1));
   margin: 0;
   max-width: 34ch;
 }
@@ -202,8 +202,8 @@
   margin: 0;
   font-family: var(--ss-display);
   font-weight: 600;
-  line-height: 1.06;
-  font-size: clamp(2rem, 4.2vw, 4.25rem);
+  line-height: calc(1.06 * var(--line-scale, 1));
+  font-size: calc(clamp(2rem, 4.2vw, 4.25rem) * var(--type-scale, 1));
 }
 
 /* The word fade, as arithmetic. Each word owns an equal slice of the

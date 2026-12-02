@@ -146,19 +146,19 @@ export const PRODUCT_CARD_DEFAULTS: ProductCardSettings = {
   descLines: 1,
   wishlist: true,
   gallery: true,
-  cart: 'circle',
+  cart: 'bar',
   radius: 22,
   bg: '#fdfaf3',
   imageBg: '#f4ebdc',
   ink: '#2b2519',
   shadow: 'soft',
   font: 'main',
-  ratio: 'square',
+  ratio: 'portrait',
   /* `cover` because it is what the storefront's card has always painted — a
      new default would re-frame every photo in every grid on upgrade. The
      mega menu's own `contain` was the divergence, not the baseline. */
   imgFit: 'cover',
-  imgPosition: 'center',
+  imgPosition: 'top',
   hover: 'both',
 };
 

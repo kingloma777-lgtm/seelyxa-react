@@ -121,7 +121,7 @@ html.dark {
 
   /* selection + focus colours follow the night surface too */
   ::selection {
-    background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 55%, transparent);
     color: var(--ink-1);
   }
 }

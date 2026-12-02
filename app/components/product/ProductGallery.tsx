@@ -1,6 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { SallaSlider } from '@salla.sa/twilight-components-react/slider';
-import { SallaSocialShare } from '@salla.sa/twilight-components-react/social-share';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useWishlist } from '@salla.sa/twilight-theme-engine/hooks/useWishlist';
@@ -9,11 +8,17 @@ import { isNativeApp } from '@salla.sa/twilight-theme-engine/native-app';
 import type { Product, ProductImage } from '@salla.sa/twilight-theme-engine/types';
 import { ArrowRightIcon } from '../icons';
 import { useHydrated } from '../../hooks/useHydrated';
-import { useMobileViewport } from '../../hooks/useMobileViewport';
-import { ProductMetadata } from './ProductMetadata';
+import type { ProductPageSettings } from '../../lib/productPageSettings';
+import { PRODUCT_PAGE_DEFAULTS } from '../../lib/productPageSettings';
+import { ShareTool } from './ShareTool';
 
 export interface ProductGalleryProps {
   product: Product;
+  /** The merchant's page settings. Optional so the gallery can be rendered on
+   *  its own (tests, previews) — a missing value is the shipped default, which
+   *  is exactly what `readProductPageSettings` returns for a store that never
+   *  opened the panel. */
+  settings?: ProductPageSettings;
 }
 
 type GalleryMedia = { url: string; type: 'image' | 'video' | '3d-image' };
@@ -21,6 +26,32 @@ type GalleryMedia = { url: string; type: 'image' | 'video' | '3d-image' };
 type NativeGalleryBridge = {
   openGallery?: (images: ProductImage[], selected?: ProductImage) => boolean;
 };
+
+/** The slice of Swiper the theme touches. Swiper is not a dependency of this
+ *  theme (it ships inside the `<salla-slider>` web component), so the two
+ *  members used here are declared locally instead of importing its types. */
+type GallerySwiper = {
+  realIndex?: number;
+  activeIndex?: number;
+  slideTo?: (index: number, speed?: number) => void;
+};
+
+/* The Salla CDN's own resize steps. `sizes` describes the box the image is
+   painted into — half the container beside the buy box on desktop, the full
+   viewport on a phone — so the browser picks the smallest candidate that still
+   covers the device pixel ratio instead of downloading the original. */
+const MAIN_IMAGE_WIDTHS = [400, 600, 800, 1200, 1600] as const;
+const MAIN_IMAGE_SIZES = '(min-width: 768px) 50vw, 100vw';
+const THUMB_WIDTHS = [160, 240] as const;
+const THUMB_SIZES = '80px';
+
+/** `realIndex` is the slide index without Swiper's loop duplicates — the number
+ *  a shopper would count. Guarded: the thumbs slider emits the same event. */
+function slideIndexOf(detail: unknown): number {
+  const swiper = detail as { realIndex?: number; activeIndex?: number } | null | undefined;
+  const index = Number(swiper?.realIndex ?? swiper?.activeIndex ?? 0);
+  return Number.isFinite(index) && index > 0 ? Math.round(index) : 0;
+}
 
 /**
  * The engine's own `mobile::gallery.open` payload from before `salla.mobile.openGallery`: a video's
@@ -38,22 +69,28 @@ function legacyGalleryMedia(images: ProductImage[]): GalleryMedia[] {
 /**
  * Theme fork of the engine `ProductGallery`.
  *
- * Differs from upstream in three ways:
+ * Differs from upstream in these ways:
  *  - the thumbnails slider runs `slidesPerView: 'auto'` (`thumbsConfig`). The
  *    theme sizes thumbs to a fixed 80px in `slider.scss`; with the engine
  *    default (`slidesPerView: 4`) Swiper lays the track out for quarter-width
  *    slides, so a product with few images left a long, mostly empty track.
- *    `'auto'` makes Swiper measure the real CSS width instead.
- *  - `<SallaMetadata>` (specs table) renders here, below the slider, instead of
- *    in the buy-box column — so the column drops its `md:sticky` when a product
- *    has metadata.
+ *  - the arrangement is a setting (`product_gallery_layout`): the shipped
+ *    thumb strip below the image, a vertical rail beside it, or no thumbnails
+ *    at all. The rail is the theme's own markup — real buttons, so it is
+ *    reachable with a keyboard, which Swiper's div-based thumbs are not.
+ *  - the `3/7` position counter (`product_gallery_counter`) is driven by
+ *    `onSlideChange`, so it always agrees with the slide that is actually on
+ *    screen — including a swipe on a phone, where no thumbnails exist.
+ *  - `<SallaMetadata>` (specs table) is no longer rendered here; it moved to
+ *    `ProductDetailsPanel`, so the buy column and the reading column each own
+ *    exactly one instance.
  *  - the Salla app's gallery opens through `salla.mobile.openGallery` on the
  *    tapped item, as the engine does from twilight-platform #439 (not in an
  *    engine release yet).
  *
  * Upgrade notes: `FORKS.md`.
  */
-export function ProductGallery({ product }: ProductGalleryProps) {
+export function ProductGallery({ product, settings = PRODUCT_PAGE_DEFAULTS }: ProductGalleryProps) {
   const { t } = useTranslation();
   const wishlist = useWishlist();
   const { theme } = useTwilight();
@@ -65,11 +102,11 @@ export function ProductGallery({ product }: ProductGalleryProps) {
      remove zoom from every store that never touched the panel. */
   const zoomEnabled = theme.settings.imageZoom !== false;
   const hydrated = useHydrated();
-  const isMobile = useMobileViewport();
   // `onAfterInit` fires once Swiper actually finishes laying the slider out —
   // later than `hydrated` (which only means React has mounted; the slider web
   // component upgrades and initializes on its own, separate timeline).
   const [sliderReady, setSliderReady] = useState(false);
+  const [active, setActive] = useState(0);
 
   // Twig Raed's fsLightbox; it reads `window` on import, so it loads once the slides are laid out.
   // Skipped entirely when the merchant turned zoom off — the library is ~20KB
@@ -113,6 +150,10 @@ export function ProductGallery({ product }: ProductGalleryProps) {
   const { posterUrl, hidePoster } = useSliderPoster(images[0]);
 
   const hasManyImages = images.length > 1;
+  const layout = settings.galleryLayout;
+  const showThumbs = hasManyImages && layout !== 'dots';
+  const showRail = hasManyImages && layout === 'side';
+
   const openNativeGallery = (selected: ProductImage) => {
     if (!isNativeApp()) return false;
     const mobile = window.salla?.mobile as
@@ -123,19 +164,39 @@ export function ProductGallery({ product }: ProductGalleryProps) {
     return true;
   };
 
+  /* The rail drives the engine's slider through Swiper's public API rather than
+     re-implementing the slide change. `slideTo` is reached off the element
+     (`<salla-slider>` keeps its instance on `.swiper`), with a click on the
+     matching thumbnail as the fallback for a slider build that does not expose
+     it — Swiper's own thumbs module then does the same job. */
+  const goToSlide = useCallback(
+    (index: number) => {
+      const el = document.getElementById(sliderId) as
+        | (HTMLElement & { swiper?: GallerySwiper })
+        | null;
+      setActive(index);
+      if (el?.swiper?.slideTo) {
+        el.swiper.slideTo(index);
+        return;
+      }
+      const thumbs = el?.querySelectorAll<HTMLElement>('.s-slider-thumbs .swiper-slide');
+      thumbs?.[index]?.click();
+    },
+    [sliderId]
+  );
+
   return (
-    // Sticky only when there's nothing under the slider; with `<SallaMetadata>`
-    // below it the column is tall, so let it scroll with the page instead.
-    // `top-24` clears the sticky header once stuck — `md:` scoped to match
-    // `md:sticky`. Unscoped, `relative` (below) made `top` apply on mobile
-    // too, visually shifting the whole gallery down 96px while the content
-    // after it (ProductDetails' title / tags) still flowed right where the
-    // gallery would have sat unshifted — the two rendered on top of each other.
-    <div className={galleryClassName(product, images[0])}>
+    // Sticky only when there's nothing under the slider. `top-24` clears the
+    // sticky header once stuck — `md:` scoped to match `md:sticky`. Unscoped,
+    // `relative` (below) made `top` apply on mobile too, visually shifting the
+    // whole gallery down 96px while the content after it (ProductDetails'
+    // title / tags) still flowed right where the gallery would have sat
+    // unshifted — the two rendered on top of each other.
+    <div className={galleryClassName(product, images[0])} data-gallery={layout}>
       {/* Mobile: a floating bar over the top of the image — back on one side,
           wishlist + share on the other. Hidden until hydrated, then slides
           down into place instead of popping in wherever the page happens to
-          be mid-load. Styling: `04-components/product.scss`. */}
+          be mid-load. Styling: `04-components/product-page.scss`. */}
       <div className={`product-gallery__bar md:hidden${hydrated ? ' is-visible' : ''}`}>
         <button
           type="button"
@@ -160,102 +221,171 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           >
             <i className="sicon-heart" aria-hidden="true" />
           </button>
-          <SallaSocialShare
+          <ShareTool
             className="product-gallery__bar-btn"
-            aria-label={t('blocks.header.share', 'Share')}
+            /* `product_card.share` rather than `blocks.header.share`: the
+               latter is not in the store's dictionary, so the label fell back
+               to English on an Arabic page. */
+            label={t('product_card.share', 'مشاركة المنتج')}
           />
         </div>
       </div>
 
-      <SallaSlider
-        id={sliderId}
-        className="details-slider rounded image-slider"
-        type="thumbs"
-        pagination
-        loop={false}
-        autoHeight
-        listenToThumbnailsOption
-        showThumbsControls={false}
-        sliderConfig={{ watchOverflow: true, autoHeight: true }}
-        thumbsConfig={{ slidesPerView: 'auto', spaceBetween: 8 }}
-        onAfterInit={() => {
-          setSliderReady(true);
-          hidePoster();
-        }}
-      >
-        {product.promotion_title && (
-          <div className="promotion-title">{product.promotion_title}</div>
-        )}
-
-        {product.calories && (
-          <div className="absolute z-[2] top-4 rtl:left-4 ltr:right-4 bg-white shadow-sm flex flex-col justify-center items-center rounded-full w-20 h-20 md:w-24 md:h-24">
-            <span className="text-red-500 text-xl leading-none font-bold">{product.calories}</span>
-            <span className="text-xs text-gray-500">
-              {t('pages.products.calories', 'Calories')}
-            </span>
-          </div>
-        )}
-
-        <div slot="items">
-          {images.map((image, index) => (
-            <ImageSlide
-              key={image.id ?? image.three_d_image_url ?? image.video_url ?? image.url}
-              image={image}
-              product={product}
-              index={index}
-              objectFit={objectFit}
-              lightboxReady={lightboxReady}
-              zoomEnabled={zoomEnabled}
-              onNativeOpen={openNativeGallery}
-            />
-          ))}
-        </div>
-
-        {hasManyImages && (
-          // `hidden md:block` on the slot itself (not just the `.s-slider-thumbs`
-          // wrapper Stencil renders after hydration, `04-components/slider.scss`)
-          // — before hydration this content is still plain unstyled light-DOM
-          // children of `salla-slider`, so it was briefly visible on mobile
-          // until Stencil moved/wrapped it and the vendor-class rule could apply.
-          <div slot="thumbs" className="hidden md:block">
+      <div className="product-gallery__stage">
+        {showRail ? (
+          <ul
+            className="product-gallery__rail"
+            aria-label={t('product_page.gallery', 'صور المنتج')}
+          >
             {images.map((image, index) => (
-              <ThumbSlide
+              <li key={image.id ?? image.three_d_image_url ?? image.video_url ?? image.url}>
+                <button
+                  type="button"
+                  className="product-gallery__rail-btn"
+                  aria-current={index === active ? 'true' : undefined}
+                  aria-label={imageLabel(t, index, images.length, image)}
+                  onClick={() => goToSlide(index)}
+                >
+                  <Image
+                    src={image.url}
+                    alt=""
+                    className="h-full w-full bg-gray-100"
+                    aspectRatio="1/1"
+                    srcSetWidths={THUMB_WIDTHS}
+                    sizes={THUMB_SIZES}
+                    noWrapper
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <SallaSlider
+          id={sliderId}
+          className="details-slider rounded image-slider"
+          type="thumbs"
+          pagination
+          loop={false}
+          autoHeight
+          listenToThumbnailsOption
+          showThumbsControls={false}
+          sliderConfig={{ watchOverflow: true, autoHeight: true }}
+          thumbsConfig={{ slidesPerView: 'auto', spaceBetween: 8 }}
+          onAfterInit={() => {
+            setSliderReady(true);
+            hidePoster();
+          }}
+          onSlideChange={(event) => setActive(slideIndexOf(event.detail))}
+        >
+          {product.promotion_title && (
+            <div className="promotion-title">{product.promotion_title}</div>
+          )}
+
+          {product.calories ? (
+            <div className="product-gallery__calories" aria-hidden="true">
+              <b>{product.calories}</b>
+              <small>{t('pages.products.calories', 'Calories')}</small>
+            </div>
+          ) : null}
+
+          <div slot="items">
+            {images.map((image, index) => (
+              <ImageSlide
                 key={image.id ?? image.three_d_image_url ?? image.video_url ?? image.url}
                 image={image}
+                product={product}
                 index={index}
+                objectFit={objectFit}
+                lightboxReady={lightboxReady}
+                zoomEnabled={zoomEnabled}
+                onNativeOpen={openNativeGallery}
               />
             ))}
           </div>
+
+          {showThumbs ? (
+            // `hidden md:block` on the slot itself (not just the `.s-slider-thumbs`
+            // wrapper Stencil renders after hydration, `04-components/slider.scss`)
+            // — before hydration this content is still plain unstyled light-DOM
+            // children of `salla-slider`, so it was briefly visible on mobile
+            // until Stencil moved/wrapped it and the vendor-class rule could apply.
+            // In `side` mode the theme's own rail replaces it: the strip stays in
+            // the DOM (Swiper's thumbs module keeps syncing) but is not painted,
+            // and it is marked decorative so the two thumb sets are never both
+            // announced.
+            <div
+              slot="thumbs"
+              className={layout === 'side' ? 'hidden' : 'hidden md:block'}
+              {...(layout === 'side' ? { 'aria-hidden': 'true' } : {})}
+            >
+              {images.map((image, index) => (
+                <ThumbSlide
+                  key={image.id ?? image.three_d_image_url ?? image.video_url ?? image.url}
+                  image={image}
+                  index={index}
+                  total={images.length}
+                  interactive={layout !== 'side'}
+                />
+              ))}
+            </div>
+          ) : null}
+        </SallaSlider>
+
+        {posterUrl && (
+          <div className="product-gallery__poster" aria-hidden="true">
+            <Image
+              src={posterUrl}
+              alt=""
+              className={`h-full w-full object-${objectFit}`}
+              aspectRatio="1/1"
+              priority
+              noWrapper
+            />
+          </div>
         )}
-      </SallaSlider>
 
-      {posterUrl && (
-        <div className="product-gallery__poster" aria-hidden="true">
-          <Image
-            src={posterUrl}
-            alt=""
-            className={`h-full w-full object-${objectFit}`}
-            aspectRatio="1/1"
-            priority
-            noWrapper
-          />
-        </div>
-      )}
-
-      {/* Product metadata / specs — on `md`+ it renders here, below the slider.
-          On mobile it moves to the end of the description in `ProductDetails`.
-          Both copies render until hydration completes (matches the pre-hydration
-          CSS-hidden state exactly, so no SSR/first-paint mismatch) — once
-          `hydrated`, only the copy the current viewport actually shows stays
-          mounted, so a `has_metadata` product doesn't run two full
-          `<SallaMetadata>` instances (each its own async spec fetch, its own
-          MutationObserver, its own click listener) for the rest of the page's
-          life on every load. */}
-      {product.has_metadata && (!hydrated || !isMobile) && (
-        <ProductMetadata className="mt-8 hidden md:block" />
-      )}
+        {/* Position counter — a quiet pill in the top trailing corner of the
+            IMAGE. It lives inside the stage on purpose: anchored to the gallery
+            wrapper it landed under the thumbnail strip, and anchoring it to the
+            stage's BOTTOM also landed on the strip (the strip is slotted into
+            `salla-slider`, so the stage's bottom edge is the strip's). The
+            stage's top edge is always the image's top edge. Only when there is
+            more than one image and the merchant left it on. `aria-hidden`: it
+            restates the position of a control that already announces it (the
+            thumbs), and a number that changes on every swipe would otherwise
+            interrupt a screen reader mid-sentence. */}
+        {settings.galleryCounter && hasManyImages && sliderReady ? (
+          <span className="product-gallery__counter" aria-hidden="true">
+            {/* The LTR direction lives on the INNER element. On the pill itself
+                it would also flip the pill's own `inset-inline-end` to the
+                physical right (logical insets resolve against the element's own
+                writing mode), which put it on top of the promotion badge. */}
+            <span className="product-gallery__counter-num">
+              {Math.min(active + 1, images.length)}
+              <i>/</i>
+              {images.length}
+            </span>
+          </span>
+        ) : null}
+      </div>
     </div>
   );
+}
+
+/** `الصورة 3 من 7` — the position of a thumbnail, for its own accessible name. */
+function imageLabel(
+  t: (key: string, fallback: string) => string,
+  index: number,
+  total: number,
+  image: ProductImage
+): string {
+  if (image.video_url) return t('product_page.video_n', 'الفيديو {n}').replace('{n}', String(index + 1));
+  if (image.three_d_image_url)
+    return t('product_page.model_n', 'المجسم {n}').replace('{n}', String(index + 1));
+  return t('product_page.image_of', 'الصورة {n} من {total}')
+    .replace('{n}', String(index + 1))
+    .replace('{total}', String(total));
 }
 
 function galleryClassName(product: Product, first: ProductImage | undefined): string {
@@ -335,6 +465,8 @@ function ImageSlide({
         className={`h-full w-full object-${objectFit}`}
         aspectRatio="1/1"
         priority={index === 0}
+        srcSetWidths={MAIN_IMAGE_WIDTHS}
+        sizes={MAIN_IMAGE_SIZES}
         noWrapper
         onLoad={() => setLoaded(true)}
       />
@@ -390,18 +522,52 @@ function ImageSlide({
   );
 }
 
-function ThumbSlide({ image, index }: { image: ProductImage; index: number }) {
+/**
+ * One thumbnail in the engine's strip.
+ *
+ * Swiper's thumbs module is what actually handles the click, and it binds it
+ * to the slide element — so keyboard support is added by forwarding Enter and
+ * Space to a real click on that same element, rather than by a second,
+ * competing handler. `priority` is deliberately not set: five eagerly fetched
+ * 80px thumbnails were competing with the LCP image for bandwidth.
+ */
+function ThumbSlide({
+  image,
+  index,
+  total,
+  interactive,
+}: {
+  image: ProductImage;
+  index: number;
+  total: number;
+  interactive: boolean;
+}) {
+  const { t } = useTranslation();
+  const label = imageLabel(t, index, total, image);
+
   return (
     <div
       className={`slide--one-fourth ${image.video_url ? 'video-entry' : ''} ${image.three_d_image_url ? 'model-entry' : ''}`}
       data-caption={image.alt}
+      {...(interactive
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            'aria-label': label,
+            onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              event.currentTarget.click();
+            },
+          }
+        : { 'aria-hidden': 'true' as const })}
     >
       <Image
         src={image.url}
-        alt={image.alt || ''}
+        alt=""
         className="object-cover w-full h-full bg-gray-100 rounded overflow-hidden"
-        title={image.alt}
-        priority={index < 5}
+        srcSetWidths={THUMB_WIDTHS}
+        sizes={THUMB_SIZES}
         noWrapper
       />
     </div>

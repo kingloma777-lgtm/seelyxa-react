@@ -35,13 +35,13 @@
     }
 
     > .has-children:hover > a{
-      color: var(--color-primary);
+      color: var(--color-accent);
     }
 
     .has-children{
       li a:hover,
       .has-children:hover > a{
-        color: var(--color-primary);
+        color: var(--color-accent);
         @apply bg-gray-200/20;
       }
 

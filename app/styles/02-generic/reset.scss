@@ -86,7 +86,7 @@ h2 {
 
 h3 {
   @apply text-xl;
-  line-height: 38px;
+  line-height: calc(38px * var(--line-scale, 1));
 }
 
 // h4 {
@@ -109,7 +109,7 @@ h3 {
 }
 
 h5.subtitle {
-  font-size: 16px;
+  font-size: calc(16px * var(--type-scale, 1));
   font-weight: 400;
 }
 
@@ -117,4 +117,30 @@ h5.subtitle {
 salla-hook {
   all: unset;
   display: none;
+}
+/* ── Reduced motion, honoured once for the whole storefront ─────────────────
+   The project already carries a `prefers-reduced-motion` block in every file
+   that owns an ENTRANCE animation, because those are built from keyframes and
+   need their start state undone, not just their duration shortened. What was
+   missing was the far larger set of one-property micro-transitions (hover
+   colour, focus ring, radio scale, tooltip fade) — a dozen files each with a
+   `transition: all .3s`. Shortening those one at a time would have been a
+   dozen chances to forget one, so the blanket rule lives here instead, in the
+   stylesheet every page loads.
+
+   Deliberately NOT `transition: none`: a few components read `transitionend`
+   to remove an overlay, and killing the event would leave the overlay stuck.
+   `0.01ms` keeps the event, drops the motion. `scroll-behavior: auto` matters
+   for the same reason the reveal layer does — a smooth programmatic scroll is
+   exactly the disorienting motion the preference exists to stop. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

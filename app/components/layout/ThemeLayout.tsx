@@ -4,7 +4,6 @@ import { useRouterState } from '@tanstack/react-router';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
-import { Footer } from '@salla.sa/twilight-theme-engine/layout';
 import { initLoginIframeTheme } from '../../lib/loginIframeTheme';
 import { applyColorMode, readSavedColorMode, resolveColorMode } from '../../lib/colorMode';
 import { initScrollReveal } from '../../lib/scrollReveal';
@@ -26,7 +25,10 @@ import {
   globalVars,
   readGlobalSettings,
 } from '../../lib/storeSettings';
+import { footerFlags, footerVars, readFooterSettings } from '../../lib/footerSettings';
+import { Footer } from './Footer';
 import { Header } from './Header';
+import { StoreBackground } from './StoreBackground';
 import { CompareTray } from '../product/CompareTray';
 import { ImportantLinksSheet } from './ImportantLinksSheet';
 import { MobileAccountSheet } from './MobileAccountSheet';
@@ -39,9 +41,11 @@ import { UserMenuSheet } from './UserMenuSheet';
  * `app/routes/__root.tsx` to swap in the rebuilt {@link Header} and the same
  * global modals (offer / login / scopes) as the engine's `MasterLayout`.
  *
- * `Footer` is the engine's own shared component (`@salla.sa/twilight-theme-engine/layout`)
- * now, not a theme-owned fork -- `Header` stays theme-owned since it's deeply
- * specific to this theme's nav/search/account UI.
+ * `Footer` is the theme's own fork of the engine footer (`./Footer`, see
+ * `FORKS.md`): it keeps the engine data and markup but gives the store's
+ * contacts a real column instead of a compact phone / email row. `Header`
+ * stays theme-owned too, since it is deeply specific to this theme's
+ * nav/search/account UI.
  */
 const SallaLoginModal = lazy(() =>
   import('@salla.sa/twilight-components-react/login-modal').then((m) => ({
@@ -229,11 +233,19 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
      (ON — a store installed before this field existed still animates). */
   const mainRef = useRef<HTMLElement>(null);
   const revealEnabled = globalSettings.scrollReveal;
+  /* The store-wide reduced-motion switch also disarms the observer. Without
+     this the CSS collapsed every animation to 1ms but the reveal units still
+     started at `opacity: 0.08`, because the START state is applied by the
+     `[data-sr]` attribute, not by the animation. */
+  const revealReduced = globalSettings.reduceMotion;
   useEffect(() => {
     const main = mainRef.current;
     if (!main) return;
-    return initScrollReveal(main, { enabled: revealEnabled });
-  }, [pathname, revealEnabled]);
+    return initScrollReveal(main, {
+      enabled: revealEnabled,
+      reduceMotion: revealReduced,
+    });
+  }, [pathname, revealEnabled, revealReduced]);
 
   /* One read of the card settings feeds the wrapper: the colours and radius as
      custom properties (the stylesheet's only source), the switches as data
@@ -244,7 +256,13 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
   const card = readProductCardSettings(theme?.settings as Record<string, unknown> | undefined);
   const cardStyle = productCardVars(card) as CSSProperties;
   const cardFlags = productCardFlags(card) as Record<`data-${string}`, string>;
-  const shellStyle = cardStyle as CSSProperties;
+
+  /* The footer owns its markup, but its merchant deviations still ride on the
+     same `.app-inner` shell as the card's: the stylesheet resolves the two
+     palettes from the store tokens and picks one with `data-footer-dark`,
+     which also works in the first SSR byte. */
+  const footer = readFooterSettings(theme?.settings as Record<string, unknown> | undefined);
+  const shellStyle = { ...cardStyle, ...footerVars(footer) } as CSSProperties;
 
   /* `squar_photo_bg_image_size` used to be resolved here and published as
      `data-sq-fit` on `.app-inner`. It is a BLOCK setting, not a store one, so
@@ -255,10 +273,15 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
   return (
     <GlobalSettingsContext.Provider value={globalSettings}>
       <ProductCardSettingsContext.Provider value={card}>
+        {/* The page background, when its type needs an element. It renders
+            `null` for a colour, a gradient, a pattern or a still image — those
+            are painted from `--gs-bg-*` with no DOM at all. */}
+        <StoreBackground />
         <div
           className={`app-inner flex flex-col min-h-full product-card-img--${card.ratio}`}
           style={shellStyle}
           {...cardFlags}
+          {...footerFlags(footer)}
           suppressHydrationWarning
         >
           <Header />
@@ -266,9 +289,7 @@ export function ThemeLayout({ children }: ThemeLayoutProps) {
           <main id="main-content" className="flex-1" ref={mainRef}>
             {children}
           </main>
-          <Suspense fallback={null}>
-            <Footer />
-          </Suspense>
+          <Footer />
           <MobileBottomBar
             navOpen={navOpen}
             onOpenNav={openHeaderMenu}

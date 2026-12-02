@@ -147,9 +147,9 @@
      The number is derived, not eyeballed: 44% of 848 is 373px of cap, and this
      face's cap is 0.675em, so the font is 553px — 65svh, or 29vw on a frame
      wide enough for width to bind first. */
-  font-size: calc(min(29vw, 65svh) * var(--pc-word) * var(--fit, 1));
+  font-size: calc(calc(min(29vw, 65svh) * var(--pc-word) * var(--fit, 1)) * var(--type-scale, 1));
   font-weight: 800;
-  line-height: 0.84;
+  line-height: calc(0.84 * var(--line-scale, 1));
   /* The reference's 7-letter words land at 92.8% of the frame WITH a 44% cap —
      which is only possible because its letters are set almost touching, about
      0.47em of advance each. This face is wider per letter (0.56em at −0.02em),
@@ -344,9 +344,9 @@
      colour inside it, so it belongs to the same palette as the word */
   background: color-mix(in srgb, var(--pc-ink) 88%, var(--pc-bg));
   color: var(--pc-bg);
-  font-size: clamp(13px, 1.35vw, 20px);
+  font-size: calc(clamp(13px, 1.35vw, 20px) * var(--type-scale, 1));
   font-weight: 800;
-  line-height: 1.25;
+  line-height: calc(1.25 * var(--line-scale, 1));
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
@@ -402,14 +402,14 @@
 }
 
 .product-chapters__price {
-  font-size: clamp(13px, 1.15vw, 17px);
+  font-size: calc(clamp(13px, 1.15vw, 17px) * var(--type-scale, 1));
 }
 
 .product-chapters__price {
   display: block;
-  font-size: clamp(13px, 1.15vw, 17px);
+  font-size: calc(clamp(13px, 1.15vw, 17px) * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 1.1;
+  line-height: calc(1.1 * var(--line-scale, 1));
   white-space: nowrap;
 }
 
@@ -422,10 +422,10 @@
      does. */
   max-width: 76%;
   margin-inline: auto;
-  font-size: clamp(9px, 0.72vw, 10.5px);
+  font-size: calc(clamp(9px, 0.72vw, 10.5px) * var(--type-scale, 1));
   font-weight: 700;
   letter-spacing: 0.06em;
-  line-height: 1.2;
+  line-height: calc(1.2 * var(--line-scale, 1));
   text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
@@ -444,8 +444,8 @@
   max-width: min(74ch, 74%);
   margin: 0 auto;
   padding-inline: 18px;
-  font-size: clamp(11px, 1.02vw, 13.5px);
-  line-height: 1.55;
+  font-size: calc(clamp(11px, 1.02vw, 13.5px) * var(--type-scale, 1));
+  line-height: calc(1.55 * var(--line-scale, 1));
   letter-spacing: 0.03em;
   text-align: center;
   /* the caption sits at the foot of the frame, where the giant word's
@@ -495,7 +495,7 @@
     top: 22%;
     /* 23vw is tuned for a desktop frame; at 390px it leaves the word at
        two-thirds of the width and it reads as a caption, not as the graphic */
-    font-size: calc(min(30vw, 34svh) * var(--pc-word) * var(--fit, 1));
+    font-size: calc(calc(min(30vw, 34svh) * var(--pc-word) * var(--fit, 1)) * var(--type-scale, 1));
   }
 
   .product-chapters__pack {
@@ -514,7 +514,7 @@
     inset-inline-start: 6%;
     top: 40%;
     max-width: 54%;
-    font-size: 12px;
+    font-size: calc(12px * var(--type-scale, 1));
     padding: 0.5em 1em;
     box-shadow: 5px 5px 0 rgb(0 0 0 / 0.16);
   }
@@ -537,7 +537,7 @@
     top: 31%;
     bottom: auto;
     max-width: 84%;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--type-scale, 1));
   }
 }
 

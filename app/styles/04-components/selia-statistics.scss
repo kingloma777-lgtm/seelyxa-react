@@ -75,15 +75,15 @@
      shows the square. */
   background: color-mix(in srgb, var(--stat-color) 12%, var(--surface-1));
   color: var(--stat-color);
-  font-size: 24px;
-  line-height: 1;
+  font-size: calc(24px * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
 }
 
 .selia-stats__number {
   /* the figure keeps the page ink — see the component header for why */
-  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  font-size: calc(clamp(1.9rem, 3.4vw, 2.9rem) * var(--type-scale, 1));
   font-weight: 800;
-  line-height: 1.1;
+  line-height: calc(1.1 * var(--line-scale, 1));
   letter-spacing: -0.02em;
   color: var(--ink-1);
   font-variant-numeric: tabular-nums;
@@ -102,7 +102,7 @@
 }
 
 .selia-stats__label {
-  font-size: clamp(0.92rem, 1.1vw, 1.05rem);
+  font-size: calc(clamp(0.92rem, 1.1vw, 1.05rem) * var(--type-scale, 1));
   font-weight: 600;
   color: var(--ink-1);
 }
@@ -110,8 +110,8 @@
 .selia-stats__desc {
   margin: 0;
   max-width: 30ch;
-  font-size: 0.86rem;
-  line-height: 1.65;
+  font-size: calc(0.86rem * var(--type-scale, 1));
+  line-height: calc(1.65 * var(--line-scale, 1));
   color: var(--ink-3);
 }
 
@@ -128,7 +128,7 @@
   .selia-stats__icon {
     width: 44px;
     height: 44px;
-    font-size: 20px;
+    font-size: calc(20px * var(--type-scale, 1));
   }
 }
 

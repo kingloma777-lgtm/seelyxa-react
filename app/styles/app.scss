@@ -65,6 +65,9 @@
    re-points `--radius-card` and `--container-max`) and before every component,
    so a block reads the resolved value on the first paint. */
 @import './01-settings/global-settings';
+/* the page background layer. After `global-settings` because it overrides the
+   day-mode `.app-inner` paint with equal specificity — later wins. */
+@import './01-settings/background';
 @import './01-settings/breakpoints';
 
 @import './02-generic/reset';
@@ -108,6 +111,7 @@
 @import './04-components/home-blocks';
 @import './04-components/slider';
 @import './04-components/product';
+@import './04-components/product-page';
 @import './04-components/product-card';
 @import './04-components/product-actions';
 @import './04-components/product-list';

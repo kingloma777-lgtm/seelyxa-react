@@ -156,11 +156,33 @@ const motion = add(
   'animated file without prefers-reduced-motion',
   'every file that animates owes a reduced-motion branch'
 );
+/* `02-generic/reset.scss` carries one blanket `@media (prefers-reduced-motion:
+   reduce)` that zeroes animation/transition duration for `*` — the whole point
+   being that a dozen files with `transition: all .3s` should not each need
+   their own copy. So a file whose motion is ONLY transitions is already
+   covered and is not a finding. A file with `@keyframes`/`animation` still is:
+   those need their hidden start state undone, which a duration change cannot
+   do (that was the measured scroll-reveal defect). */
+const BLANKET_FILE = '02-generic/reset.scss';
+const blanketSrc = fs.readFileSync(path.join(ROOT, 'app/styles', BLANKET_FILE), 'utf8');
+/* The exemption is only real while the blanket rule is really there. Checking
+   the file's own `prefers-reduced-motion` mention is not enough — a negation
+   (`no-preference`) or a comment would satisfy that and exempt everything. */
+const blanketActive = /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/.test(blanketSrc);
 for (const file of SCSS) {
   const src = fs.readFileSync(file, 'utf8');
-  const animates = /@keyframes|animation\s*:|transition\s*:/.test(src);
-  if (animates && !/prefers-reduced-motion/.test(src))
-    motion.hits.push({ file: rel(file), line: 0, text: 'animates, no reduced-motion branch' });
+  if (/prefers-reduced-motion/.test(src) && file !== path.join(ROOT, 'app/styles', BLANKET_FILE)) continue;
+  const hasKeyframes = /@keyframes|animation\s*:/.test(src);
+  const hasTransition = /transition\s*:/.test(src);
+  if (!hasKeyframes && !hasTransition) continue;
+  if (!hasKeyframes && blanketActive) continue; // covered by the blanket rule
+  motion.hits.push({
+    file: rel(file),
+    line: 0,
+    text: hasKeyframes
+      ? 'keyframe animation, no reduced-motion branch'
+      : 'animates, no reduced-motion branch',
+  });
 }
 
 /* ── 5. fixed widths in flow layout ───────────────────────────────────── */

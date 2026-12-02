@@ -112,8 +112,25 @@ describe('initScrollReveal', () => {
     cleanup();
   });
 
-  it('plays once and stays visible — no scrubbing back out on the way up', () => {
+  /* A revealed unit keeps `translate: 0 0` forever (`animation-fill-mode:
+     both`), and any `translate` value makes that element the containing block
+     for its `position: fixed` descendants. The product hero holds the floating
+     buy bar, so it opts out — measured before the opt-out: the bar sat 581px
+     above the viewport instead of 84px above its bottom edge. */
+  it('never arms a unit that opts out with `data-no-sr`', () => {
     const main = makeMain(`
+      <div class="s-block s-block--selia-blog">
+        <div class="selia-blog__item" data-top="2400" data-no-sr>محجوب</div>
+        <div class="selia-blog__item" data-top="2600">عادي</div>
+      </div>`);
+    const cleanup = initScrollReveal(main, { watchMutations: false });
+    const [optedOut, ordinary] = [...main.querySelectorAll('.selia-blog__item')] as HTMLElement[];
+    expect(optedOut.hasAttribute('data-sr')).toBe(false);
+    expect(ordinary.getAttribute('data-sr')).toBe('rise');
+    cleanup();
+  });
+
+  it('plays once and stays visible — no scrubbing back out on the way up', () => {    const main = makeMain(`
       <div class="s-block s-block--selia-blog">
         <div class="selia-blog__item" data-top="2400">واحد</div>
       </div>`);
@@ -150,15 +167,51 @@ describe('initScrollReveal', () => {
   it('does not arm under reduced motion, when disabled, or without the observer', () => {
     const html = `<div class="s-block s-block--selia-blog"><div class="selia-blog__item" data-top="2400">١</div></div>`;
     const first = makeMain(html);
-    initScrollReveal(first, { enabled: false, watchMutations: false })();
+    // Do not invoke the returned cleanup: the assertions must hold because
+    // nothing was armed, not because we disarmed it afterwards.
+    initScrollReveal(first, { enabled: false, watchMutations: false });
     expect(document.documentElement.classList.contains(SR_ARMED_CLASS)).toBe(false);
     expect(first.querySelector('[data-sr]')).toBeNull();
 
     vi.stubGlobal('matchMedia', (media: string) => ({ matches: true, media }));
     const second = makeMain(html);
-    initScrollReveal(second, { watchMutations: false })();
+    initScrollReveal(second, { watchMutations: false });
     expect(second.querySelector('[data-sr]')).toBeNull();
     expect(document.documentElement.classList.contains(SR_ARMED_CLASS)).toBe(false);
+  });
+
+  // MEASURED DEFECT (before the fix): with the merchant switch on, the visitor's
+  // OS asking for normal motion, and the layer armed, a `[data-sr]` unit computed
+  // { opacity: '0.08', translate: '0px 58px' }. The switch only shortened
+  // animation-duration in CSS; the hidden start state is a plain declaration, so
+  // the content stayed near-invisible until an observer happened to fire.
+  // The merchant switch must therefore disarm the layer outright — not rely on
+  // a duration override — while the visitor's OS preference stays independent.
+  it('disarms the layer when the merchant turns motion off, without needing the OS preference', () => {
+    const html = `<div class="s-block s-block--selia-blog">
+        <h2 data-top="2400">تصنيفات مميزة لبيتك</h2>
+        <div class="selia-blog__item" data-top="2600">خبر</div>
+      </div>`;
+
+    // Match media answers `false` (visitor wants full motion) — the merchant
+    // switch alone must be enough.
+    const main = makeMain(html);
+    const cleanup = initScrollReveal(main, { reduceMotion: true, watchMutations: false });
+    expect(main.querySelector('[data-sr]')).toBeNull();
+    expect(main.querySelector('.sr-word')).toBeNull();
+    expect(document.documentElement.classList.contains(SR_ARMED_CLASS)).toBe(false);
+    expect(FakeIntersectionObserver.instances).toHaveLength(0);
+    expect(main.querySelector('h2')!.textContent).toBe('تصنيفات مميزة لبيتك');
+    cleanup();
+
+    // Control: the same markup with the switch off does arm, so the assertion
+    // above cannot pass for the wrong reason. Keep the cleanup fn — calling it
+    // here would disarm the very thing we are checking.
+    const control = makeMain(html);
+    const controlCleanup = initScrollReveal(control, { reduceMotion: false, watchMutations: false });
+    expect(control.querySelector('[data-sr]')).not.toBeNull();
+    expect(document.documentElement.classList.contains(SR_ARMED_CLASS)).toBe(true);
+    controlCleanup();
   });
 
   it('skips blocks that own a scroll-scrubbed stage or a canvas', () => {

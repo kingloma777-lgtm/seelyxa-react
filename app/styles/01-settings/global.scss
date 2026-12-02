@@ -11,6 +11,31 @@ $main-text-color: var(--main-text-color);
 
 // Default CSS custom properties (can be overridden by consuming theme)
 :root {
+  /* ── THE ACCENT BRIDGE ───────────────────────────────────────────────────
+     `global_accent_mode = custom` makes `storeSettings.globalVars()` write
+     `--gs-accent` on `<html>`. A control that only 7 of 88 accent consumers
+     read is a control that does not work, so the accent is re-pointed ONCE,
+     here, at the token every other rule already uses:
+
+        merchant's custom accent → Salla's dashboard colour → the theme's own.
+
+     `var()` only picks the NEXT argument when the earlier one is NOT DEFINED,
+     so an untouched panel (no `--gs-accent` anywhere) resolves to
+     `var(--color-primary)` exactly as before: zero visual change for every
+     store that never opened the panel, which is the compatibility rule.
+
+     This is deliberately not `--color-primary: var(--gs-accent, …)`:
+     `--color-primary` is written by the ENGINE on `<html>` as an inline style,
+     and an inline declaration out-ranks any `:root` rule. Aliasing a token
+     onto itself would do nothing. Re-pointing the token the theme READS keeps
+     the engine's value as the fallback, which is why `--color-primary` is still
+     named in every consumer.
+
+     `--color-primary-reverse` is NOT re-pointed: it is the ink drawn ON a
+     primary fill, and inventing a contrast pair for an arbitrary merchant
+     colour is a decision (and a legibility risk) this bridge must not make.
+     Components keep reading it from the engine. */
+  --color-accent: var(--gs-accent, var(--color-primary));
   // Twilight web components ship their own CSS and read only this token for the
   // default corner radius; keep it equal to Tailwind's `rounded` for this theme.
   --s-radius: 16px;

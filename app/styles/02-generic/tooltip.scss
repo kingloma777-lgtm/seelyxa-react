@@ -25,17 +25,17 @@
       bottom: -7px;
     }
     .icon-trigger & {
-      background-color: var(--color-primary);
+      background-color: var(--color-accent);
       color: var(--color-primary-reverse);
       padding: 10px;
       width: 140px;
-      line-height: 1;
+      line-height: calc(1 * var(--line-scale, 1));
       text-align: center;
       @media (max-width: 991px) {
         width: 110px;
       }
       &:after {
-        background-color: var(--color-primary);
+        background-color: var(--color-accent);
       }
     }
     

@@ -68,8 +68,8 @@
   /* sicon-* glyphs (no line-icon equivalent in icons.tsx for these) sized to
      match the 24px SVG icons beside them. */
   i {
-    font-size: 20px;
-    line-height: 1;
+    font-size: calc(20px * var(--type-scale, 1));
+    line-height: calc(1 * var(--line-scale, 1));
   }
 }
 

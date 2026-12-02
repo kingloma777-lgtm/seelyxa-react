@@ -14,6 +14,13 @@ vi.mock('@salla.sa/twilight-theme-engine/providers', () => ({
   useTwilight: () => ({ store: { settings: {} } }),
 }));
 
+/* The bar prints through the same formatter as the buy box (`useMoney`), so the
+   two figures on screen are one string. The provider is mocked above, so the
+   hook is stubbed to the identity formatter. */
+vi.mock('@salla.sa/twilight-theme-engine/hooks/useMoney', () => ({
+  useMoney: () => ({ format: (n: unknown) => `${n}`, parse: Number, isValid: () => true }),
+}));
+
 // jsdom has no IntersectionObserver; report every element as visible so the
 // deferred-hydration wrappers mount the real web-component hosts.
 beforeAll(() => {

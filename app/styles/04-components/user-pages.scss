@@ -31,12 +31,12 @@ body:has(.profile-header) {
      (text-xs px-4 pb-1.5 pt-1) so this lines up height-for-height with the
      neighboring Print button (SallaButton size="small") — not a guessed size. */
   @apply inline-flex items-center rounded-full border px-4 pb-1.5 pt-1 text-xs font-medium transition-colors;
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 
   &:hover {
     color: white;
-    background-color: var(--color-primary);
+    background-color: var(--color-accent);
   }
 
   .salla-button-text {
@@ -90,7 +90,7 @@ body:has(.profile-header) {
 
     &-active {
       @apply border-primary text-white hover:border-primary hover:text-white;
-      background-color: var(--color-primary);
+      background-color: var(--color-accent);
     }
   }
 }

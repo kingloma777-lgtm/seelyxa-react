@@ -23,3 +23,6 @@ twilight.json.bak-*
 twilight.preview.layout-backup.json
 selia-product-videos-preview.html
 
+
+# dev-local.cjs temp fallback when the system drive is full
+.tmp/

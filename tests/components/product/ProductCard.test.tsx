@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, waitFor, cleanup, act } from '@testing-library/react';
+import { render, waitFor, cleanup, act, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ProductCard, plainText, descriptionLine, shortLine } from '../../../app/components/product/ProductCard';
 import { ProductCardSettingsContext, readProductCardSettings } from '../../../app/lib/productCardSettings';
@@ -422,11 +422,40 @@ describe('ProductCard — gallery', () => {
     expect(dots[0].getAttribute('aria-label')).toBe('الصورة 1 من 3');
   });
 
+  it('puts a small labelled arrow at each side of the photo, on the plate', async () => {
+    state.detail = { images: [{ url: 'a.jpg' }, { url: 'b.jpg' }, { url: 'c.jpg' }] };
+    const { container } = renderCard();
+    await waitFor(() => expect(container.querySelectorAll('.pc-gallery__slide').length).toBe(3));
+
+    const pair = container.querySelector('.pc-card-arrows');
+    expect(pair?.parentElement?.classList.contains('s-product-card-image')).toBe(true);
+    expect(pair?.parentElement?.tagName).toBe('DIV');
+    const prev = container.querySelector<HTMLButtonElement>('.pc-card-arrow--prev');
+    const next = container.querySelector<HTMLButtonElement>('.pc-card-arrow--next');
+    expect(prev?.getAttribute('aria-label')).toBe('الصورة السابقة');
+    expect(next?.getAttribute('aria-label')).toBe('الصورة التالية');
+    expect(prev?.querySelector('svg')).toBeTruthy();
+    expect(next?.querySelector('svg')).toBeTruthy();
+  });
+
+  it('pages the gallery from the arrows through the same scroll path as the dots', async () => {
+    state.detail = { images: [{ url: 'a.jpg' }, { url: 'b.jpg' }, { url: 'c.jpg' }] };
+    const { container } = renderCard();
+    await waitFor(() => expect(container.querySelectorAll('.pc-gallery__slide').length).toBe(3));
+
+    fireEvent.click(container.querySelector('.pc-card-arrow--next') as HTMLButtonElement);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(container.querySelector('.pc-card-arrow--prev') as HTMLButtonElement);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
   it('renders no gallery when the product has a single photo', async () => {
     state.detail = { images: [{ url: 'a.jpg' }] };
     const { container } = renderCard();
     await waitFor(() => expect(container.querySelector('[data-testid="engine-card"]')).toBeTruthy());
     expect(container.querySelector('.pc-gallery')).toBeNull();
+    expect(container.querySelector('.pc-card-arrows')).toBeNull();
   });
 
   it('asks for no detail at all when the merchant turned the gallery off', async () => {

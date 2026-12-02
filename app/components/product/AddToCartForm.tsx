@@ -11,14 +11,14 @@ import { SallaProductOptionsCore as SallaProductOptions } from '@salla.sa/twilig
 import { SallaProductSizeGuide } from '@salla.sa/twilight-components-react/product-size-guide';
 import { SallaQuantityInput } from '@salla.sa/twilight-components-react/quantity-input';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
+import { useMoney } from '@salla.sa/twilight-theme-engine/hooks/useMoney';
 import { hapticImpact } from '@salla.sa/twilight-theme-engine/native-app';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
-import { getActiveCurrency } from '@salla.sa/twilight-theme-engine/api/client';
-import { CurrencySymbol } from '@salla.sa/twilight-theme-engine/common';
 import type { Product } from '@salla.sa/twilight-theme-engine/types';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePriceBump } from '../../hooks/usePriceBump';
+import type { LivePrice } from '../../hooks/useProductLivePrice';
 
 /** The web component's `type="submit"` path skips its own loader, so drive the
     inner `<salla-button>` spinner by hand. */
@@ -34,6 +34,8 @@ interface AddToCartFormProps {
   giftingIntro?: string;
   formStartSlot?: ReactNode;
   formEndSlot?: ReactNode;
+  /** The selected variant's price, or `null` before the shopper picks one. */
+  live?: LivePrice | null;
 }
 
 /** True when the click came from the buy-now widget (`<salla-mini-checkout-widget>`,
@@ -222,11 +224,36 @@ function AttachmentsSection({
 
 /** Sale / starting-or-normal price, plus the out-of-stock message — the
  * left-hand side of the sticky bar's quantity row. */
-function StickyPriceDisplay({ product, priceBump }: { product: Product; priceBump: number }) {
+function StickyPriceDisplay({
+  product,
+  priceBump,
+  live,
+}: {
+  product: Product;
+  priceBump: number;
+  live: LivePrice | null;
+}) {
   const { t } = useTranslation();
-  // The API converts the amounts but still labels them in the store's own currency.
-  const priceCurrency = getActiveCurrency(product.currency);
+  /* The same formatter as the buy box above. Printing the raw number here put
+     `2761.73` in the bar under a `٢٧٦١٫٧٣` headline: one price, two scripts and
+     two grouping rules on one screen. */
+  const { format } = useMoney();
   const priceBumpClass = priceBump ? ' price-bump' : '';
+
+  /* The live figure wins the moment the shopper picks a variant: it is the only
+     honest source for a combination's price, and it is the same value the buy
+     box above prints (one `onPriceUpdated` listener feeds both). Before the
+     first event the loader's own numbers stand, exactly as they did before.
+     The sale emphasis is the strike-through plus the savings line, not a red
+     figure — a price is a number, not an alarm, and `--ink-1` keeps it legible
+     on the store's own surface in both modes. */
+  const onSale = live ? live.onSale : !!product.is_on_sale;
+  const payable = live
+    ? live.price
+    : onSale
+      ? (product.sale_price ?? product.price)
+      : (product.starting_price ?? product.price);
+  const original = (live ? live.regular : product.regular_price) ?? undefined;
 
   return (
     <>
@@ -235,31 +262,32 @@ function StickyPriceDisplay({ product, priceBump }: { product: Product; priceBum
       >
         <div
           key={`sale-${priceBump}`}
-          className={`price_is_on_sale${priceBumpClass} space-x-2 rtl:space-x-reverse whitespace-nowrap ${product.is_on_sale ? '' : 'hidden'}`}
+          className={`price_is_on_sale${priceBumpClass} space-x-2 rtl:space-x-reverse whitespace-nowrap ${onSale ? '' : 'hidden'}`}
         >
-          <span className="price-bump__now total-price text-red-800 font-bold text-xl inline-block">
-            {product.sale_price} <CurrencySymbol currency={priceCurrency} />
+          <span className="price-bump__now total-price font-bold text-xl inline-block">
+            {format(payable)}
           </span>
           <span className="before-price text-gray-500 line-through">
-            {product.regular_price} <CurrencySymbol currency={priceCurrency} />
+            {format(original)}
           </span>
         </div>
         <div
           key={`plain-${priceBump}`}
-          className={`starting-or-normal-price${priceBumpClass} gap-4 ${product.is_on_sale ? 'hidden' : 'flex'}`}
+          className={`starting-or-normal-price${priceBumpClass} gap-4 ${onSale ? 'hidden' : 'flex'}`}
         >
-          {product.starting_price && (
+          {/* "starting from" is only true while no variant has been picked:
+              once one has, the number IS that variant's price. */}
+          {!live && product.starting_price ? (
             <span className="starting-price-title">{t('pages.products.starting_price')}</span>
-          )}
+          ) : null}
           <span className="price-bump__now total-price font-bold text-xl inline-block">
-            {String(product.starting_price ?? product.price)}{' '}
-            <CurrencySymbol currency={priceCurrency} />
+            {format(payable)}
           </span>
         </div>
       </div>
 
       <div
-        className={`out-of-stock min-h-7 leading-7 text-base text-red-600 !opacity-50 font-bold ${product.is_out_of_stock ? 'scale-pulse' : 'hidden'}`}
+        className={`out-of-stock min-h-7 leading-7 text-base !opacity-50 font-bold ${product.is_out_of_stock ? 'scale-pulse' : 'hidden'}`}
       >
         {t('pages.products.out_of_stock')}
       </div>
@@ -307,11 +335,13 @@ function StickyProductBar({
   stickyAddToCart,
   priceBump,
   hasPreorder,
+  live,
 }: {
   product: Product;
   stickyAddToCart?: boolean;
   priceBump: number;
   hasPreorder: boolean;
+  live: LivePrice | null;
 }) {
   const { store } = useTwilight();
   // The storefront API doesn't send `can_quick_buy` for a product, so gating on it
@@ -324,52 +354,126 @@ function StickyProductBar({
     el?.setAttribute('width', 'wide');
     el?.setAttribute('type', 'submit');
   }, []);
-  return (
-    <section className="sticky-product-bar bg-white">
-      {/* Live price on the start side, quantity stepper on the end side
-          (replaces the standalone price section and the "Quantity" label). */}
-      <div className="sticky-product-bar__quantity center-between mb-5">
-        <StickyPriceDisplay product={product} priceBump={priceBump} />
-        <StickyQuantityField product={product} />
-      </div>
 
-      <SallaAddProductButton
-        ref={addButtonRef}
-        {...(quickBuy ? { quickBuy: true } : {})}
-        {...(stickyAddToCart ? { supportStickyBar: true } : {})}
-        {...(product.is_require_shipping ? { requiredShipping: true } : {})}
-        {...(hasPreorder ? { hasPreOrder: true } : {})}
-        amount={
-          typeof product.base_currency_price === 'object'
-            ? product.base_currency_price.amount
-            : product.base_currency_price
-        }
-        className="mt-5 w-full sticky-product-bar__btn"
-        productStatus={product.status}
-        productType={product.type}
-        productId={product.id}
-        loaderPosition="center"
-        type="submit"
-        width="wide"
-        {...(product.notify_availability
-          ? {
-              ...(product.notify_availability.subscribed ? { isSubscribed: true } : {}),
-              channels: product.notify_availability.channels.join(','),
-              ...(product.notify_availability.subscribed_options
-                ? {
-                    subscribedOptions: JSON.stringify(
-                      product.notify_availability.subscribed_options
-                    ),
-                  }
-                : {}),
-              ...(product.notify_availability.options ? { notifyOptionsAvailability: true } : {}),
-            }
-          : {})}
+  const { slotRef, barRef, floating } = useFloatingBuyBar(!!stickyAddToCart);
+
+  return (
+    /* The slot is the bar's place in the form. It is what the observer watches,
+       and while the bar is out of flow it holds the bar's own height open, so
+       the content below never jumps. */
+    <div className="sticky-product-bar__slot" ref={slotRef}>
+      <section
+        className="sticky-product-bar bg-white"
+        ref={barRef}
+        data-floating={floating ? '1' : '0'}
       >
-        {product.add_to_cart_label}
-      </SallaAddProductButton>
-    </section>
+        {/* Live price on the start side, quantity stepper on the end side
+            (replaces the standalone price section and the "Quantity" label). */}
+        <div className="sticky-product-bar__quantity center-between mb-5">
+          <StickyPriceDisplay product={product} priceBump={priceBump} live={live} />
+          <StickyQuantityField product={product} />
+        </div>
+
+        <SallaAddProductButton
+          ref={addButtonRef}
+          {...(quickBuy ? { quickBuy: true } : {})}
+          {...(stickyAddToCart ? { supportStickyBar: true } : {})}
+          {...(product.is_require_shipping ? { requiredShipping: true } : {})}
+          {...(hasPreorder ? { hasPreOrder: true } : {})}
+          amount={
+            typeof product.base_currency_price === 'object'
+              ? product.base_currency_price.amount
+              : product.base_currency_price
+          }
+          className="mt-5 w-full sticky-product-bar__btn"
+          productStatus={product.status}
+          productType={product.type}
+          productId={product.id}
+          loaderPosition="center"
+          type="submit"
+          width="wide"
+          {...(product.notify_availability
+            ? {
+                ...(product.notify_availability.subscribed ? { isSubscribed: true } : {}),
+                channels: product.notify_availability.channels.join(','),
+                ...(product.notify_availability.subscribed_options
+                  ? {
+                      subscribedOptions: JSON.stringify(
+                        product.notify_availability.subscribed_options
+                      ),
+                    }
+                  : {}),
+                ...(product.notify_availability.options ? { notifyOptionsAvailability: true } : {}),
+              }
+            : {})}
+        >
+          {product.add_to_cart_label}
+        </SallaAddProductButton>
+      </section>
+    </div>
   );
+}
+
+/**
+ * When the buy bar should leave the page and ride the bottom of the screen.
+ *
+ * WHY NOT THE ENGINE'S RULE
+ * -------------------------
+ * The engine adds `is-sticky-product-bar` to `<body>` as soon as the merchant
+ * turns `sticky_add_to_cart` on, and the theme's CSS answered by making the bar
+ * `position: fixed` from the first paint — so a phone visitor saw a floating
+ * add-to-cart bar before ever reaching the options, permanently parked on top of
+ * the bottom navigation and any chat bubble.
+ *
+ * The bar is now observed in its own place in the form: it is fixed only once it
+ * has scrolled off the top, which is the moment a shopper would otherwise lose
+ * the button. The observer watches the *slot*, not the bar, because the bar
+ * itself stops moving once it is out of flow.
+ *
+ * The bar's height is mirrored onto `--bar-h` (`<html>`, inline) so the slot can
+ * hold the space open — a fixed element leaves no room behind it, and without
+ * this the description below would jump up by the bar's height and back down
+ * again on the next scroll up. The chat bubble reads the same property
+ * (`05-utilities/chat-bots.scss`) so it can step over the bar instead of under
+ * it. Only a measurement can produce it: the bar's height depends on the type
+ * scale and the length of the button label.
+ */
+function useFloatingBuyBar(enabled: boolean) {
+  const slotRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const [floating, setFloating] = useState(false);
+
+  useEffect(() => {
+    const slot = slotRef.current;
+    if (!enabled || !slot || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Out of view *above* the viewport — not merely "below the fold", which
+        // is where the bar sits on every first paint.
+        setFloating(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, [enabled]);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+    const observer = new ResizeObserver(publish);
+    observer.observe(bar);
+    publish();
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--bar-h');
+    };
+  }, []);
+
+  return { slotRef, barRef, floating };
 }
 
 /**
@@ -387,15 +491,20 @@ export function AddToCartForm({
   giftingIntro,
   formStartSlot,
   formEndSlot,
+  live = null,
 }: AddToCartFormProps) {
   const [activeCollapse, setActiveCollapse] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // Replays the little pulse whenever the figures change (quantity / options).
+  // `live.price` is in the signature so picking a variant pulses the bar's
+  // figure too — the loader's prices never change, so on their own they never
+  // fired for the one update a shopper actually watches.
   const priceBump = usePriceBump(
     product.sale_price,
     product.price,
     product.regular_price,
-    product.starting_price
+    product.starting_price,
+    live?.price
   );
 
   // Stop the add-to-cart spinner once the cart request resolves (either way).
@@ -496,6 +605,7 @@ export function AddToCartForm({
         stickyAddToCart={stickyAddToCart}
         priceBump={priceBump}
         hasPreorder={hasPreorder}
+        live={live}
       />
 
       {product.giftable && (

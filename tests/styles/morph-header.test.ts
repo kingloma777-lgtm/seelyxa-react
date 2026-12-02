@@ -7,6 +7,11 @@ import postcss, { type Root } from 'postcss';
 import tailwindcss from 'tailwindcss';
 
 const themeRoot = fileURLToPath(new URL('../../', import.meta.url));
+
+/* Font sizes and line heights are now declared through the global scales.
+   At the default multiplier each computes to the literal pinned below. */
+const typeScaled = (v: string) => `calc(${v} * var(--type-scale, 1))`;
+const lineScaled = (v: string) => `calc(${v} * var(--line-scale, 1))`;
 const tailwindConfig = createRequire(import.meta.url)(`${themeRoot}tailwind.config.cjs`);
 
 async function compile(file: string): Promise<Root> {
@@ -137,10 +142,15 @@ describe('morph-header.scss invariants (ported from the Twig theme)', () => {
     /* MEASURED FAILURE: `02-generic/reset.scss` ships `a:focus { outline: none }`,
        so every link in this header reported `outline-style: none` while focused.
        The ring is the merchant's accent when there is one, else Salla's primary,
-       else the element's own ink — never a hardcoded hue. */
+       else the element's own ink — never a hardcoded hue.
+
+       It reads `--color-accent`, not `--gs-accent`: the accent chain is collapsed
+       into ONE token on `:root` (`01-settings/global.scss`), so the header, the
+       cart and the filters all follow the same bridge instead of each carrying
+       its own copy of the fallback chain. */
     const ring = declarations(root, '.morph-header :is(a, button, [tabindex]):focus-visible');
     expect(ring.outline).toContain('2px solid');
-    expect(ring.outline).toContain('var(--gs-accent');
+    expect(ring.outline).toContain('var(--color-accent');
 
     /* the search field clips its own box, so its ring lives on the field */
     const field = declarations(root, '.morph-search__field:focus-within');
@@ -522,7 +532,7 @@ describe('curtain mega menu invariants (ported from the Twig theme)', () => {
     expect(classicDisc['width']).toBe('88px');
     expect(classicDisc['height']).toBe('88px');
     expect(classicDisc['border-radius']).toBe('999px');
-    expect(declarations(root, '.morph-node--2 .morph-node__name')['font-size']).toBe('12px');
+    expect(declarations(root, '.morph-node--2 .morph-node__name')['font-size']).toBe(typeScaled('12px'));
 
     /* Opt-in: a row puts every name on one baseline, keeps the column scannable
        and survives a long Arabic name (ellipsis, not a third line). */
@@ -536,7 +546,7 @@ describe('curtain mega menu invariants (ported from the Twig theme)', () => {
     /* the name is the row's subject now: 13px at weight 500 (12px at 400 read
        as a caption beside a picture that no longer exists) */
     const name = showcaseDeclarations(root, '.morph-node--2 .morph-node__name');
-    expect(name['font-size']).toBe('13px');
+    expect(name['font-size']).toBe(typeScaled('13px'));
     expect(name['font-weight']).toBe('500');
     expect(name['white-space']).toBe('nowrap');
     // hover = one ink wash on the row; the chevron is what moves, not the row
@@ -699,22 +709,22 @@ describe('curtain mega menu invariants (ported from the Twig theme)', () => {
     const meta = baseDeclarations(root, '.morph-featured .morph-menu-card__meta');
     expect(meta['grid-area']).toBe('meta');
     expect(meta['min-height']).toBe('13px');
-    expect(meta['font-size']).toBe('10.5px');
+    expect(meta['font-size']).toBe(typeScaled('10.5px'));
 
     expect(baseDeclarations(root, '.morph-featured .morph-menu-card__name')['font-size']).toBe(
-      '15.5px'
+      typeScaled('15.5px')
     );
     expect(baseDeclarations(root, '.morph-featured .morph-menu-card__desc')['font-size']).toBe(
-      '12.5px'
+      typeScaled('12.5px')
     );
     expect(
       baseDeclarations(root, '.morph-featured .morph-menu-card__desc')['-webkit-line-clamp']
     ).toBe('var(--pc-desc-lines, 1)');
     expect(baseDeclarations(root, '.morph-featured .morph-menu-card__now')['font-size']).toBe(
-      '20px'
+      typeScaled('20px')
     );
     expect(baseDeclarations(root, '.morph-featured .morph-menu-card__was')['font-size']).toBe(
-      '11.5px'
+      typeScaled('11.5px')
     );
     expect(baseDeclarations(root, '.morph-featured .morph-menu-card__was')['text-decoration']).toBe(
       'line-through'
@@ -798,7 +808,7 @@ describe('curtain mega menu invariants (ported from the Twig theme)', () => {
       ]
     ).toBe('999px');
     const phone = mediaDeclarations(root, '(max-width: 767px)', '.morph-menu-card__name');
-    expect(phone['font-size']).toBe('13.5px');
+    expect(phone['font-size']).toBe(typeScaled('13.5px'));
     /* the compact disc is 32px, one step under the full card's 36 — never
        larger, which is what an earlier copy did */
     const phoneAdd = mediaDeclarations(

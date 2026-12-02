@@ -1,10 +1,10 @@
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import { useUser } from '@salla.sa/twilight-theme-engine/hooks/useUser';
-import { Footer } from '@salla.sa/twilight-theme-engine/layout';
 import { BottomSheet } from '../common/BottomSheet';
+import { Footer } from './Footer';
 import { useCloseOnDesktop } from '../../hooks/useCloseOnDesktop';
 import { ROWS_IN_DELAY_MS } from '../../hooks/useStaggeredRows';
 import { ArrowLeftIcon, LanguagesIcon, MapPinIcon, Money01Icon, UserIcon } from '../icons';
@@ -312,9 +312,7 @@ export function MobileAccountSheet({
           onOpenUserMenu={onOpenUserMenu}
         />
         <ContactsList />
-        <Suspense fallback={null}>
-          <Footer inSheet />
-        </Suspense>
+        <Footer inSheet />
       </div>
     </BottomSheet>
   );

@@ -111,6 +111,37 @@ describe('motion — a shopper who asked for less gets less', () => {
     expect(spinner.decls['animation-duration']).toBe('3s');
   });
 
+  /* The blanket rule is the reason a dozen files can write `transition: all
+     .3s` without each owning a reduced-motion copy of the same idea. Pinning
+     it here means it cannot be deleted as "unused CSS" by a later cleanup
+     without a red test — and the audit counts the same rule, so both gates
+     agree. `0.01ms` and not `none`: an overlay that waits for `transitionend`
+     would never close if the event stopped firing. */
+  it('one blanket rule zeroes every transition for the whole storefront', async () => {
+    const root = await compile('02-generic/reset.scss');
+    const blanket = root.nodes.find(
+      (node): node is postcss.AtRule =>
+        node.type === 'atrule' &&
+        node.name === 'media' &&
+        String(node.params).includes('prefers-reduced-motion: reduce')
+    );
+    expect(blanket, 'the blanket media query is missing from reset.scss').toBeTruthy();
+
+    const universal = (blanket!.nodes ?? []).filter(
+      (n): n is postcss.Rule => n.type === 'rule' && n.selector.includes('*')
+    );
+    expect(universal.length).toBeGreaterThan(0);
+    const decls = Object.assign({}, ...universal.map((r) => {
+      const o: Record<string, string> = {};
+      for (const d of r.nodes ?? []) if (d.type === 'decl') o[d.prop] = d.value;
+      return o;
+    }));
+    expect(decls['transition-duration']).toBe('0.01ms');
+    expect(decls['animation-duration']).toBe('0.01ms');
+    expect(decls['transition-duration']).not.toBe('0s');
+    expect(decls['scroll-behavior']).toBe('auto');
+  });
+
   it('the utility entrances and the skeleton shimmer are neutralised', async () => {
     const animations = await compile('02-generic/animations.scss');
     expect(reducedRules(animations, '.fadeInDown').length).toBeGreaterThan(0);

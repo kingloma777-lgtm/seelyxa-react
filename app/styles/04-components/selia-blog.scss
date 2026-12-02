@@ -66,7 +66,7 @@
   background: none;
   color: var(--ink-3);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--type-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: color 180ms ease;
@@ -111,7 +111,7 @@
   padding-block-end: 2px;
   border-block-end: 1px solid transparent;
   color: var(--ink-2);
-  font-size: 0.86rem;
+  font-size: calc(0.86rem * var(--type-scale, 1));
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -279,9 +279,9 @@
   align-self: flex-start;
   gap: 10px;
   color: rgb(255 255 255 / 84%);
-  font-size: 0.76rem;
+  font-size: calc(0.76rem * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 1;
+  line-height: calc(1 * var(--line-scale, 1));
 }
 
 .selia-blog__kicker::before {
@@ -308,7 +308,7 @@
 
 .selia-blog__date {
   color: inherit;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--type-scale, 1));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -327,9 +327,9 @@
 
 .selia-blog__name {
   color: var(--ink-1);
-  font-size: 1.02rem;
+  font-size: calc(1.02rem * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--line-scale, 1));
   text-wrap: pretty;
 }
 
@@ -340,8 +340,8 @@
   line-clamp: 2;
   overflow: hidden;
   color: var(--ink-3);
-  font-size: 0.88rem;
-  line-height: 1.7;
+  font-size: calc(0.88rem * var(--type-scale, 1));
+  line-height: calc(1.7 * var(--line-scale, 1));
   text-wrap: pretty;
 }
 
@@ -354,9 +354,9 @@
   overflow: hidden;
   max-width: 22ch;
   color: #fff;
-  font-size: clamp(1.35rem, 2.35vw, 2.1rem);
+  font-size: calc(clamp(1.35rem, 2.35vw, 2.1rem) * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 1.32;
+  line-height: calc(1.32 * var(--line-scale, 1));
   text-wrap: balance;
   text-shadow: 0 1px 18px rgb(0 0 0 / 28%);
 }
@@ -368,8 +368,8 @@
 .selia-blog__feature .selia-blog__desc {
   max-width: 44ch;
   color: rgb(255 255 255 / 82%);
-  font-size: 0.9rem;
-  line-height: 1.75;
+  font-size: calc(0.9rem * var(--type-scale, 1));
+  line-height: calc(1.75 * var(--line-scale, 1));
 }
 
 /* A real button, not an underlined label: on a photo the underline competes
@@ -386,7 +386,7 @@
   background: rgb(255 255 255 / 8%);
   backdrop-filter: blur(6px);
   color: #fff;
-  font-size: 0.82rem;
+  font-size: calc(0.82rem * var(--type-scale, 1));
   font-weight: 700;
   white-space: nowrap;
   transition:
@@ -467,10 +467,10 @@
   width: clamp(24px, 2.2vw, 32px);
   align-self: center;
   color: var(--ink-3);
-  font-size: 0.76rem;
+  font-size: calc(0.76rem * var(--type-scale, 1));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--line-scale, 1));
   transition: color 200ms ease;
 }
 
@@ -515,7 +515,7 @@
 
 .selia-blog__rowbody .selia-blog__date {
   color: var(--ink-3);
-  font-size: 0.74rem;
+  font-size: calc(0.74rem * var(--type-scale, 1));
 }
 
 /* A row is not a footnote to the feature: it is a choice between articles, so
@@ -528,15 +528,15 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-size: clamp(1rem, 1.15vw, 1.14rem);
-  line-height: 1.5;
+  font-size: calc(clamp(1rem, 1.15vw, 1.14rem) * var(--type-scale, 1));
+  line-height: calc(1.5 * var(--line-scale, 1));
 }
 
 .selia-blog__chev {
   flex: none;
   align-self: center;
   color: var(--ink-3);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--type-scale, 1));
   opacity: 0.75;
   transition:
     color 200ms ease,

@@ -20,21 +20,18 @@ import homeCriticalCss from '../styles/critical.scss?inline';
 import productCriticalCss from '../styles/critical-product.scss?inline';
 import morphCriticalCss from '../styles/morph-critical.scss?inline';
 
-// Dev-only: reads the theme's local twilight.json (settings + components),
-// fills defaults, and lets you edit them live. Imported from the engine's `/dev`
-// subpath under an import.meta.env.DEV gate so it is tree-shaken from prod builds.
-const DevSettingsWidget = import.meta.env.DEV
-  ? lazy(() =>
-      import('@salla.sa/twilight-theme-engine/dev').then((m) => ({ default: m.DevSettingsWidget }))
-    )
-  : null;
-
-// Dev-only: the engine's editor has no `color` field kind, so `format: "color"`
-// settings render there as text boxes. This panel draws them as swatches and
-// saves through the same `POST /__twilight/preview` the editor uses. Gated and
-// lazily imported so it never reaches a production bundle.
-const DevColorPanel = import.meta.env.DEV
-  ? lazy(() => import('../components/dev/DevColorPanel').then((m) => ({ default: m.DevColorPanel })))
+// Dev-only: the ONE settings surface.
+//
+// There used to be three: the engine's gear (a link that navigated the whole
+// page to /__twilight/editor), `DevColorPanel` (a colour-only panel that saved
+// but never painted the change) and this studio. Three floating triggers, two
+// of them gears, on the same page — and the one a merchant is most likely to
+// tap was the navigation, which is why the store "went back to its beginning"
+// and nothing looked live. The studio supersedes both: it covers every entry in
+// `twilight.json`, paints each change on the same keystroke, and links out to
+// the block editor from its own header instead of hijacking the page.
+const DevSettingsStudio = import.meta.env.DEV
+  ? lazy(() => import('../components/dev/SettingsStudio').then((m) => ({ default: m.SettingsStudio })))
   : null;
 
 export const Route = createTwilightRootRoute()({
@@ -79,6 +76,12 @@ function RootComponent() {
   let merchantDark = false;
   let globalStyle: CSSProperties = {};
   let globalAttrs: Record<string, string> = {};
+  /* The store's own saved payload, handed to the dev studio as the layer its
+     preview state is merged over. Without it the studio's live apply would
+     have to guess that every key the preview does not mention is a theme
+     default, and would repaint the merchant's saved design with defaults the
+     first time they moved one field. */
+  let savedSettings: Record<string, unknown> | undefined;
   try {
     merchantDark = ctx.settings?.theme?.color?.is_dark === true;
     /* `ctx.settings.theme.settings` is the store's SAVED payload — the values
@@ -92,6 +95,7 @@ function RootComponent() {
        an empty schema, so this branch is dead there. */
     const preview = devSchema.preview;
     const saved = ctx.settings?.theme?.settings as Record<string, unknown> | undefined;
+    savedSettings = saved;
     const merged =
       import.meta.env.DEV && preview?.enabled && preview.settings
         ? { ...saved, ...preview.settings }
@@ -148,14 +152,9 @@ function RootComponent() {
           <Outlet />
         </TwilightProvider>
         <TanStackRouterDevtools position="bottom-right" />
-        {DevSettingsWidget && (
+        {DevSettingsStudio && (
           <Suspense fallback={null}>
-            <DevSettingsWidget schema={devSchema} />
-          </Suspense>
-        )}
-        {DevColorPanel && (
-          <Suspense fallback={null}>
-            <DevColorPanel preview={devSchema.preview ?? null} />
+            <DevSettingsStudio preview={devSchema.preview ?? null} base={savedSettings ?? null} />
           </Suspense>
         )}
         <Scripts />

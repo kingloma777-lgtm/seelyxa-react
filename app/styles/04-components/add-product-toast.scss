@@ -169,7 +169,7 @@
       @apply bg-primary text-white;
 
       &:hover {
-        background-color: color-mix(in srgb, var(--color-primary) 90%, transparent);
+        background-color: color-mix(in srgb, var(--color-accent) 90%, transparent);
       }
     }
 

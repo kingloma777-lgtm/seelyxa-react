@@ -12,9 +12,37 @@ import { useTwilight } from '@salla.sa/twilight-theme-engine/providers';
 import type { ProductPageProps } from '@salla.sa/twilight-theme-engine/routes/product';
 import { ProductGallery } from './ProductGallery';
 import { ProductDetails } from './ProductDetails';
+import { ProductDetailsPanel } from './ProductDetailsPanel';
+import { ProductTrust } from './ProductTrust';
 import { AddToCartForm } from './AddToCartForm';
 import { BlockHookSlot } from '../common/BlockHookSlot';
 import { ProductsSlider } from '../home/ProductsSlider';
+import { useProductLivePrice } from '../../hooks/useProductLivePrice';
+import {
+  readProductPageSettings,
+  type ProductPageSettings,
+  type ProductRelatedSource,
+} from '../../lib/productPageSettings';
+
+/**
+ * The catalogue source behind "similar products", as the list API wants it.
+ *
+ * `related` and `brands` both read `source_value`, but not the same kind of id:
+ * a related list is anchored on the *product*, a brand list on the *brand*.
+ * A product with no brand falls back to `related` rather than asking the API
+ * for `brands` with nothing to filter by (which would return the whole
+ * catalogue under a "similar products" heading).
+ */
+function relatedQuery(
+  source: ProductRelatedSource,
+  productId: number,
+  brandId: number | undefined
+): { source: 'related' | 'recently' | 'best_selling' | 'brands'; source_value?: number } {
+  if (source === 'brand' && brandId) return { source: 'brands', source_value: brandId };
+  if (source === 'recently') return { source: 'recently' };
+  if (source === 'best_selling') return { source: 'best_selling' };
+  return { source: 'related', source_value: productId };
+}
 
 /**
  * "Similar products" slider. A separate component (not inline in
@@ -22,11 +50,25 @@ import { ProductsSlider } from '../home/ProductsSlider';
  * `<Fragment>` and resets for free on every product → product navigation,
  * instead of needing a `useEffect` to reset it by hand.
  */
-function RelatedProducts({ productId, title }: { productId: number; title: string }) {
+function RelatedProducts({
+  productId,
+  brandId,
+  settings,
+  title,
+}: {
+  productId: number;
+  brandId: number | undefined;
+  settings: ProductPageSettings;
+  title: string;
+}) {
   // `null` until the related-products list resolves; `0` once we know there are
   // none — then the lazy `<section>` / `.container` wrapper is dropped entirely
   // rather than left empty in the DOM.
   const [relatedCount, setRelatedCount] = useState<number | null>(null);
+  const query = useMemo(
+    () => relatedQuery(settings.relatedSource, productId, brandId),
+    [settings.relatedSource, productId, brandId]
+  );
 
   return (
     <>
@@ -39,7 +81,7 @@ function RelatedProducts({ productId, title }: { productId: number; title: strin
           <div className="container">
             <ProductsSlider
               data={{
-                products: { source: 'related', source_value: productId },
+                products: query,
                 title,
                 display_all_url: '',
               }}
@@ -71,6 +113,17 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
   const { product } = useProduct(initialProduct);
   const { commentsKey } = useComments();
   const blockScope = useMemo(() => ({ product_id: product.id }), [product.id]);
+  /* The merchant's product-page decisions. Everything about *appearance* —
+     accent, type, radius, spacing, motion — is Global Settings and reaches
+     this page as `--gs-*` / role tokens; nothing here re-decides those. */
+  const settings = useMemo(
+    () => readProductPageSettings(theme?.settings as Record<string, unknown> | undefined),
+    [theme?.settings]
+  );
+  /* One price, three places: the buy box, the savings line and the sticky bar
+     all read this, so picking a variant can no longer leave the title quoting
+     the "starting from" figure while the bar shows the selected price. */
+  const live = useProductLivePrice(product);
 
   // The Twig storefront bootstraps `salla.config` with `user.can_comment`; the
   // React SDK init doesn't, so it's `null` and `<salla-comment-form>` (and the
@@ -117,10 +170,27 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
 
         <HookSlot name="product:start" />
 
-        <div className="flex flex-col items-start md:flex-row" id={`product-${product.id}`}>
-          <ProductGallery product={product} />
+        {/* `data-no-sr` — the hero is never a scroll-reveal unit. Two reasons,
+            both measured on a 390px viewport:
+              1. `scroll-reveal.scss` leaves `translate: 0 0` on a revealed unit
+                 (`animation-fill-mode: both`), and a `translate` value makes that
+                 element the containing block for `position: fixed` descendants.
+                 The buy bar lives inside this grid, so it was being positioned
+                 against the form (y = -581) instead of the viewport (y = 650).
+              2. The gallery image is the LCP element and the price is the first
+                 thing a shopper reads — neither may start at `opacity: .08`. */}
+        <div
+          className="flex flex-col items-start md:flex-row"
+          id={`product-${product.id}`}
+          data-no-sr
+        >
+          <ProductGallery product={product} settings={settings} />
 
-          <div className="main-content md:sticky md:overflow-hidden md:top-24 w-full md:w-2/4 md:pb-16">
+          {/* `md:overflow-hidden` was here and clipped the share dropdown inside
+              the tools row: an absolutely positioned panel cannot escape an
+              `overflow: hidden` ancestor, so the menu was cut off mid-list. The
+              column has nothing that needs clipping (the gallery does its own). */}
+          <div className="main-content md:sticky md:top-24 w-full md:w-2/4 md:pb-16">
             <HookSlot name="product:details.start" />
             {/* Loader product: like Twig, the header price stays the unit price; only the SKU and barcode are live */}
             <ProductDetails
@@ -128,12 +198,24 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
               sku={product.sku}
               barcode={product.barcode}
               showTags={theme.settings.show_tags}
+              settings={settings}
+              live={live}
             />
             <HookSlot name="product:details.end" />
 
             <HookSlot name="product:single.form.start" />
-            <AddToCartForm product={product} stickyAddToCart={theme.settings.sticky_add_to_cart} />
+            <AddToCartForm
+              product={product}
+              stickyAddToCart={theme.settings.sticky_add_to_cart}
+              live={live}
+            />
             <HookSlot name="product:single.form.end" />
+            {/* Shipping / pickup / payment — every line a real field, so a
+                digital product shows no shipping row and a store with no card
+                gateway shows no card chip. */}
+            {settings.showTrust ? (
+              <ProductTrust product={product} payments={store.settings?.payments} />
+            ) : null}
             {/* Twig renders this hook and its merchant blocks after the form */}
             <HookSlot name="product:single.description.end" context={{ product }} />
             <PageBlocks hook="product:single.description.end" scope={blockScope} />
@@ -141,6 +223,11 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
             <SallaQuickOrder className="mt-5 md:-mb-2 block" />
           </div>
         </div>
+
+        {/* Description + spec table, full width under both columns: decide
+            (above), then read (here). One `<SallaMetadata>` instance for the
+            whole page, in both `accordion` and `tabs` modes. */}
+        <ProductDetailsPanel product={product} mode={settings.detailsMode} />
 
         <SallaOffer />
       </div>
@@ -168,7 +255,12 @@ export function ProductPage({ product: initialProduct, page }: ProductPageProps)
         scope={blockScope}
       />
 
-      <RelatedProducts productId={product.id} title={t('pages.products.similar_products')} />
+      <RelatedProducts
+        productId={product.id}
+        brandId={product.brand?.id}
+        settings={settings}
+        title={t('pages.products.similar_products')}
+      />
 
       {/* App-block hook `product.single.after_product_recommendations` — end of the product page */}
       <BlockHookSlot

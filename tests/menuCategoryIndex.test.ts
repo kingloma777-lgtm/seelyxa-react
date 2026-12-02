@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Category } from '@salla.sa/twilight-theme-engine/types';
 import {
   buildCategoryIndex,
+  categoryIdSet,
   enrichMenuNode,
   matchMenuNode,
   normalizeTitle,
@@ -143,5 +144,16 @@ describe('enrichMenuNode', () => {
     enrichMenuNode(src, index);
     expect(src.image).toBe('');
     expect((src as { categoryId?: unknown }).categoryId).toBeUndefined();
+  });
+
+  it('categoryIdSet collects every level, so a menu url id can be checked', () => {
+    const ids = categoryIdSet(tree);
+    expect(ids.has(600759148)).toBe(true);
+    expect(ids.has(1683407280)).toBe(true);
+    expect(ids.has(1309167683)).toBe(true);
+  });
+
+  it('categoryIdSet is empty for an unanswered tree (the guard must not block)', () => {
+    expect(categoryIdSet([]).size).toBe(0);
   });
 });

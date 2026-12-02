@@ -42,21 +42,30 @@ function decl(rule: Rule, prop: string): string | undefined {
 }
 
 describe('page footer on mobile', () => {
-  it('hides only its widgets, so the footer:start / footer:end hook output stays visible', async () => {
+  it('re-flows to one column instead of hiding its bands', async () => {
     const root = await compile('footer.scss');
 
-    for (const part of ['__inner', '__bottom']) {
-      const [rule] = rulesFor(
-        root,
-        `.store-footer:not(.store-footer--sheet) > .store-footer${part}`
-      );
-      expect(rule?.parent?.type).toBe('atrule');
-      expect(decl(rule, 'display')).toBe('none');
-    }
+    // The reference draws a real footer at 390px, so the bands are re-flowed
+    // (see footer-system.test.ts for the three breakpoints), never removed.
+    // The `footer:start` / `footer:end` hook output stays visible for apps.
+    // Pseudo-elements are decoration, not content: the hover sheen is switched
+    // off for reduced motion, and that is not a band disappearing.
+    const hidden: string[] = [];
+    root.walkRules((rule) => {
+      if (decl(rule, 'display') !== 'none') return;
+      const content = rule.selectors.filter((sel) => !/::?(?:after|before)\b/.test(sel));
+      if (content.some((sel) => sel.includes('store-footer'))) hidden.push(rule.selector);
+    });
+    expect(hidden).toEqual([]);
+  });
 
-    for (const rule of rulesFor(root, '.store-footer:not(.store-footer--sheet)')) {
-      expect(decl(rule, 'display')).not.toBe('none');
-    }
+  it('keeps the sheet copy out of the page rhythm', async () => {
+    const root = await compile('footer.scss');
+
+    // The page footer is 80px clear of the block above it; the sheet already
+    // sits inside a padded panel.
+    const [page] = rulesFor(root, '.app-inner .store-footer:not(.store-footer--sheet)');
+    expect(decl(page, 'margin-block-start')).toBe('80px');
   });
 });
 

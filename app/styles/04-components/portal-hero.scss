@@ -177,8 +177,8 @@
 .portal-hero__title {
   margin: 0;
   font-weight: 500;
-  font-size: clamp(40px, 4vw, 58px);
-  line-height: 1.04;
+  font-size: calc(clamp(40px, 4vw, 58px) * var(--type-scale, 1));
+  line-height: calc(1.04 * var(--line-scale, 1));
   color: var(--ph-text);
   text-align: start;
   text-wrap: balance;
@@ -200,7 +200,7 @@
   margin-inline-end: 0.12em;
   font-family: var(--font-script);
   font-size: 1.15em;
-  line-height: 0.9;
+  line-height: calc(0.9 * var(--line-scale, 1));
   color: var(--ph-accent);
   letter-spacing: 0;
 }
@@ -208,8 +208,8 @@
 .portal-hero__body {
   max-width: 340px;
   margin: 0;
-  font-size: clamp(13px, 1.2vw, 15px);
-  line-height: 1.6;
+  font-size: calc(clamp(13px, 1.2vw, 15px) * var(--type-scale, 1));
+  line-height: calc(1.6 * var(--line-scale, 1));
   color: var(--ph-text);
   /* the reference runs this at 50%; on a bright photo that is a suggestion of
      text rather than text. 72% still reads as secondary copy */
@@ -226,7 +226,7 @@
   border-radius: 999px;
   background: var(--ph-card);
   color: var(--ph-card-ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--type-scale, 1));
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -260,16 +260,16 @@
 
 .portal-hero__sign-mark {
   font-family: var(--font-script);
-  font-size: 64px;
-  line-height: 0.8;
+  font-size: calc(64px * var(--type-scale, 1));
+  line-height: calc(0.8 * var(--line-scale, 1));
   color: var(--ph-text);
 }
 
 .portal-hero__sign-text {
   max-width: 150px;
   margin: 0;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: calc(11px * var(--type-scale, 1));
+  line-height: calc(1.4 * var(--line-scale, 1));
   color: var(--ph-text);
   opacity: 0.7;
 }
@@ -301,8 +301,8 @@
 .portal-hero__reviews-title {
   margin: 0;
   font-weight: 500;
-  font-size: clamp(34px, 4vw, 52px);
-  line-height: 1.1;
+  font-size: calc(clamp(34px, 4vw, 52px) * var(--type-scale, 1));
+  line-height: calc(1.1 * var(--line-scale, 1));
   color: var(--ph-text);
   /* a tight shadow for definition plus the reference's wide one for lift: the
      heading sits on a photo, and the wide blur alone leaves the letterforms
@@ -319,9 +319,9 @@
 .portal-hero__reviews-body {
   max-width: 420px;
   margin: 16px auto 0;
-  font-size: 17px;
+  font-size: calc(17px * var(--type-scale, 1));
   font-weight: 500;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--line-scale, 1));
   color: var(--ph-text);
   text-shadow:
     0 1px 2px rgb(0 0 0 / 0.35),
@@ -413,14 +413,14 @@
 
 .portal-hero__quote {
   margin: 0;
-  font-size: 17px;
+  font-size: calc(17px * var(--type-scale, 1));
   font-weight: 500;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--line-scale, 1));
   letter-spacing: -0.01em;
 }
 
 .portal-hero__author {
-  font-size: 12px;
+  font-size: calc(12px * var(--type-scale, 1));
   font-weight: 500;
   opacity: 0.7;
 }
@@ -500,7 +500,7 @@
 
 @media (max-width: 767px) {
   .portal-hero__title {
-    font-size: clamp(30px, 9vw, 44px);
+    font-size: calc(clamp(30px, 9vw, 44px) * var(--type-scale, 1));
   }
 
   .portal-hero__lede {
@@ -539,7 +539,7 @@
   }
 
   .portal-hero__quote {
-    font-size: 15px;
+    font-size: calc(15px * var(--type-scale, 1));
   }
 
   .portal-hero__arrow {

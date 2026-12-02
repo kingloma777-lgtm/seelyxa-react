@@ -117,3 +117,25 @@ html[dir='rtl'] .sr-word__in {
     rotate: none !important;
   }
 }
+
+/* The MERCHANT's switch (`global_reduce_motion`), and the reason it needs its
+   own rule rather than relying on the 1ms collapse in `01-settings/`.
+
+   MEASURED DEFECT: with the switch on and the layer armed, a `[data-sr]` unit
+   computed `opacity: 0.08; translate: 0 58px`. Setting `animation-duration`
+   to 1ms does nothing to that start state, because the hidden composition is
+   applied by `:not([data-sr-visible])` — a plain declaration, not a keyframe.
+   The runtime is now told to stay disarmed (see `initScrollReveal`), and this
+   rule guarantees the same outcome for any element already tagged before the
+   preference changed, or tagged by a future caller that forgets the option.
+
+   It must NOT be folded into the media query above: a merchant can want
+   reduced motion while their visitor's OS asks for none. */
+html[data-reduce-motion='1'] [data-sr],
+html[data-reduce-motion='1'] [data-sr] .sr-word__in,
+html[data-reduce-motion='1'] [data-sr-words] .sr-word__in {
+  animation: none !important;
+  opacity: 1 !important;
+  translate: none !important;
+  rotate: none !important;
+}

@@ -248,7 +248,7 @@
     top: 0;
     right: -93%;
     content: "";
-    background: var(--color-primary);
+    background: var(--color-accent);
     position: absolute;
     transition: all 0.3s ease-in-out;
     transform: rotate(220deg) translateY(-50%) translateX(33%);
@@ -352,7 +352,7 @@
        (`.app-inner` clips the ~scrollbar overhang from `100vw`) */
     width: 100vw;
     margin-inline: calc(50% - 50vw);
-    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
   }
 
   .tab-trigger {
@@ -1219,8 +1219,8 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
   justify-content: center;
   font-family: var(--fig-font);
   font-weight: 900;
-  font-size: clamp(90px, 28vw, 380px);
-  line-height: 1;
+  font-size: calc(clamp(90px, 28vw, 380px) * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
   letter-spacing: -0.02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1254,7 +1254,7 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
   top: 24px;
   inset-inline-start: 16px;
   z-index: 60;
-  font-size: 12px;
+  font-size: calc(12px * var(--type-scale, 1));
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1397,7 +1397,7 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 
   .figurines__ghost {
     top: 14%;
-    font-size: clamp(54px, 26vw, 96px);
+    font-size: calc(clamp(54px, 26vw, 96px) * var(--type-scale, 1));
   }
 
   .figurines__fig--center {
@@ -1442,7 +1442,7 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 @media (min-width: 640px) and (max-width: 1023.98px) {
   .figurines__ghost {
     top: 18%;
-    font-size: clamp(72px, 20vw, 220px);
+    font-size: calc(clamp(72px, 20vw, 220px) * var(--type-scale, 1));
   }
 
   .figurines__fig--center {
@@ -1477,7 +1477,7 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 @media (min-width: 1440px) {
   .figurines__ghost {
     top: 16%;
-    font-size: clamp(140px, 22vw, 480px);
+    font-size: calc(clamp(140px, 22vw, 480px) * var(--type-scale, 1));
   }
 
   .figurines__fig--center {
@@ -1541,17 +1541,17 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 }
 
 .figurines__title {
-  font-size: 16px;
+  font-size: calc(16px * var(--type-scale, 1));
   font-weight: 700;
   /* No letter-spacing/text-transform: the caption is merchant Arabic, and
      both break the letter joining. Identity carries through weight. */
-  line-height: 1.8;
+  line-height: calc(1.8 * var(--line-scale, 1));
   opacity: 0.95;
 }
 
 @media (min-width: 640px) {
   .figurines__title {
-    font-size: 22px;
+    font-size: calc(22px * var(--type-scale, 1));
   }
 }
 
@@ -1559,8 +1559,8 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
   /* the reference hides the body copy on phones ("hidden sm:block") */
   display: none;
   margin-block-start: 8px;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(1.6 * var(--line-scale, 1));
   opacity: 0.85;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -1616,7 +1616,7 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
 
 .figurines__count {
   margin-inline-start: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--type-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.18em;
@@ -1636,9 +1636,9 @@ salla-reviews:not(:has(.s-reviews-swiper-slide)) {
   text-decoration: none;
   font-family: var(--fig-font);
   font-weight: 400;
-  font-size: clamp(20px, 4vw, 56px);
+  font-size: calc(clamp(20px, 4vw, 56px) * var(--type-scale, 1));
   letter-spacing: -0.02em;
-  line-height: 1;
+  line-height: calc(1 * var(--line-scale, 1));
   text-transform: uppercase;
   opacity: 0.95;
   transition:

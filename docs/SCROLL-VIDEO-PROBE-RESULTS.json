@@ -1,0 +1,47 @@
+{
+  "ranAt": "2026-11-26T10:41:19.295Z",
+  "results": [
+    {
+      "profile": "desktop-1440",
+      "cpuRate": 1,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "viewport": [
+        1440,
+        900
+      ],
+      "throttled": false,
+      "duration": 11.137,
+      "loadMs": 31,
+      "seeks": 122,
+      "seekP50": 13.5,
+      "seekP95": 81.30000007152557,
+      "driftP50": 0.026929769604441045,
+      "driftP95": 0.24236012907702786,
+      "fps": 30.458880511491035,
+      "dropped": 0,
+      "longTasks": 0,
+      "rvfc": true
+    },
+    {
+      "profile": "mobile-390-4x",
+      "cpuRate": 4,
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "viewport": [
+        390,
+        844
+      ],
+      "throttled": true,
+      "duration": 11.899,
+      "loadMs": 36,
+      "seeks": 67,
+      "seekP50": 36.299999952316284,
+      "seekP95": 115.79999995231628,
+      "driftP50": 0.06989408813323905,
+      "driftP95": 0.4728088841082574,
+      "fps": 16.996600679560164,
+      "dropped": 52,
+      "longTasks": 0,
+      "rvfc": true
+    }
+  ]
+}

@@ -50,9 +50,9 @@
 }
 
 .selia--circle-links .selia__title {
-  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-size: calc(clamp(1.5rem, 2.5vw, 2.25rem) * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 1.15;
+  line-height: calc(1.15 * var(--line-scale, 1));
   letter-spacing: normal;
   color: var(--ink-1);
 }
@@ -60,8 +60,8 @@
 .selia--circle-links .selia__subtitle {
   margin-block-start: 8px;
   max-width: 46ch;
-  font-size: clamp(0.95rem, 1.25vw, 1.125rem);
-  line-height: 1.8;
+  font-size: calc(clamp(0.95rem, 1.25vw, 1.125rem) * var(--type-scale, 1));
+  line-height: calc(1.8 * var(--line-scale, 1));
   color: var(--ink-3);
 }
 
@@ -179,9 +179,9 @@
 }
 
 .selia--circle-links .selia-tiles__title {
-  font-size: 1rem;
+  font-size: calc(1rem * var(--type-scale, 1));
   font-weight: 600;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--line-scale, 1));
   letter-spacing: normal;
   color: var(--ink-1);
   text-wrap: balance;
@@ -189,8 +189,8 @@
 
 .selia--circle-links .selia-tiles__subtitle {
   margin-block-start: 2px;
-  font-size: 0.875rem;
-  line-height: 1.65;
+  font-size: calc(0.875rem * var(--type-scale, 1));
+  line-height: calc(1.65 * var(--line-scale, 1));
   color: var(--ink-3);
   opacity: 1;
   text-wrap: pretty;
@@ -272,12 +272,12 @@ html[lang='en'] .selia--circle-links .selia-tiles__title {
   }
 
   .selia--circle-links .selia-tiles__title {
-    font-size: 0.9375rem;
+    font-size: calc(0.9375rem * var(--type-scale, 1));
   }
 
   .selia--circle-links .selia-tiles__subtitle {
-    font-size: 0.8125rem;
-    line-height: 1.55;
+    font-size: calc(0.8125rem * var(--type-scale, 1));
+    line-height: calc(1.55 * var(--line-scale, 1));
   }
 
   .selia--circle-links .selia__head::after {

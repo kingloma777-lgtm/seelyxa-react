@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الإعدادات العامة — 27 إعدادًا</title>
+<style>
+  :root {
+    --paper: #f6f4ee;
+    --panel: #fffdf9;
+    --ink: #1b1b18;
+    --ink-2: #5b5f58;
+    --ink-3: #8b8f87;
+    --line: rgba(27, 27, 24, 0.10);
+    --line-2: rgba(27, 27, 24, 0.18);
+    --accent: #0f5f52;
+    --accent-soft: rgba(15, 95, 82, 0.08);
+    --warn: #a8621a;
+    --warn-soft: rgba(168, 98, 26, 0.10);
+    --danger: #9b2c2c;
+    --danger-soft: rgba(155, 44, 44, 0.09);
+    --ok: #1f6b45;
+    --ok-soft: rgba(31, 107, 69, 0.10);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(27, 27, 24, 0.04), 0 10px 30px -22px rgba(27, 27, 24, 0.35);
+  }
+  html[data-theme="dark"] {
+    --paper: #121312;
+    --panel: #191b1a;
+    --ink: #f2f1ec;
+    --ink-2: #b3b6ae;
+    --ink-3: #868a82;
+    --line: rgba(255, 255, 255, 0.10);
+    --line-2: rgba(255, 255, 255, 0.18);
+    --accent: #6fd3bd;
+    --accent-soft: rgba(111, 211, 189, 0.12);
+    --warn: #e0a15c;
+    --warn-soft: rgba(224, 161, 92, 0.12);
+    --danger: #ef8f8f;
+    --danger-soft: rgba(239, 143, 143, 0.12);
+    --ok: #7dd8a8;
+    --ok-soft: rgba(125, 216, 168, 0.12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -24px rgba(0, 0, 0, 0.8);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    letter-spacing: 0;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ── masthead ─────────────────────────────────────────────────────────── */
+  .masthead { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+  }
+  .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+  h1 { margin: 14px 0 10px; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+  .lede { margin: 0; max-width: 68ch; color: var(--ink-2); font-size: 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .stat b { display: block; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
+  .stat.s-keep b { color: var(--ok); }
+  .stat.s-dev b { color: var(--warn); }
+  .stat.s-del b { color: var(--danger); }
+
+  .icode {
+    font-family: var(--mono); font-size: 12.5px; direction: ltr; unicode-bidi: isolate;
+    white-space: nowrap; padding: 1px 6px; border-radius: 5px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+
+  /* ── protocol ─────────────────────────────────────────────────────────── */
+  .protocol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .step b { display: block; font-size: 13px; margin-bottom: 3px; }
+  .step span { font-size: 12.5px; color: var(--ink-2); }
+  .step em { font-family: var(--mono); font-style: normal; font-size: 11.5px; color: var(--accent); }
+
+  /* ── findings ─────────────────────────────────────────────────────────── */
+  .section-title { margin: 48px 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .section-sub { margin: 0 0 18px; color: var(--ink-2); font-size: 14px; }
+  .findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; }
+  .finding {
+    position: relative; background: var(--panel); border: 1px solid var(--line);
+    border-inline-start: 3px solid var(--warn); border-radius: 12px; padding: 14px 16px 14px 16px;
+  }
+  .finding.high { border-inline-start-color: var(--danger); }
+  .finding h4 { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; }
+  .finding p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .finding code { font-family: var(--mono); font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 5px; }
+
+  /* ── toolbar ──────────────────────────────────────────────────────────── */
+  .toolbar {
+    position: sticky; top: 0; z-index: 20; margin: 40px -24px 0; padding: 12px 24px;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-block: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .progress { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-2); }
+  .bar { width: 120px; height: 5px; border-radius: 99px; background: var(--line-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 220ms ease; }
+  .search { flex: 1 1 200px; min-width: 160px; position: relative; }
+  .search input {
+    width: 100%; padding: 8px 34px 8px 12px; border: 1px solid var(--line-2); border-radius: 9px;
+    background: var(--panel); color: var(--ink); font-family: inherit; font-size: 13.5px;
+  }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .search::after { content: "⌕"; position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: 16px; pointer-events: none; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--line-2); background: transparent; color: var(--ink-2);
+    border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .chip:hover { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: transparent; }
+  .btn-ghost {
+    border: 1px solid var(--line-2); background: var(--panel); color: var(--ink);
+    border-radius: 9px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--ink-3); }
+  .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ── cards ────────────────────────────────────────────────────────────── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; margin-top: 24px; }
+  .card {
+    min-width: 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .card dd, .card li, .card p, .card h3 { overflow-wrap: anywhere; }
+  .card:hover { border-color: var(--line-2); }
+  .card.is-tested { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+  .card[hidden] { display: none; }
+
+  .card-head { display: flex; align-items: flex-start; gap: 12px; }
+  .num {
+    flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+  }
+  .card-head h3 { margin: 0 0 2px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .id { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); direction: ltr; display: inline-block; }
+  .badge {
+    margin-inline-start: auto; flex: none; font-size: 11px; font-weight: 600; padding: 3px 9px;
+    border-radius: 99px; white-space: nowrap;
+  }
+  .b-full { background: var(--ok-soft); color: var(--ok); }
+  .b-partial { background: var(--warn-soft); color: var(--warn); }
+  .b-none { background: var(--danger-soft); color: var(--danger); }
+
+  .meta { font-size: 12px; color: var(--ink-3); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .meta span { display: inline-flex; gap: 4px; align-items: center; }
+  .meta span + span::before { content: "·"; margin-inline-end: 4px; color: var(--line-2); }
+
+  .opts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .opt {
+    font-size: 11.5px; padding: 3px 8px; border-radius: 6px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink-2);
+  }
+  .opt.is-default { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  dl { margin: 0; display: grid; gap: 8px; }
+  dt { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px; }
+  dd { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .vars { display: flex; flex-wrap: wrap; gap: 4px; }
+  .vars code {
+    font-family: var(--mono); font-size: 11px; direction: ltr; unicode-bidi: isolate;
+    padding: 2px 6px; border-radius: 5px;
+    background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-2);
+  }
+
+  /* Any inline code inside running Arabic: isolate it so an LTR token cannot
+     drag the surrounding punctuation to the wrong end of the sentence. */
+  .card code, .finding code, .lede code {
+    font-family: var(--mono); font-size: 0.92em; direction: ltr; unicode-bidi: isolate;
+    padding: 0 3px; border-radius: 4px;
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+  }
+
+  .test { border-top: 1px solid var(--line); padding-top: 12px; }
+  .test h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+  .test ol { margin: 0; padding-inline-start: 18px; display: grid; gap: 5px; }
+  .test li { font-size: 13.5px; color: var(--ink-2); }
+  .test li::marker { color: var(--accent); font-family: var(--mono); font-size: 11px; }
+
+  .trap {
+    margin: 0; font-size: 13px; line-height: 1.65; color: var(--ink-2);
+    background: var(--warn-soft); border-radius: 9px; padding: 10px 12px;
+    border-inline-start: 2px solid var(--warn);
+  }
+  .trap b { font-weight: 700; color: var(--warn); }
+
+  .verdict { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; }
+  .vrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .vbtn {
+    font: inherit; font-size: 12px; padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line-2); background: transparent; color: var(--ink-2);
+    transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+  }
+  .vbtn:hover { border-color: var(--ink-3); }
+  .vbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .vbtn[aria-pressed="true"][data-v="keep"] { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .vbtn[aria-pressed="true"][data-v="dev"] { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .vbtn[aria-pressed="true"][data-v="del"] { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .vbtn[aria-pressed="true"][data-v="decide"] { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); border-color: transparent; }
+
+  .tested { display: inline-flex; align-items: center; gap: 7px; margin-inline-start: auto; font-size: 12.5px; color: var(--ink-2); cursor: pointer; user-select: none; }
+  .tested input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+
+  .why { font-size: 12.5px; color: var(--ink-3); margin: 0; }
+  .notes {
+    width: 100%; min-height: 46px; resize: vertical; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 55%, transparent);
+    color: var(--ink); font-family: inherit; font-size: 13px; line-height: 1.55;
+  }
+  .notes::placeholder { color: var(--ink-3); }
+  .notes:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+
+  .empty { display: none; padding: 40px 0; text-align: center; color: var(--ink-3); }
+  .empty.on { display: block; }
+
+  .foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .foot code { font-family: var(--mono); font-size: 11.5px; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 16px 72px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .protocol { grid-template-columns: 1fr; }
+    /* A 227px sticky bar would eat a quarter of the viewport, so on a phone it
+       scrolls with the page and the filter row becomes one swipeable line. */
+    .toolbar { position: static; margin: 24px -16px 0; padding: 12px 16px; row-gap: 8px; }
+    .progress { flex: 1 1 100%; }
+    .search { flex: 1 1 100%; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: thin; }
+    .chip { flex: none; }
+    .masthead { padding-top: 36px; }
+  }
+  @media print {
+    .toolbar, .btn-ghost, .vrow, .notes { display: none !important; }
+    body { background: #fff; }
+    .card { break-inside: avoid; box-shadow: none; }
+    .card[hidden] { display: flex !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="eyebrow">Theme Audit · Global Settings</span>
+    <h1>مختبر الإعدادات العامة</h1>
+    <p class="lede">
+      ٢٧ إعدادًا عامًا في <span class="icode">twilight.json</span>، مرتّبة بترتيب المحرر نفسه.
+      كل بطاقة تحمل: ما يُخرجه الإعداد من متغيّرات، إلى أين يصل فعلًا في الكود، خطوات اختبار ملموسة، والفخّ الذي يجب أن تتوقعه.
+      الأزرار المضيئة تحت كل بطاقة هي توصيتي المبدئية بعد قراءة الكود — بدايتها ١٣ يبقى، و١٣ يطوّر، وواحد يُدمج.
+      عدّلها كما ترى؛ علّم كل إعداد بعد اختباره، وسجّل ملاحظتك — يُحفظ محليًا في متصفحك، ويمكنك تصديره.
+    </p>
+    <div class="stats">
+      <div class="stat"><b id="c-total">27</b><span>إعدادًا عامًا</span></div>
+      <div class="stat s-keep"><b id="c-keep">0</b><span>يبقى كما هو</span></div>
+      <div class="stat s-dev"><b id="c-dev">0</b><span>يحتاج تطويرًا</span></div>
+      <div class="stat s-del"><b id="c-del">0</b><span>يُحذف / يُدمج</span></div>
+    </div>
+  </header>
+
+  <h2 class="section-title">الفجوات المكتشفة قبل الاختبار</h2>
+  <p class="section-sub">ستة أشياء تظهر للمشتري كأزرار لا تعمل، أو تعمل نصف عمل. هذه أهم من أي إعداد مفرد.</p>
+  <div class="findings">
+    <div class="finding high">
+      <h4>أزرار سلة لا تتبع إعدادات الأزرار</h4>
+      <p><code>--btn-h</code> و<code>--btn-fs</code> و<code>--btn-fw</code> يقرأها <code>.btn</code> و<code>.selia-cta</code> فقط. زر «أضف للسلة» و«إتمام الشراء» هما <code>s-button</code> ولا يقرآنها — بينما تعليق <code>buttons.scss</code> يقول إنهما مشمولان.</p>
+    </div>
+    <div class="finding high">
+      <h4>لون الهوية المخصص لا يصل إلى أزرار سلة</h4>
+      <p><code>--gs-accent</code> يصل إلى سيلا والهيدر وكارت المنتج، ولا يمسّ <code>--color-primary</code>. النتيجة: لونان في الصفحة الواحدة عند اختيار لون مخصص.</p>
+    </div>
+    <div class="finding">
+      <h4>«المسافة بين الأقسام» لا تعمل بين أقسام سيلا</h4>
+      <p>القاعدة <code>.s-block + .s-block</code>، وأقسام سيلا هي <code>&lt;section class="selia"&gt;</code> — أي أن أغلبية الصفحة الرئيسية لا تتأثر بالإعداد.</p>
+    </div>
+    <div class="finding">
+      <h4>«الهوامش الجانبية» تصل إلى سيلا فقط</h4>
+      <p><code>--gs-gutter</code> يُقرأ في <code>--selia-pad</code>. بلوكات المحرك تستخدم <code>.container</code> بحشوة Tailwind ثابتة (10px) — فحافتان مختلفتان في الصفحة نفسها.</p>
+    </div>
+    <div class="finding">
+      <h4>«الخط التحريري» لا يحوي حروفًا عربية</h4>
+      <p><code>--font-display</code> هو Playfair Display. في متجر عربي يسقط العنوان إلى Georgia ثم خط النظام — فيبدو أن الإعداد لا يفعل شيئًا.</p>
+    </div>
+    <div class="finding">
+      <h4>«تعتيم الطبقات» لا يصل إلى قائمة الهيدر</h4>
+      <p><code>--overlay-alpha</code> يصل إلى الأدراج والشرائح وبعض الأقسام، لكن <code>.morph-overlay</code> مكتوب بقيمة حرفية <code>rgba(9,9,10,.975)</code>.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">طريقة الاختبار</h2>
+  <p class="section-sub">لكل إعداد ثلاث تمريرات. لا تنتقل إلى الإعداد التالي قبل أن تنجح الثلاثة.</p>
+  <div class="protocol">
+    <div class="step"><b>١ · الوجهان</b><span>بدّل الوضع الليلي من الهيدر بعد كل تغيير. الإعداد الذي يعمل نهارًا فقط هو نصف إعداد — <em>palette</em> تحديدًا.</span></div>
+    <div class="step"><b>٢ · ثلاثة عروض</b><span>1440 ثم 768 ثم 390. راقب الحافة نفسها في بلوك سيلا وبلوك المحرك: أي فرق يعني أن الإعداد لا يغطي النوعين.</span></div>
+    <div class="step"><b>٣ · الطرفان</b><span>جرّب أصغر قيمة وأكبر قيمة، لا الوسط. الوسط يخفي الأخطاء: القصّ والتلاصق يظهران في <em>80</em> و<em>24</em>.</span></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="progress">
+      <span id="p-label">اختبرت 0 / 27</span>
+      <span class="bar"><i id="p-bar"></i></span>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="ابحث بالاسم أو المعرّف أو المتغيّر…" aria-label="بحث"></div>
+    <div class="chips" role="group" aria-label="تصفية">
+      <button class="chip" data-f="all" aria-pressed="true">الكل</button>
+      <button class="chip" data-f="untested" aria-pressed="false">لم يُختبر</button>
+      <button class="chip" data-f="keep" aria-pressed="false">يبقى</button>
+      <button class="chip" data-f="dev" aria-pressed="false">يطوّر</button>
+      <button class="chip" data-f="del" aria-pressed="false">يُحذف</button>
+      <button class="chip" data-f="partial" aria-pressed="false">تغطية جزئية</button>
+    </div>
+    <button class="btn-ghost" id="export">تصدير القرارات</button>
+    <button class="btn-ghost" id="theme">الوضع الليلي</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">لا إعداد يطابق هذا البحث.</p>
+
+  <footer class="foot">
+    <span>المصدر: <code>app/lib/storeSettings.ts</code> · <code>twilight.json</code> · <code>01-settings/global-settings.scss</code></span>
+    <span>٢٧ إعدادًا · الحالة الافتراضية لكل حقل = «افتراضي الثيم» أي لا يُكتب أي متغيّر</span>
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: "global_surface_preset", label: "لوحة ألوان المتجر", sec: "الهوية والخلفيات", type: "items", def: "theme",
+    opts: [["theme","افتراضي الثيم"],["warm","عاجي دافئ"],["cool","رمادي بارد"],["neutral","ورقي محايد"]],
+    emits: ["--gs-canvas","--gs-surface-1..3","--gs-ink-3","--gs-card-surface","--gs-card-image-day/night","--gs-*-night"],
+    reach: "الصفحة نفسها، والأسطح الثلاثة، وكارت المنتج، وبئر صورة المنتج. العائلة تُكتب كاملة أو لا تُكتب: الخلفية والنص الخافت المقيس عليها معًا.",
+    status: "full",
+    test: ["اختر «عاجي دافئ» وأعد تحميل الرئيسية: هل تغيّرت الصفحة والألواح والحقول معًا؟","افتح صفحة منتج وتأكد أن بئر الصورة تغيّر مع البطاقة لا وحده.","بدّل الوضع الليلي من الهيدر وقس تباين نص صغير (تسمية، سعر قديم)."],
+    trap: "لون كارت المنتج الذي اختاره التاجر (<code>--pc-bg</code> المضمّن) يغلب العائلة. وتظليل خلفية قسم سيلا ليلًا يُطبَّق على <code>.selia</code> فقط.",
+    verdict: "keep", why: "يعمل كما وُعد، ويحمل وجهه الليلي معه."
+  },
+  {
+    id: "global_text_tone", label: "درجة لون النصوص", sec: "الهوية والخلفيات", type: "items", def: "theme",
+    opts: [["theme","افتراضي الثيم"],["strong","حادّ عالي التباين"],["soft","هادئ تحريري"],["warm","بني دافئ"]],
+    emits: ["--gs-ink-1","--gs-ink-2","--gs-ink-1-night","--gs-ink-2-night"],
+    reach: "كل نص يقرأ <code>--ink-1</code> أو <code>--ink-2</code>: العناوين والمتن والروابط والأسعار.",
+    status: "full",
+    test: ["مع «عاجي دافئ» اختر «حادّ»: هل زاد التباين دون أن تصبح الصفحة ثقيلة؟","جرّب «هادئ» على نفس الخلفية وقس أصغر نص.","أعد الاختبار ليلًا: لكل درجة وجه ليلي مستقل."],
+    trap: "لا يملك <code>--ink-3</code> — هو ملك عائلة الخلفية، حتى لا يتصارع إعدادان على متغيّر واحد. والأسطح ذات البصمة الثابتة (الفوتر) لا تتأثر.",
+    verdict: "keep", why: "الفصل بين الحبر الخافت والعائلة قرار صحيح ومُختبَر."
+  },
+  {
+    id: "global_border_strength", label: "سماكة الحدود والفواصل", sec: "الهوية والخلفيات", type: "items", def: "theme",
+    opts: [["theme","افتراضي الثيم"],["soft","خفيف"],["strong","قوي"]],
+    emits: ["--gs-line-1","--gs-line-2","--gs-line-1-night","--gs-line-2-night"],
+    reach: "البطاقات والحقول والفواصل التي تقرأ <code>--line-1/2</code>.",
+    status: "full",
+    test: ["اختر «قوي»: هل صارت حدود البطاقات والحقول واضحة بلا أن تصبح الصفحة مخططة؟","افحص فاصلًا بين قسمين وحقل إدخال في السلة.","أعد الاختبار ليلًا (الشفافية تتغير لا اللون)."],
+    trap: "الحدود المكتوبة بقيمة حرفية لا تتبع الإعداد: فوتر المتجر (<code>1px dashed rgba(255,255,255,.1)</code>) والهيدر لهما خطوطهما.",
+    verdict: "keep", why: "تغيير وزن الخط لا لونه — يركب على أي خلفية بلا تعارض."
+  },
+  {
+    id: "global_accent_mode", label: "مصدر لون الهوية", sec: "الهوية والخلفيات", type: "items", def: "salla",
+    opts: [["salla","لون سلة"],["custom","لون مخصص للثيم"]],
+    emits: [],
+    reach: "لا يُخرج شيئًا بنفسه؛ هو بوابة على <code>global_accent_color</code>. <code>globalVars</code> لا يكتب اللون إلا إذا كان الوضع <code>custom</code> واللون صالحًا.",
+    status: "full",
+    test: ["اختر «مخصص» واترك اللون فارغًا: لا يجب أن يتغير شيء.","بدّل بين الوضعين مع لون صالح: اللون يظهر ويختفي.","تحقق أن الوضع ليس له أثر مستقل عن اللون."],
+    trap: "حالة ثالثة بلا قدرة: «مخصص + لون فارغ». وهي نفسها نتيجة «سلة». حقلان لسؤال واحد.",
+    verdict: "del", why: "يُدمج في حقل اللون: لون فارغ = اتبع سلة. يحذف حقلًا وحالة زائفة، ويصبح الحقل الواحد صادقًا."
+  },
+  {
+    id: "global_accent_color", label: "اللون المخصص", sec: "الهوية والخلفيات", type: "string", def: "",
+    opts: [["hex / rgb / hsl","ما يقبله <code>isCssColor</code>"]],
+    emits: ["--gs-accent"],
+    reach: "<code>--selia-accent</code> في ٣٤ بلوكًا، وشريط الهيدر، وكارت المنتج. لا يصل إلى <code>--color-primary</code> ولا إلى <code>s-button</code>.",
+    status: "partial",
+    test: ["اختر أحمر واضحًا، ثم افتح صفحة منتج: هل تغيّر زر «أضف للسلة»؟","قارن شارة/حلقة في قسم سيلا مع زر سلة في الشريط نفسه.","جرّب لصق <code>url(x)</code> أو <code>;background:red</code>: يجب أن يُرفض بلا أثر."],
+    trap: "لونان في الصفحة: أزرار سلة تبقى على لون اللوحة. وأي قيمة ليست hex/rgb/hsl تُسقط بصمت (وهذا صحيح أمنيًا).",
+    verdict: "dev", why: "إما أن يصل إلى <code>--color-primary</code> داخل <code>.app-inner</code>، أو يُعاد تسميته «لون أقسام سيلا» حتى لا يبدو معطّلًا."
+  },
+  {
+    id: "global_type_scale", label: "حجم النصوص العام", sec: "الخطوط", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["90","أصغر ١٠٪"],["95","أصغر ٥٪"],["105","أكبر ٥٪"],["110","أكبر ١٠٪"],["115","أكبر ١٥٪"]],
+    emits: ["--type-scale"],
+    reach: "كل <code>--fs-*</code> في <code>tokens.scss</code> وكل <code>text-*</code> في Tailwind، أي معظم العناوين والمتن والأزرار.",
+    status: "full",
+    test: ["اختر ١١٥ على الرئيسية: هل بقي الإيقاع أم بدأت العناوين تتزاحم؟","افحص الفوتر والهيدر وكارت المنتج — أكثر ثلاثة أماكن بمقاسات حرفية.","اختبر ٩٠ على الجوال: أصغر نص يجب أن يبقى فوق ١٢px."],
+    trap: "المقاسات المكتوبة <code>px</code> حرفيًا لا تتبع: الفوتر (15/26)، عناوين مقاسة، أيقونات. التكبير إذن غير متساوٍ بين الأقسام.",
+    verdict: "keep", why: "يعمل؛ النقص في أقسام لم تُحوَّل بعد إلى <code>--fs-*</code>، وهو عمل تدريجي لا خلل في الإعداد."
+  },
+  {
+    id: "global_line_height", label: "المسافة بين الأسطر", sec: "الخطوط", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["tight","مضغوط"],["normal","عادي"],["relaxed","مريح"]],
+    emits: ["--line-scale"],
+    reach: "عبر <code>--lh-tight/snug/normal/relaxed</code> على المتن والعناوين.",
+    status: "full",
+    test: ["اختر «مريح»: هل زاد ارتفاع الأقسام بلا قصّ في البطاقات؟","افحص فقرة طويلة (وصف منتج أو مقال).","اختر «مضغوط» وتأكد أن الأسطر لا تتلامس في القوائم."],
+    trap: "أي <code>line-height</code> مكتوب بالبكسل لا يتبع (الفوتر 26px، عناوين 28/32) — نفس فخّ مقياس الخط.",
+    verdict: "keep", why: "مضاعف واحد على الأدوار، لا رقم مفروض."
+  },
+  {
+    id: "global_heading_font", label: "خط العناوين", sec: "الخطوط", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["main","خط المتجر"],["display","الخط التحريري"]],
+    emits: ["--font-heading"],
+    reach: "كل عنصر يقرأ <code>--font-heading</code> — العناوين وأسماء الأقسام، لا المتن ولا الأسعار.",
+    status: "partial",
+    test: ["جرّب «الخط التحريري» في متجر عربي: هل تغيّر شكل العنوان فعلًا؟","افتح النسخة الإنجليزية وقارن.","افحص عنوان بطاقة منتج وعنوان قسم في الصفحة نفسها."],
+    trap: "<code>--font-display</code> = Playfair Display، ولا يحوي حروفًا عربية. العنوان العربي يسقط إلى Georgia ثم خط النظام — الإعداد يعمل تقنيًا ويبدو ميتًا بصريًا.",
+    verdict: "dev", why: "إضافة وجه عربي للخط التحريري، أو تسمية الخيار «تحريري (لاتيني)» بصراحة."
+  },
+  {
+    id: "global_heading_weight", label: "سُمك العناوين", sec: "الخطوط", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["600","شبه عريض"],["700","عريض"],["800","عريض جدًا"]],
+    emits: ["--fw-heading","data-gs-heading-weight"],
+    reach: "<code>h1</code>–<code>h6</code> و<code>[class*='__title']</code> و<code>[class*='__heading']</code> بقاعدة <code>!important</code>.",
+    status: "full",
+    test: ["اختر ٨٠٠: هل صمدت العناوين التي تحمل <code>font-bold</code> صريحًا؟","افحص الفوتر (عناوينه ٧٠٠ مقاسة) — هل تغيّرت؟","تأكد أن الشرائح والشارات (badge/eyebrow/chip) لم تتأثر."],
+    trap: "قاعدة <code>!important</code> تفرض الوزن حتى على عنوان صُمّم ٧٠٠ لسبب (الفوتر). والعنوان المبني على <code>div</code> بلا class لا يمسّه الإعداد.",
+    verdict: "keep", why: "الاستثناءات الثلاثة (eyebrow/badge/chip) مستثناة صراحة، والباقي سلوك مقصود."
+  },
+  {
+    id: "global_container", label: "عرض المحتوى", sec: "المقياس والتخطيط", type: "items", def: "theme",
+    opts: [["theme","افتراضي (1320)"],["1200","مضغوط"],["1280","متوسط"],["1440","واسع"],["1600","عريض"]],
+    emits: ["--container-max","--gs-container","data-gs-container"],
+    reach: "<code>.container</code> في كل مكان (بلوكات المحرك) + <code>--selia-max</code> في سيلا.",
+    status: "full",
+    test: ["اختر ١٦٠٠: هل اتسعت شبكة المنتجات وأقسام سيلا معًا؟","افحص الفوتر (له <code>--ft-max</code> مستقل) والهيدر — هل بقيا على عرضهما؟","قلّل النافذة إلى ٩٠٠ وتأكد أن العرض يتجاهله."],
+    trap: "الأسطح التي تملك عرضها الخاص لا تتبعه: فوتر المتجر، شل الهيدر. أي أن «عرض المحتوى» ليس عرض كل شيء.",
+    verdict: "keep", why: "التغطية الأوسع بين إعدادات التخطيط؛ الاستثناءات مقصودة لأنها أسطح مصمّمة."
+  },
+  {
+    id: "global_gutter", label: "الهوامش الجانبية", sec: "المقياس والتخطيط", type: "items", def: "theme",
+    opts: [["theme","افتراضي متمدّد"],["16","ضيّقة"],["24","متوسطة"],["32","مريحة"],["40","واسعة"]],
+    emits: ["--gs-gutter"],
+    reach: "<code>--selia-pad</code> فقط — أي ٣٤ بلوك سيلا. لا يصل إلى <code>.container</code> في بلوكات المحرك.",
+    status: "partial",
+    test: ["اختر ٤٠، ثم قارن الحافة اليسرى لقسم سيلا مع قسم محرك فوقه أو تحته.","افحص الفوتر: حشوته 30px مستقلة.","على الجوال اختر ٤٠ وتأكد أن المحتوى لا يُضغط."],
+    trap: "حافتان في صفحة واحدة: ٤٠px لسيلا و١٠px لبلوكات المحرك (حشوة Tailwind). الفرق يُقرأ كخطأ تخطيط لا كإعداد.",
+    verdict: "dev", why: "إضافة <code>padding-inline</code> إلى <code>.container</code> تحت <code>html[data-gs-gutter]</code>، أو حذف الحقل وتسليم الأمر لعرض المحتوى."
+  },
+  {
+    id: "global_section_gap", label: "المسافة بين الأقسام", sec: "المقياس والتخطيط", type: "items", def: "theme",
+    opts: [["theme","بلا فاصل"],["24","قريبة"],["48","متوسطة"],["80","واسعة"]],
+    emits: ["--gs-section-gap"],
+    reach: "قاعدة واحدة: <code>.s-block + .s-block</code>. أقسام سيلا ليست <code>.s-block</code>.",
+    status: "partial",
+    test: ["اختر ٨٠ على صفحة فيها قسمان من سيلا متتاليان: هل حدث شيء؟","ثم بين قسمين محرك: هل ظهر الفراغ؟","تأكد أن القسم الذي يملك شريط خلفية لم يتمدد."],
+    trap: "أغلبية الرئيسية أقسام سيلا (<code>&lt;section class=\"selia\"&gt;</code>) — الإعداد يعمل على الأقلية فقط. أي أنه يبدو معطّلًا في الصفحة التي يفتحها التاجر عادة.",
+    verdict: "dev", why: "توسيع القاعدة إلى <code>main &gt; * + *</code> مع استثناء الأقسام الملتقية، أو حذفه وتسليم الإيقاع لكل بلوك."
+  },
+  {
+    id: "global_density", label: "كثافة العناصر", sec: "المقياس والتخطيط", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["compact","مضغوط ٠٫٨٢"],["normal","عادي ١"],["relaxed","مريح ١٫١٨"]],
+    emits: ["--density"],
+    reach: "مسافات سيلا (<code>--selia-gap</code>)، وكارت المنتج، والفوتر، وأدوار المسافات في <code>tokens.scss</code> — أكثر من خمسة عشر موضعًا.",
+    status: "partial",
+    test: ["اختر «مريح» وقس فراغ الأعمدة في الفوتر: ٢٤ صمّمت، تصبح ٢٨٫٣.","افحص كارت المنتج: هل بقي الشريط والشارة في مكانهما؟","اختر «مضغوط» على الجوال وتأكد أن الأزرار لا تتلاصق."],
+    trap: "يضرب مسافات مقيسة بالبكسل فتتحرك تصاميم مُعتمدة (الفوتر تحديدًا). أي تعديل مستقبلي على أي مكوّن سيتعارض معه.",
+    verdict: "dev", why: "حصره في بلوكات سيلا (<code>--selia-gap</code>) وترك المكوّنات المقيسة على قيمها، أو استبداله بحشوات لكل بلوك."
+  },
+  {
+    id: "global_radius", label: "استدارة الزوايا", sec: "العمق والشكل", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["0","حادة"],["8","خفيفة"],["12","متوسطة"],["18","كبيرة"],["22","دائرية"]],
+    emits: ["--gs-radius","--radius-scale"],
+    reach: "<code>--gs-radius</code> لسيلا، و<code>--radius-scale</code> لكل سلّم الزوايا (البطاقات والصور والألواح والحقول).",
+    status: "full",
+    test: ["اختر ٨: هل صارت الزوايا الصغيرة (شرائح، حقول) مربعة تقريبًا؟","اختر ٠ وتأكد أن الكبسولات (<code>--radius-full</code>) بقيت دائرية.","افحص كارت المنتج (له <code>--pc-radius</code> مستقل)."],
+    trap: "المقياس مقسوم على ٢٢: اختيار ٨ يعني مضاعف ٠٫٣٦ — فـ<code>radius-sm</code> يصبح ٢٫٩px و<code>xs</code> ١٫٥px. التسمية «خفيفة» تُخفي أن كل شيء تقريبًا يُسطَّح.",
+    verdict: "dev", why: "خريطة لكل دور (بطاقة/حقل/شريحة) بدل مضاعف واحد، حتى تعني «خفيفة» ما تقوله."
+  },
+  {
+    id: "global_media_radius", label: "استدارة الصور والوسائط", sec: "العمق والشكل", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["none","بدون"],["small","خفيفة"],["medium","متوسطة"],["large","كبيرة"],["round","دائرية تمامًا"]],
+    emits: ["--radius-media","data-gs-media"],
+    reach: "قاعدة على <code>img</code> و<code>video</code> و<code>[class*='__media|__img|__image|__thumb|__photo|__poster|__cover']</code>.",
+    status: "partial",
+    test: ["اختر «دائرية تمامًا» وافحص شعار الفوتر وطابع SBC وشهادة الرقم الضريبي.","افحص شعارات الماركات في الرئيسية.","افحص صورة منتج داخل بطاقة (هل تقصّت الحواف؟)."],
+    trap: "المحدد يشمل كل <code>img</code> بلا استثناء — فالشعارات وأيقونات الدفع والشهادات تصبح دوائر. إعداد «صور المنتجات» يغيّر هوية المتجر البصرية.",
+    verdict: "dev", why: "استثناء <code>[class*='logo']</code> و<code>[class*='badge']</code> و<code>[class*='payment']</code> وأيقونات الهيدر، أو قصره على حاويات الوسائط لا الصور المفردة."
+  },
+  {
+    id: "global_shadow", label: "قوة الظلال", sec: "العمق والشكل", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["none","بدون"],["soft","خفيفة"],["medium","متوسطة"],["strong","قوية"]],
+    emits: ["--shadow-xs..lg","--shadow-card","--shadow-night","data-gs-shadow"],
+    reach: "أدوار الظل الخمسة + كارت المنتج عبر <code>--elevation-card</code> (نهاري/ليلي) + القوائم والأدراج والنوافذ.",
+    status: "full",
+    test: ["اختر «بدون ظلال»: هل أصبحت البطاقات مسطّحة بلا فقدان الفصل؟","افحص قائمة منسدلة ونافذة منبثقة (ظل أقوى عادة).","بدّل ليليًا وتأكد أنه يقرأ <code>--shadow-night</code> لا رماديًا شاحبًا."],
+    trap: "أي ظل مكتوب حرفيًا لا يتبع. والنهار يستخدم حبر النص بشفافية — لو كُتب في الليل لأضاءت البطاقة.",
+    verdict: "keep", why: "مجموعة كاملة لكل عمق، والليل له خطوة مستقلة."
+  },
+  {
+    id: "global_card_border", label: "حدود البطاقات", sec: "العمق والشكل", type: "boolean", def: "true",
+    opts: [["on","ظاهر"],["off","مُطفأ"]],
+    emits: ["data-gs-card-border"],
+    reach: "<code>border-color: transparent</code> على <code>.s-product-card</code> و<code>[class*='-card']</code> و<code>[class*='__card']</code>.",
+    status: "full",
+    test: ["أطفئه: هل بقي مكان الخط (لا تحرّك في الصفحة)؟","افحص بطاقة تصنيف وبطاقة مقال: هل اختفى حدّهما أيضًا؟","تأكد أن الحقول والأزرار لم تفقد حدودها."],
+    trap: "المحدد <code>[class*='__card']</code> واسع؛ قد يطفئ عنصرًا داخليًا اسمه <code>__card</code> وليس البطاقة. الإطفاء باللون لا بالعرض، وهذا صحيح.",
+    verdict: "keep", why: "السلوك صحيح (لا CLS). تضييق المحدد تحسين اختياري لا خلل."
+  },
+  {
+    id: "global_button_shape", label: "شكل الأزرار", sec: "الأزرار", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["pill","كبسولة"],["rounded","دائرية"],["square","مربعة"]],
+    emits: ["--radius-button","data-gs-btn"],
+    reach: "<code>.btn</code> و<code>.selia-cta</code> عبر المتغيّر، و<code>s-button/salla-button .s-button-element</code> عبر السمة.",
+    status: "full",
+    test: ["اختر «كبسولة» وافحص زر «أضف للسلة» وزر «إتمام الشراء».","اختر «مربعة» وتأكد أن النوافذ والأدراج لم تصبح مربعة.","اجمعها مع استدارة ٠: «دائرية» تصبح صفرًا لأنها تقرأ <code>--radius-lg</code>."],
+    trap: "«دائرية» ليست قيمة ثابتة بل <code>--radius-lg</code>، وهو يتقلّص مع إعداد الاستدارة العام — فالشكلان يتصارعان.",
+    verdict: "keep", why: "يصل إلى أزرار سلة فعلًا (بعكس الارتفاع والحجم)، والتفاعل مع الاستدارة موثّق."
+  },
+  {
+    id: "global_button_height", label: "ارتفاع الأزرار", sec: "الأزرار", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["36","٣٦"],["40","٤٠"],["44","٤٤"],["48","٤٨"],["52","٥٢"]],
+    emits: ["--btn-h"],
+    reach: "<code>.btn</code> (min-height) و<code>.selia-cta</code> فقط. لا يقرأه <code>s-button</code>.",
+    status: "partial",
+    test: ["اختر ٥٢ وافحص «أضف للسلة» في صفحة منتج: هل ارتفع؟","قارنه بزر داخل قسم سيلا في الصفحة نفسها.","على الجوال تحقق من مساحة اللمس ٤٤+."],
+    trap: "التعليق في <code>buttons.scss</code> يقول إن أزرار سلة مشمولة، والكود يقول غير ذلك. الإعداد يعمل على أزرار الثيم ولا يعمل على أزرار المتجر الأساسية.",
+    verdict: "dev", why: "إضافة قاعدة <code>html[data-gs-btn-h] s-button .s-button-element { min-height }</code>، أو تصحيح التعليق وتسمية الحقل «أزرار الثيم»."
+  },
+  {
+    id: "global_button_size", label: "حجم خط الأزرار", sec: "الأزرار", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["sm","صغير"],["md","متوسط"],["lg","كبير"]],
+    emits: ["--btn-fs"],
+    reach: "نفس نطاق الارتفاع: <code>.btn</code> و<code>.selia-cta</code>.",
+    status: "partial",
+    test: ["اختر «كبير» وقارن نص زر الثيم بنص «أضف للسلة».","تأكد أن النص لا يُقصّ داخل زر ٣٦px.","افحص زر الحفظ في السلة وزر الكوبون."],
+    trap: "نفس فجوة الارتفاع. والأسوأ: حجم كبير + ارتفاع ٣٦ يعطي زرًا مزدحمًا — لا شيء يمنع التوليفة.",
+    verdict: "dev", why: "توسيع النطاق إلى أزرار سلة، وربط الحد الأدنى للارتفاع بالحجم لمنع التوليفات السيئة."
+  },
+  {
+    id: "global_button_weight", label: "سُمك خط الأزرار", sec: "الأزرار", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["500","متوسط"],["600","نصف عريض"],["700","عريض"],["800","عريض جدًا"]],
+    emits: ["--btn-fw"],
+    reach: "نفس نطاق الحجم: <code>.btn</code> و<code>.selia-cta</code>.",
+    status: "partial",
+    test: ["اختر ٥٠٠ وقارن زر الثيم بزر سلة.","تأكد أن الزر لا يبدو كنص عادي (فقدان الإجراء الأساسي).","جرّب ٨٠٠ على زر صغير الحجم."],
+    trap: "نفس الفجوة؛ والوزن الخفيف جدًا على زر ملون يفقده حضوره كإجراء.",
+    verdict: "dev", why: "يوحَّد مع الحقلين السابقين في قاعدة واحدة لأزرار سلة."
+  },
+  {
+    id: "global_icon_size", label: "حجم الأيقونات", sec: "الأيقونات", type: "items", def: "theme",
+    opts: [["theme","افتراضي (18)"],["14","١٤"],["16","١٦"],["18","١٨"],["20","٢٠"],["24","٢٤"]],
+    emits: ["--icon-size","data-gs-icon"],
+    reach: "قاعدة <code>!important</code> على <code>i/span/svg[class*='icon']</code> — خط <code>sicon</code> وأيقونات المحرك وأيقونات الثيم.",
+    status: "partial",
+    test: ["اختر ٢٤ وافحص الهيدر: هل كبرت الأزرار المحيطة بالأيقونات؟","افحص الفوتر (أيقونات التواصل 32px مقاسة) وشريط الجوال.","ابحث عن شعار أو صورة class-ها يحتوي «icon»: هل تغيّر مقاسها؟"],
+    trap: "العرض والارتفاع مفروضان على كل <code>svg</code> باسم يحتوي icon — فقد يكبر زر لأن أيقونته كبرت، أو يُقصّ شعار. و<code>!important</code> مقصود لكنه غير محصور.",
+    verdict: "dev", why: "حصر القاعدة في الأيقونات المستقلة (لا داخل الأزرار) واستثناء <code>[class*='logo']</code>، أو تسمية الحقل «أيقونات الواجهة»."
+  },
+  {
+    id: "global_overlay", label: "تعتيم الطبقات", sec: "الأسطح", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["light","فاتحة ٠٫٤٢"],["dark","داكنة ٠٫٧٨"]],
+    emits: ["--overlay-alpha","--scrim"],
+    reach: "أدراج سلة، أكشنات المنتج، وتظليل صور الأقسام في <code>home-blocks.scss</code>. لا يصل إلى <code>.morph-overlay</code>.",
+    status: "partial",
+    test: ["اختر «فاتحة» وافتح درج السلة: هل تغيّر التعتيم؟","افتح قائمة الهيدر (البرغر): هل تغيّر؟ — لن يتغيّر.","افحص شريط صورة يحمل نصًا: هل بقي النص مقروءًا؟"],
+    trap: "قائمة الهيدر مكتوبة <code>rgba(9,9,10,.975)</code> حرفيًا — أخفى تعتيم في الثيم وأشدّه لا يمسّها. فالإعداد يبدو بلا أثر عند أول اختبار.",
+    verdict: "dev", why: "تمرير <code>.morph-overlay</code> والنوافذ عبر <code>var(--scrim)</code>، وإلا فالحقل يعد بما لا يفعله."
+  },
+  {
+    id: "global_motion_speed", label: "سرعة الحركة", sec: "الحركة", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["calm","هادئة ٠٫٧٢"],["lively","سريعة ١٫٣٥"],["off","بدون حركة 1ms"]],
+    emits: ["--motion-scale"],
+    reach: "٥٢ موضعًا: الهيدر، السلايدر، السلة، الفوتر، الأسطح.",
+    status: "full",
+    test: ["اختر «هادئة» وافتح القائمة والدرج والسلايدر.","اختر «بدون حركة» وتأكد أن كل شيء يصل حالًا بلا وميض.","افحص مدة مكتوبة بـms بلا المضاعف (بعض المكوّنات) — لن تتغير."],
+    trap: "«بدون حركة» = ١ms لا إيقاف: انتقال يقع في إطار واحد. والمهل المكتوبة بلا <code>var(--motion-scale)</code> لا تتبع.",
+    verdict: "keep", why: "مضاعف واحد يغطي أغلب الثيم؛ ما لا يتبعه مهل حرفية قليلة يمكن جردها لاحقًا."
+  },
+  {
+    id: "global_motion_easing", label: "منحنى الحركة", sec: "الحركة", type: "items", def: "theme",
+    opts: [["theme","افتراضي"],["soft","ناعم"],["snappy","حادّ"],["linear","خطي"]],
+    emits: ["--ease-out","--ease-in-out","--ease-utility-out","--ease-utility-in-out"],
+    reach: "أدوار المنحنى الأربعة (<code>--ease-out</code> و<code>--ease-in-out</code> وزوج المتغيّرات الذي تقرأه أدوات Tailwind) — نحو ثمانية عشر موضعًا.",
+    status: "partial",
+    test: ["اختر «حادّ» وافتح القائمة والسلة: هل تحسّ الفرق؟","افحص تحويم رابط في الفوتر (منحنى حرفي).","اختر «خطي» على سلايدر وتأكد أنه لا يبدو ميكانيكيًا."],
+    trap: "انتقالات كثيرة بمنحنى مكتوب يدويًا (<code>cubic-bezier(.4,0,.2,1)</code>) لا تتبع — الفرق بين ناعم وحادّ غير محسوس في تلك الأسطح.",
+    verdict: "dev", why: "جرد المهل الحرفية وربطها بالأدوار، وإلا فالحقل يعمل في نصف الثيم."
+  },
+  {
+    id: "global_reduce_motion", label: "تقليل الحركة للجميع", sec: "الحركة", type: "boolean", def: "false",
+    opts: [["on","مفعّل"],["off","متوقف"]],
+    emits: ["data-reduce-motion"],
+    reach: "قاعدة <code>!important</code> على كل عنصر و<code>::before/::after</code>: مدة ١ms، تأخير ٠، تكرار ١.",
+    status: "full",
+    test: ["فعّله ثم أعد التحميل: هل ظهر كل شيء في مكانه النهائي؟","افحص لودر/سبينر وشريط ماركة: هل تجمّدا في منتصف الحركة؟","افتح السلة والقائمة: يجب أن تفتحا فورًا."],
+    trap: "<code>animation-iteration-count: 1</code> مع مدة ١ms تُجمّد أي حركة لانهائية (لودر، ماركي) في منتصفها — قد يبدو التحميل معلّقًا.",
+    verdict: "keep", why: "السلوك المطلوب؛ فقط استثنِ الحركات الدالة على تقدّم (لودر) بجعلها بلا حركة أصلًا عند التفعيل."
+  },
+  {
+    id: "global_enable_scroll_reveal", label: "إظهار العناصر تدريجيًا أثناء التمرير", sec: "قسم منفصل", type: "boolean", def: "true (عند الغياب)",
+    opts: [["on","مفعّل"],["off","متوقف"]],
+    emits: [],
+    reach: "بوابة لمراقب واحد في الرئيسية (<code>scrollReveal.ts</code>) ودخول الفوتر (<code>footerReveal.ts</code>).",
+    status: "full",
+    test: ["أطفئه وأعد التحميل: كل الأقسام ظاهرة فورًا بلا قفزة.","شغّله ومرّر بسرعة: لا يجب أن يبقى قسم مخفيًا.","افحص الجوال وأوقف الحركة من النظام: لا شيء يختفي."],
+    trap: "افتراضيه «مفعّل» عند غياب الحقل (لأن كل متجر قديم يعمل به). ومكانه قسم مستقل خارج لوحة «الإعدادات العامة» — قد لا يجده التاجر.",
+    verdict: "keep", why: "يعمل ويحترم إعداد تقليل الحركة ويفشل بأمان (لا يخفي محتوى بلا JS). ينقصه فقط مكان أوضح في المحرر."
+  }
+];
+
+const KEY = "gs-lab-v1";
+const STATUS = { full: ["يصل كامل", "b-full"], partial: ["تغطية جزئية", "b-partial"], none: ["لا يصل", "b-none"] };
+const VERDICTS = [["keep","يبقى"],["dev","يطوّر"],["del","يُحذف"],["decide","قرار"]];
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const st = (id) => state[id] || {};
+/* The recommendation is the starting position, not a saved decision: it shows
+   pressed until the merchant overrides it, and only their click is persisted. */
+const verdictOf = (item) => {
+  const s = st(item.id);
+  return s.verdict !== undefined ? s.verdict : item.verdict;
+};
+
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+const q = document.getElementById("q");
+let filter = "all";
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function card(item, i) {
+  const s = st(item.id);
+  const [stLabel, stClass] = STATUS[item.status];
+  const opts = item.opts.map(([v, l]) => {
+    const isDef = String(item.def) === String(v) || (item.def === "theme" && v === "theme");
+    return `<span class="opt${isDef ? " is-default" : ""}">${esc(l)}${v !== l && !isDef ? ` <code style="font-family:var(--mono);font-size:10.5px;opacity:.7">${esc(v)}</code>` : ""}</span>`;
+  }).join("");
+  const vars = item.emits.length
+    ? `<div class="vars">${item.emits.map((v) => `<code>${esc(v)}</code>`).join("")}</div>`
+    : `<span style="font-size:12.5px;color:var(--ink-3)">لا يُخرج متغيّرًا — بوابة على حقل آخر</span>`;
+  const steps = item.test.map((t) => `<li>${t}</li>`).join("");
+  const current = verdictOf(item);
+  const vbtns = VERDICTS.map(([v, l]) =>
+    `<button class="vbtn" data-v="${v}" data-id="${item.id}" aria-pressed="${current === v}">${l}</button>`
+  ).join("");
+
+  const ar = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const el = document.createElement("article");
+  el.className = "card" + (s.tested ? " is-tested" : "");
+  el.dataset.id = item.id;
+  el.dataset.status = item.status;
+  el.dataset.verdict = current;
+  el.dataset.tested = s.tested ? "1" : "0";
+  el.dataset.search = (item.label + " " + item.id + " " + item.reach + " " + item.emits.join(" ")).toLowerCase();
+  el.innerHTML = `
+    <div class="card-head">
+      <span class="num">${ar(i + 1)}</span>
+      <div style="min-width:0">
+        <h3>${esc(item.label)}</h3>
+        <span class="id">${esc(item.id)}</span>
+      </div>
+      <span class="badge ${stClass}">${stLabel}</span>
+    </div>
+    <div class="meta">
+      <span>${esc(item.sec)}</span>
+      <span>${esc(item.type)}</span>
+      <span>افتراضي: <code style="font-family:var(--mono);direction:ltr">${esc(item.def)}</code></span>
+    </div>
+    <div class="opts">${opts}</div>
+    <dl>
+      <div><dt>ما يُخرجه</dt><dd>${vars}</dd></div>
+      <div><dt>إلى أين يصل</dt><dd>${item.reach}</dd></div>
+    </dl>
+    <div class="test"><h4>اختبره كذا</h4><ol>${steps}</ol></div>
+    ${item.trap ? `<p class="trap"><b>الفخّ:</b> ${item.trap}</p>` : ""}
+    <div class="verdict">
+      <div class="vrow">
+        ${vbtns}
+        <label class="tested"><input type="checkbox" data-tested="${item.id}" ${s.tested ? "checked" : ""}> تم اختباره</label>
+      </div>
+      <p class="why">${esc(item.why)}</p>
+      <textarea class="notes" data-notes="${item.id}" placeholder="ملاحظاتك بعد الاختبار…">${esc(s.notes || "")}</textarea>
+    </div>`;
+  return el;
+}
+
+DATA.forEach((item, i) => grid.appendChild(card(item, i)));
+
+/* ── counters ──────────────────────────────────────────────────────────── */
+function counts() {
+  const out = { keep: 0, dev: 0, del: 0, decide: 0, tested: 0 };
+  for (const item of DATA) {
+    const v = verdictOf(item);
+    if (v) out[v]++;
+    if (st(item.id).tested) out.tested++;
+  }
+  return out;
+}
+function paint() {
+  const c = counts();
+  /* Latin digits for counts: the Arabic-Indic zero is a dot and would read as
+     a status bullet rather than a number. */
+  document.getElementById("c-keep").textContent = c.keep;
+  document.getElementById("c-dev").textContent = c.dev;
+  document.getElementById("c-del").textContent = c.del + (c.decide ? ` (+${c.decide})` : "");
+  const pct = Math.round((c.tested / DATA.length) * 100);
+  document.getElementById("p-bar").style.width = pct + "%";
+  document.getElementById("p-label").textContent = `اختبرت ${c.tested} / ${DATA.length}`;
+}
+
+/* ── interactions (delegated) ──────────────────────────────────────────── */
+grid.addEventListener("click", (e) => {
+  const btn = e.target.closest(".vbtn");
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const v = btn.dataset.v;
+  const cur = st(id);
+  cur.verdict = cur.verdict === v ? "" : v;
+  state[id] = cur;
+  save();
+  const cardEl = btn.closest(".card");
+  cardEl.querySelectorAll(".vbtn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === cur.verdict)));
+  cardEl.dataset.verdict = cur.verdict || verdictOf(DATA.find((d) => d.id === id));
+  paint();
+});
+grid.addEventListener("change", (e) => {
+  const box = e.target.closest("[data-tested]");
+  if (!box) return;
+  const id = box.dataset.tested;
+  const cur = st(id);
+  cur.tested = box.checked;
+  state[id] = cur;
+  save();
+  box.closest(".card").classList.toggle("is-tested", box.checked);
+  box.closest(".card").dataset.tested = box.checked ? "1" : "0";
+  paint();
+});
+grid.addEventListener("input", (e) => {
+  const ta = e.target.closest("[data-notes]");
+  if (!ta) return;
+  const id = ta.dataset.notes;
+  const cur = st(id);
+  cur.notes = ta.value;
+  state[id] = cur;
+  save();
+});
+
+/* ── filtering ─────────────────────────────────────────────────────────── */
+function apply() {
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  for (const el of grid.children) {
+    let ok = true;
+    if (filter === "untested") ok = el.dataset.tested === "0";
+    else if (filter === "partial") ok = el.dataset.status === "partial";
+    else if (filter !== "all") ok = el.dataset.verdict === filter;
+    if (ok && term) ok = el.dataset.search.includes(term);
+    el.hidden = !ok;
+    if (ok) shown++;
+  }
+  empty.classList.toggle("on", shown === 0);
+}
+q.addEventListener("input", apply);
+document.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    filter = chip.dataset.f;
+    document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    apply();
+  });
+});
+
+/* ── export / theme ────────────────────────────────────────────────────── */
+document.getElementById("export").addEventListener("click", () => {
+  const rows = DATA.map((d) => ({ id: d.id, label: d.label, coverage: d.status, verdict: st(d.id).verdict || "", tested: !!st(d.id).tested, notes: st(d.id).notes || "" }));
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), rows }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "global-settings-decisions.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById("theme").addEventListener("click", () => {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("theme").textContent = dark ? "الوضع الليلي" : "الوضع النهاري";
+  try { localStorage.setItem("gs-lab-theme", dark ? "light" : "dark"); } catch (e) {}
+});
+try {
+  const t = localStorage.getItem("gs-lab-theme");
+  if (t === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    document.getElementById("theme").textContent = "الوضع النهاري";
+  }
+} catch (e) {}
+
+paint();
+apply();
+</script>
+</body>
+</html>

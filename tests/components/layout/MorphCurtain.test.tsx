@@ -85,6 +85,21 @@ vi.mock('@salla.sa/twilight-theme-engine/api/product', () => ({
   product: { list: vi.fn(() => Promise.resolve({ data: [] })) },
 }));
 
+/* The category tree is a real network call in the store; here it is a mutable
+   holder so one test can hand the curtain a tree and prove the 422 guard. An
+   empty tree is the state every other test runs in (and the pre-guard state). */
+const categoryState = vi.hoisted(() => ({ tree: [] as unknown[] }));
+vi.mock('@salla.sa/twilight-theme-engine/api/category', () => ({
+  category: {
+    queries: {
+      list: () => ({
+        queryKey: ['categories', 'test'],
+        queryFn: () => Promise.resolve(categoryState.tree),
+      }),
+    },
+  },
+}));
+
 vi.mock('@salla.sa/twilight-theme-engine/common', () => ({
   Link: ({
     to,
@@ -159,6 +174,7 @@ const base = (over: Partial<Parameters<typeof MorphCurtain>[0]> = {}) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   mockLoader = null;
+  categoryState.tree = [];
   themeState.settings = {};
   ITEMS = [{ id: 101 }, { id: 102 }, { id: 103 }, { id: 104 }, { id: 105 }];
 });
@@ -345,6 +361,17 @@ describe('MorphCurtain', () => {
       );
     });
 
+    it('never sends a category id this store does not own (the 422)', async () => {
+      /* a menu imported from another store keeps `/c1` in its url while this
+         store's tree only knows 999: `source=categories&source_value[]=1`
+         answers 422 on every hover, so the row keeps its honest empty state
+         instead of a request that cannot succeed */
+      categoryState.tree = [{ id_: 999, name: 'إلكترونيات' }];
+      const { findByText } = mountCurtain(<MorphCurtain {...base()} />);
+      expect(await findByText(LABELS.emptyFeatured)).toBeTruthy();
+      expect(product.list).not.toHaveBeenCalled();
+    });
+
     it('the focused subcategory falls back to its OWN category id', () => {
       mountCurtain(<MorphCurtain {...base({ focusId: '12' })} />);
       mockLoader?.();
@@ -464,7 +491,8 @@ describe('MorphCurtain', () => {
       const root = container.querySelector('.morph-curtain') as HTMLElement;
       expect(root.getAttribute('style')).toBeNull();
       const card = container.querySelector('[data-testid="curtain-card"]') as HTMLElement;
-      expect(card.getAttribute('data-pc-ratio')).toBe('square');
+      /* the card's global default is the 3:4 portrait plate */
+      expect(card.getAttribute('data-pc-ratio')).toBe('portrait');
     });
 
     it('writes the overridden properties on the curtain root only', () => {
@@ -494,7 +522,7 @@ describe('MorphCurtain', () => {
       /* the global default is ON; the local decision wins INSIDE the curtain */
       expect(card.getAttribute('data-pc-badge')).toBe('false');
       /* properties the merchant did not touch keep the global values */
-      expect(card.getAttribute('data-pc-ratio')).toBe('square');
+      expect(card.getAttribute('data-pc-ratio')).toBe('portrait');
     });
   });
 });

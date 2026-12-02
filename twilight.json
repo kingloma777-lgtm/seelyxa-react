@@ -28,28 +28,686 @@
     {
       "type": "static",
       "format": "title",
-      "id": "static-title-global",
-      "value": "إعدادات المتجر العامة",
+      "id": "static-title-global-surfaces",
+      "value": "خلفية الصفحة",
+      "variant": "h4",
+      "icon": "sicon-layout"
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-global-bg",
+      "value": "نوع الخلفية · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
-      "id": "static-desc-global",
-      "value": "القيم المشتركة التي يرثها كل قسم ما لم يخصّص قيمته بنفسه. «افتراضي الثيم» يعني: اتركها كما هي ولا يُكتب شيء، فيبقى التصميم الذي بُني عليه المتجر. تغيير أي قيمة هنا يسري على كل الأقسام التي لم تخصّصها، ولا يمسّ الأقسام التي خصّصت. لون الهوية يأتي من لوحة سلة افتراضيًا، فلا تكرّره هنا إلا إذا أردت لونًا مختلفًا للثيم."
+      "id": "static-desc-global-bg",
+      "value": "اختر أولًا نوع خلفية الصفحة: لون ثابت، أو تدرّج، أو صورة، أو فيديو، أو تمرير، أو نقش. الحقول التي تظهر بعده تخص النوع المختار وحده؛ أما لون الصفحة الأساسي نهارًا وليلاً فهو في «الهوية والألوان»."
+    },
+    {
+      "id": "global_bg_type",
+      "key": "31f42dd5-77ca-4971-b5b3-35f1930a4ad8",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-image",
+      "label": "نوع الخلفية",
+      "description": "ما تُرسم به الصفحة كلها. اختر النوع أولًا فتظهر إعداداته وحدها، فلا ترى حقول صورة وأنت اخترت لونًا. «فيديو مع التمرير» يعمل على شاشة الحاسوب فقط، وعلى الجوال يظهر مكانه الإطار الأول. «افتراضي الثيم» يبقي خلفية التصميم كما هي.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "13d157c4-12db-4586-89e8-595def46a10b"
+        }
+      ],
+      "options": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "13d157c4-12db-4586-89e8-595def46a10b"
+        },
+        {
+          "label": "لون ثابت",
+          "value": "solid",
+          "key": "6145fd2b-44ab-4348-a5a2-dd4fd03d3565"
+        },
+        {
+          "label": "تدرّج لوني",
+          "value": "gradient",
+          "key": "4508cea5-e071-4a3d-a187-f3453fea0ab7"
+        },
+        {
+          "label": "صورة",
+          "value": "image",
+          "key": "f1e3d09a-8d89-4071-b4c8-ff47a4c95546"
+        },
+        {
+          "label": "فيديو",
+          "value": "video",
+          "key": "ca506dbb-0ffb-40ed-9fbb-7a6ccee75a4f"
+        },
+        {
+          "label": "فيديو مع التمرير",
+          "value": "scroll",
+          "key": "69d99649-b233-4323-a84c-f17ae60473c0"
+        },
+        {
+          "label": "نقش وخامة",
+          "value": "pattern",
+          "key": "2d921c38-121f-43fb-9787-d95a08933be4"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "icon": "sicon-3d-rotate",
+      "label": "زاوية التدرّج (درجة)",
+      "description": "اتجاه التدرّج بالدرجات: ٠ من أسفل إلى أعلى، و٩٠ من اليسار إلى اليمين، و١٨٠ من أعلى إلى أسفل.",
+      "id": "global_bg_gradient_angle",
+      "format": "integer",
+      "required": false,
+      "value": 160,
+      "minimum": 0,
+      "maximum": 360,
+      "step": 10,
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "gradient"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_gradient_from",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-format-color-fill",
+      "label": "لون البداية",
+      "description": "اللون الأول في التدرّج، وهو الذي يظهر عند نقطة بداية الزاوية. اختر اللون الأفتح عادةً ليبقى أعلى الصفحة أخفّ بصريًا من أسفلها.",
+      "required": false,
+      "value": "#faf7f2",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "gradient"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_gradient_to",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-format-color-fill",
+      "label": "لون النهاية",
+      "description": "اللون الثاني في التدرّج عند نهاية الزاوية. الفرق بينه وبين لون البداية هو قوة التدرّج: فرق صغير يعطي خلفية هادئة، وفرق كبير يعطي تدرّجًا واضحًا.",
+      "required": false,
+      "value": "#eee6d7",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "gradient"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_image",
+      "key": "54924e9f-c91c-49be-803c-5b36931dfbbc",
+      "type": "string",
+      "format": "image",
+      "icon": "sicon-image",
+      "label": "صورة الخلفية",
+      "description": "ارفع الصورة من هنا مباشرة. تُعرض ثابتة تحت المحتوى: الصفحة تتحرك فوقها ولا تتحرك هي. اختر صورة هادئة التفاصيل، لأن الأقسام المعتمة تغطي جزءًا منها فيبقى ظاهرًا ما بينها فقط.",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_image_size",
+      "key": "1a16cd34-e651-43bb-8fe3-96aed5a33813",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-arrow-expand-horizontal",
+      "label": "طريقة ملء الصورة",
+      "description": "«تغطية» تملأ الشاشة كاملة وقد تقصّ أطراف الصورة، و«احتواء» تُظهر الصورة كاملة مع فراغ حولها، و«طبيعي» تعرضها بحجمها الأصلي. الغالب أن تختار التغطية لخلفية صفحة.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "تغطية الشاشة",
+          "value": "cover",
+          "key": "651bd730-2782-451f-896c-f9e06b57ada1"
+        }
+      ],
+      "options": [
+        {
+          "label": "تغطية الشاشة",
+          "value": "cover",
+          "key": "651bd730-2782-451f-896c-f9e06b57ada1"
+        },
+        {
+          "label": "احتواء كامل",
+          "value": "contain",
+          "key": "1c993f05-1fb2-43a5-a329-449a1092610e"
+        },
+        {
+          "label": "الحجم الأصلي",
+          "value": "auto",
+          "key": "8dc42890-afc0-49ee-9644-8bc54cff7ca9"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_image_position",
+      "key": "1b7cfcd6-0714-4a05-9ce7-e1563fd7a6e4",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-pin",
+      "label": "موضع الصورة",
+      "description": "الجزء الذي يبقى ظاهرًا عند قصّ الصورة على الشاشات الضيقة. الموضع مادي لا منطقي: «يمين» تعني يمين الشاشة في العربية والإنجليزية معًا.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "الوسط",
+          "value": "center",
+          "key": "d0abc088-5514-4e86-a63e-5179247ec55c"
+        }
+      ],
+      "options": [
+        {
+          "label": "الوسط",
+          "value": "center",
+          "key": "d0abc088-5514-4e86-a63e-5179247ec55c"
+        },
+        {
+          "label": "أعلى",
+          "value": "top",
+          "key": "fcbb163f-f26a-4a47-a2be-7c18f7288218"
+        },
+        {
+          "label": "أسفل",
+          "value": "bottom",
+          "key": "64ae1173-6fc7-42e7-910c-643ce2e3346b"
+        },
+        {
+          "label": "يسار",
+          "value": "left",
+          "key": "606e0191-578e-46b2-ab00-ea801e326e68"
+        },
+        {
+          "label": "يمين",
+          "value": "right",
+          "key": "2be450ca-0956-4254-90dd-58b4b62e5678"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_image_repeat",
+      "key": "8f019867-17a4-490c-96bb-840dbe9ccc44",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-layout",
+      "label": "تكرار الصورة",
+      "description": "«بلا تكرار» تعرض الصورة مرة واحدة، و«تكرار» تبلّطها لتغطي الشاشة. التكرار مفيد للنقوش الصغيرة، وضارّ للصور الفوتوغرافية لأنه يُظهر خطوط القطع.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "بلا تكرار",
+          "value": "no-repeat",
+          "key": "f44664ce-ca1e-40e8-8753-0a60b5b8ad77"
+        }
+      ],
+      "options": [
+        {
+          "label": "بلا تكرار",
+          "value": "no-repeat",
+          "key": "f44664ce-ca1e-40e8-8753-0a60b5b8ad77"
+        },
+        {
+          "label": "تكرار في الاتجاهين",
+          "value": "repeat",
+          "key": "a6d935d1-925b-495b-bc1a-ae614c573b07"
+        },
+        {
+          "label": "تكرار أفقي",
+          "value": "repeat-x",
+          "key": "ae133fc1-e277-43f3-875f-63d7ea182c17"
+        },
+        {
+          "label": "تكرار رأسي",
+          "value": "repeat-y",
+          "key": "19144051-ee22-43ce-b491-50fa9ededc67"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_image_overlay",
+      "key": "27297227-3634-4f5f-881d-6697faf880e7",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-opacity",
+      "label": "تعتيم فوق الصورة",
+      "description": "حجاب داكن بين الصورة والمحتوى، يجعل النص مقروءًا فوق صورة مزدحمة. «خفيف» لصورة هادئة، و«قوي» لصورة تفاصيلها كثيفة. لا يؤثر على الأقسام التي لها خلفيتها الخاصة.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "خفيف",
+          "value": "soft",
+          "key": "38e8f8d0-cee8-4054-a114-d6b67ae125ef"
+        }
+      ],
+      "options": [
+        {
+          "label": "بلا تعتيم",
+          "value": "none",
+          "key": "0554e5e5-4979-44a3-94d0-ce976eb6d515"
+        },
+        {
+          "label": "خفيف",
+          "value": "soft",
+          "key": "38e8f8d0-cee8-4054-a114-d6b67ae125ef"
+        },
+        {
+          "label": "متوسط",
+          "value": "medium",
+          "key": "fd2835e5-054c-4c15-99c6-6ac86f832ca8"
+        },
+        {
+          "label": "قوي",
+          "value": "strong",
+          "key": "4375b7d8-5d02-412c-9d1a-cd06e5d76923"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_video",
+      "key": "8936ade7-449d-4c88-9b23-66608e3343f8",
+      "type": "string",
+      "format": "url",
+      "icon": "sicon-motion",
+      "label": "رابط الفيديو",
+      "description": "رابط مباشر لملف فيديو مستضاف (mp4). لوحة سلة لا ترفع ملفات الفيديو، فاستضفه على مساحة تسمح بالربط المباشر. يُشغَّل صامتًا وبلا أزرار تحكم، ويتوقف عند إخفاء الصفحة.",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "video"
+        }
+      ],
+      "placeholder": "https://…/background.mp4"
+    },
+    {
+      "id": "global_bg_video_poster",
+      "key": "1a594683-10d9-42f1-9ecb-194c9d892aa8",
+      "type": "string",
+      "format": "image",
+      "icon": "sicon-gallery",
+      "label": "صورة بديلة للفيديو",
+      "description": "صورة تظهر قبل أن يبدأ الفيديو، وبدلًا عنه لمن أوقف الحركة أو وفّر بياناته. اختر إطارًا من الفيديو نفسه ليكون الانتقال غير محسوس. بلا صورة يظهر لون الصفحة فقط.",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "video"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_video_devices",
+      "key": "04a596b2-c8e2-469f-8114-c19adbec0260",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-layout-01",
+      "label": "أين يعمل الفيديو",
+      "description": "«كل الأجهزة» يشغّل الفيديو على الجوال أيضًا، و«الحاسوب فقط» يعرض الصورة البديلة على الشاشات الصغيرة. الخيار الثاني أرفق بباقة الزائر وأسرع في التحميل على الشبكات الضعيفة.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "كل الأجهزة",
+          "value": "all",
+          "key": "0f2701e1-ba24-4b52-b905-eea4b2ae28e0"
+        }
+      ],
+      "options": [
+        {
+          "label": "كل الأجهزة",
+          "value": "all",
+          "key": "0f2701e1-ba24-4b52-b905-eea4b2ae28e0"
+        },
+        {
+          "label": "الحاسوب فقط",
+          "value": "desktop",
+          "key": "d9120184-d1cb-4636-828e-74b1bec5c0a0"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "video"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_video_overlay",
+      "key": "de70cbb1-ddc0-4e5a-b209-bd5ea378cf4c",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-opacity",
+      "label": "تعتيم فوق الفيديو",
+      "description": "حجاب داكن فوق الفيديو يجعل النص مقروءًا فوقه. الفيديو المتحرك يسحب العين أكثر من الصورة، فاختر درجة أعلى قليلًا مما تختار لصورة ساكنة.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "متوسط",
+          "value": "medium",
+          "key": "c1ca5e97-a7a9-4b2e-849e-9661ea9673f4"
+        }
+      ],
+      "options": [
+        {
+          "label": "بلا تعتيم",
+          "value": "none",
+          "key": "94c15e1e-c1d7-413b-b6b2-a00aa0961f77"
+        },
+        {
+          "label": "خفيف",
+          "value": "soft",
+          "key": "a32a7c6a-3dda-42f0-82f4-35119e74add9"
+        },
+        {
+          "label": "متوسط",
+          "value": "medium",
+          "key": "c1ca5e97-a7a9-4b2e-849e-9661ea9673f4"
+        },
+        {
+          "label": "قوي",
+          "value": "strong",
+          "key": "267f342e-524b-4780-80a7-f8a18c7b0c37"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "video"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_scroll_video",
+      "key": "e76cf314-fe2c-472a-a7fb-cd36fbba7aa9",
+      "type": "string",
+      "format": "url",
+      "icon": "sicon-flash",
+      "label": "رابط فيديو التمرير",
+      "description": "رابط فيديو تتغيّر مشاهده مع نزول الصفحة: أعلاها أول الفيديو، وأسفلها آخره. يعمل على شاشة الحاسوب فقط، وعلى الجوال تظهر الصورة البديلة في مكانها. استخدم فيديو قصيرًا وخفيفًا حتى لا يتقطّع أثناء التمرير.",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "scroll"
+        }
+      ],
+      "placeholder": "https://…/scroll.mp4"
+    },
+    {
+      "id": "global_bg_scroll_poster",
+      "key": "dd1b7f29-1bb8-4666-9d02-d8c4bbd04d37",
+      "type": "string",
+      "format": "image",
+      "icon": "sicon-gallery",
+      "label": "صورة الإطار الأول",
+      "description": "الصورة التي تظهر قبل تحميل الفيديو، وبدلًا عنه على الجوال أو لمن أوقف الحركة. اجعلها أول إطار من الفيديو نفسه ليكون الانتقال سلسًا.",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "scroll"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_pattern",
+      "key": "7bd11b3f-7a02-4fa5-a13b-9012c68d08e0",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-layer",
+      "label": "شكل النقش",
+      "description": "نقش يُرسم برمجيًا بلا أي ملف ترفعه: نقاط، أو شبكة، أو خطوط مائلة، أو نسيج كتان، أو حبيبات خفيفة. لا يطلب أي تحميل إضافي، ويعمل في الوضعين بلا صورة ثانية.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "نقاط",
+          "value": "dots",
+          "key": "08d17ca5-8dec-45d1-96ec-2c66f01bb292"
+        }
+      ],
+      "options": [
+        {
+          "label": "نقاط",
+          "value": "dots",
+          "key": "08d17ca5-8dec-45d1-96ec-2c66f01bb292"
+        },
+        {
+          "label": "شبكة",
+          "value": "grid",
+          "key": "8da4687b-0ca8-4608-ac22-1162a9d1b3ae"
+        },
+        {
+          "label": "خطوط مائلة",
+          "value": "lines",
+          "key": "2fbfdc3b-8ee7-46bc-a792-a7ab7ca33091"
+        },
+        {
+          "label": "نسيج كتان",
+          "value": "linen",
+          "key": "7c51944c-e115-44bf-9990-475a87e8b0a0"
+        },
+        {
+          "label": "حبيبات",
+          "value": "grain",
+          "key": "97ed1e12-a21d-4641-a28a-6b9c3f232d74"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "pattern"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_pattern_color",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-color-swatch",
+      "label": "لون النقش",
+      "description": "لون خطوط النقش. تُخفّفه «كثافة النقش» تلقائيًا، فاختر لونك الحقيقي واترك الكثافة تضبط ظهوره.",
+      "required": false,
+      "value": "#2b2620",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "pattern"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "icon": "sicon-spacing",
+      "label": "حجم النقش (بكسل)",
+      "description": "حجم الوحدة المتكرّرة بالبكسل. الرقم الأكبر يعطي نقشًا أوسع وتكرارًا أقل، والأصغر نقشًا أدق وأكثر كثافة.",
+      "id": "global_bg_pattern_scale",
+      "format": "integer",
+      "required": false,
+      "value": 22,
+      "minimum": 6,
+      "maximum": 120,
+      "step": 2,
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "pattern"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "icon": "sicon-opacity",
+      "label": "كثافة النقش (٪)",
+      "description": "مدى ظهور النقش من ٠ (بالكاد يُرى) إلى ١٠٠ (واضح تمامًا). الافتراضي خفيف جدًا ليكون خامة لا زخرفة.",
+      "id": "global_bg_pattern_opacity",
+      "format": "integer",
+      "required": false,
+      "value": 8,
+      "minimum": 1,
+      "maximum": 100,
+      "step": 2,
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "pattern"
+        }
+      ]
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-global",
+      "value": "الهوية والألوان",
+      "variant": "h4",
+      "icon": "sicon-color-swatch"
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-global-brand",
+      "value": "ألوان الهوية · CSS",
+      "variant": "h6"
+    },
+    {
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-global-brand",
+      "value": "لون واحد يظهر في الروابط والأزرار والشارات والأيقونات المفعّلة في كل الصفحات. اختر «لون مخصص» وأدخل اللون، أو اتركه يتبع لون الهوية في إعدادات سلة."
+    },
+    {
+      "id": "global_accent_mode",
+      "key": "8809cba4-e62a-4ba5-86e8-f5ea99e5de2f",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-color-swatch",
+      "label": "مصدر لون الهوية",
+      "description": "«لون سلة» يقرأ اللون الذي اخترته في لوحة سلة، فيبقى للمتجر مصدر لون واحد. اختر «لون مخصص» فقط إذا أردت لونًا للثيم يختلف عن لون اللوحة — وحينها يصبح هذا اللون هو المرجع لكل الأقسام التي ترث.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "لون سلة (افتراضي)",
+          "value": "salla",
+          "key": "1ecd1d4b-4c40-4b53-8bb8-2d4b8d92985a"
+        }
+      ],
+      "options": [
+        {
+          "label": "لون سلة (افتراضي)",
+          "value": "salla",
+          "key": "1ecd1d4b-4c40-4b53-8bb8-2d4b8d92985a"
+        },
+        {
+          "label": "لون مخصص للثيم",
+          "value": "custom",
+          "key": "acbd2f08-d682-4181-af2f-859ca930c1e7"
+        }
+      ]
+    },
+    {
+      "id": "global_accent_color",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-color-swatch",
+      "label": "لون الهوية المخصص",
+      "description": "اللون الذي يظهر في الأزرار والروابط والشارات والأيقونات المفعّلة. لا يعمل إلا عند اختيار «لون مخصص للثيم» أعلاه، وحينها يصبح مرجع كل قسم يرث لونه.",
+      "required": false,
+      "value": "#004956",
+      "conditions": [
+        {
+          "id": "global_accent_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
     },
     {
       "type": "static",
       "format": "title",
       "id": "static-title-global-palette",
-      "value": "الهوية والألوان",
+      "value": "نظام ألوان الواجهة · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-global-palette",
-      "value": "لون واحد للهوية ومجموعة خلفيات ونصوص متكاملة. كل مجموعة خلفيات تأتي مع لون النص الخافت الذي قيس عليها، فلا تنتج تركيبةً لا تُقرأ. هذه المجموعة لا تُطبَّق في الوضع الليلي: ليل الثيم لوحة مستقلة بذاتها."
+      "value": "مجموعة ألوان جاهزة للواجهة كلها. «دافئة» تميل إلى البيج والكريمي، و«باردة» إلى الرمادي المزرق، و«محايدة» إلى الرمادي الصافي. درجات النصوص تعمل معها: «قوية» تزيد التباين، و«ناعمة» تخفّفه قليلًا. اختر إحداهما ثم اترك الأسطح الفردية كما هي."
     },
     {
       "id": "global_surface_preset",
@@ -57,8 +715,8 @@
       "type": "items",
       "format": "dropdown-list",
       "icon": "sicon-color-swatch",
-      "label": "خلفيات المتجر",
-      "description": "مجموعة خلفيات متناسقة تُطبَّق على المتجر كله: خلفية الصفحة، والألواح، والحقول، والشرائح. كل مجموعة تأتي مع لون النص الخافت الذي يناسبها، حتى يبقى النص الصغير مقروءًا ولا تصبح الخلفية أغمق من نصوصها. «افتراضي الثيم» يترك كل شيء كما هو. لا تُطبَّق في الوضع الليلي: ليل الثيم لوحة مستقلة بذاتها.",
+      "label": "لوحة ألوان المتجر",
+      "description": "لوحة ألوان جاهزة تضبط خلفية الصفحة والأسطح والنص الخافت معًا، ولها وجه ليلي مستقل. تظهر في العناصر المتروكة على «اتبع الإعداد العام». الهيدر يرث بعض ألوانه منها ما لم تضبط له ألوانه الخاصة؛ أما الفوتر فله نظام ألوان مستقل لا تتأثر به هذه اللوحة.",
       "source": "Manual",
       "required": false,
       "selected": [
@@ -98,12 +756,11 @@
       "format": "dropdown-list",
       "icon": "sicon-typography",
       "label": "درجة لون النصوص",
-      "description": "تغميق أو تفتيح النصوص الأساسية والثانوية دون المساس بالخلفيات. كل درجة محسوبة لتبقى فوق حد التباين المقروء على كل مجموعات الخلفيات، فلا تُنتج درجةً لا تُقرأ. لا تُطبَّق في الوضع الليلي.",
-      "source": "Manual",
+      "description": "درجة حبر النصوص القرائية (الأساسي والثانوي) في المتجر، ولكل درجة وجه ليلي مستقل. لا تغيّر الخلفيات ولا الأسطح ولا الحدود، ولا تملك النص الخافت (له إعداد مستقل).",
       "required": false,
       "selected": [
         {
-          "label": "افتراضي الثيم",
+          "label": "Theme — افتراضي الثيم",
           "value": "theme",
           "key": "cb997042-f52c-4c2c-a772-1aed2dd5673e"
         }
@@ -115,7 +772,7 @@
           "key": "cb997042-f52c-4c2c-a772-1aed2dd5673e"
         },
         {
-          "label": "حادّ وعالي التباين",
+          "label": "حادّ عالي التباين",
           "value": "strong",
           "key": "1b4cb257-81c5-4fd6-aac6-f3b1a6c013b3"
         },
@@ -132,82 +789,316 @@
       ]
     },
     {
-      "id": "global_border_strength",
-      "key": "9f34d743-c503-4338-aaa1-670c52a10030",
-      "type": "items",
-      "format": "dropdown-list",
-      "icon": "sicon-border-radius",
-      "label": "سماكة الحدود والفواصل",
-      "description": "وضوح الخطوط الرقيقة حول البطاقات والحقول والفواصل. «خفيف» يمنح مظهرًا مسطّحًا تكفي فيه الخلفية للفصل، و«قوي» يجعل حدود البطاقات واضحة. تُبنى على حبر اللوحة نفسه فلا تتعارض مع لون الخلفية، ولا تُطبَّق في الوضع الليلي.",
-      "source": "Manual",
-      "required": false,
-      "selected": [
-        {
-          "label": "افتراضي الثيم",
-          "value": "theme",
-          "key": "5695fd01-a792-42be-ac74-056e238b1ffe"
-        }
-      ],
-      "options": [
-        {
-          "label": "افتراضي الثيم",
-          "value": "theme",
-          "key": "5695fd01-a792-42be-ac74-056e238b1ffe"
-        },
-        {
-          "label": "خفيف",
-          "value": "soft",
-          "key": "86568218-14fa-406d-a780-72cf7ca43ea8"
-        },
-        {
-          "label": "قوي",
-          "value": "strong",
-          "key": "a888358d-b8ca-4459-ac69-4e501fdc6419"
-        }
-      ]
+      "type": "static",
+      "format": "title",
+      "id": "static-title-global-bg-base",
+      "value": "خلفية الصفحة الأساسية · CSS",
+      "variant": "h6"
     },
     {
-      "id": "global_accent_mode",
-      "key": "8809cba4-e62a-4ba5-86e8-f5ea99e5de2f",
-      "type": "items",
-      "format": "dropdown-list",
-      "icon": "sicon-color-swatch",
-      "label": "مصدر لون الهوية",
-      "description": "«لون سلة» يقرأ اللون الذي اخترته في لوحة سلة، فيبقى للمتجر مصدر لون واحد. اختر «لون مخصص» فقط إذا أردت لونًا للثيم يختلف عن لون اللوحة — وحينها يصبح هذا اللون هو المرجع لكل الأقسام التي ترث.",
-      "source": "Manual",
-      "required": false,
-      "selected": [
-        {
-          "label": "لون سلة (افتراضي)",
-          "value": "salla",
-          "key": "1ecd1d4b-4c40-4b53-8bb8-2d4b8d92985a"
-        }
-      ],
-      "options": [
-        {
-          "label": "لون سلة (افتراضي)",
-          "value": "salla",
-          "key": "1ecd1d4b-4c40-4b53-8bb8-2d4b8d92985a"
-        },
-        {
-          "label": "لون مخصص للثيم",
-          "value": "custom",
-          "key": "acbd2f08-d682-4181-af2f-859ca930c1e7"
-        }
-      ]
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-global-bg-base",
+      "value": "لون الصفحة الأساسي نهارًا وليلاً. يظهر مباشرة عند اختيار «لون ثابت»، ويبقى طبقة احتياطية تحت وسائط الخلفية. لا يغيّر ألوان الأسطح أدناه؛ لكل سطح إعداده المستقل."
     },
     {
-      "id": "global_accent_color",
+      "id": "global_bg_color",
       "type": "string",
       "format": "color",
       "icon": "sicon-color-swatch",
-      "label": "اللون المخصص",
-      "description": "لون واحد يُستخدم للتأكيد: الأزرار، الحلقات، الأرقام، روابط الإجراء. لا يُستخدم إلا عند اختيار «لون مخصص» أعلاه؛ وحينها يصبح مرجع كل قسم يرث.",
+      "label": "لون الصفحة",
+      "description": "اللون الذي تُرسم به الصفحة كلها نهارًا. يُستخدم أيضًا لونًا احتياطيًا تحت الصورة أو الفيديو أثناء تحميله، فلا يظهر أبيض في أول إطار. لا يمسّ ألوان الألواح أو البطاقات.",
       "required": false,
-      "value": "#004956",
+      "value": "#ffffff",
       "conditions": [
         {
-          "id": "global_accent_mode",
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "id": "global_bg_color_dark",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-brightness",
+      "label": "لون الصفحة ليلًا",
+      "description": "لون الصفحة في الوضع الليلي. اختر لونًا داكنًا يحمل نفس صبغة لونك النهاري ليبقى المتجر متّسقًا بعد المغرب، أو اتركه على ليل الثيم إن كان لونك النهاري داكنًا أصلًا.",
+      "required": false,
+      "value": "#0b0e14",
+      "conditions": [
+        {
+          "id": "global_bg_type",
+          "operation": "=",
+          "value": "solid"
+        }
+      ]
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-global-elements",
+      "value": "الأسطح والنصوص المستقلة · CSS",
+      "variant": "h6"
+    },
+    {
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-global-elements",
+      "value": "كل سطح هنا قراره وحده: «اتبع الإعداد العام» يأخذ لونه من مجموعة الألوان أعلاه، و«لون مخصص» يغيّر هذا السطح وحده دون أن يمسّ جيرانه أو النصوص. لكل لون وجه ليلي مستقل، فما تختاره يظهر نهارًا وليلًا."
+    },
+    {
+      "id": "global_surface_1_mode",
+      "key": "e6839ebd-cce6-4e55-8464-2bdbea9ecd19",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-layer",
+      "label": "السطح الأول (اللوحات)",
+      "description": "أعلى سطح فوق الصفحة: ألواح الأقسام والبطاقات المرتفعة. «اتبع الإعداد العام» يجعله يتحرك مع مجموعة الخلفيات، و«لون مخصص» يعطيه لونه الخاص بلا أن يغيّر السطح الثاني أو الثالث.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "147be9af-02c1-461f-a9cd-e8ce4f77c381"
+        }
+      ],
+      "options": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "147be9af-02c1-461f-a9cd-e8ce4f77c381"
+        },
+        {
+          "label": "لون مخصص",
+          "value": "custom",
+          "key": "f2e44ce7-9cd5-4120-bb75-614f71e67c80"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_1_color",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-format-color-fill",
+      "label": "لون اللوحات والبطاقات",
+      "description": "اللون النهاري للسطح الأول. يُستخدم أيضًا خلفيةً افتراضية لبطاقة المنتج، فبطاقة المنتج تتبعه ما لم تختر لها لونًا في لوحة الكارت.",
+      "required": false,
+      "value": "#ffffff",
+      "conditions": [
+        {
+          "id": "global_surface_1_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_1_color_dark",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-brightness",
+      "label": "لون اللوحات والبطاقات ليلًا",
+      "description": "لون السطح الأول في الوضع الليلي. اجعله أفتح قليلًا من لون الصفحة الليلي ليبقى السطح مرتفعًا بصريًا بدل أن يذوب فيها.",
+      "required": false,
+      "value": "#141923",
+      "conditions": [
+        {
+          "id": "global_surface_1_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_2_mode",
+      "key": "e2aa28e9-1270-4890-a9ab-acbba3c04e1e",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-row-vertical",
+      "label": "السطح الثاني (الأشرطة)",
+      "description": "السطح الذي يحمل الشرائح والحقول: شريط الفلترة، حقول الإدخال، الشرائط بين الأقسام. مستقل عن الأول لأن وظيفته مختلفة: هو شريط داخل اللوح لا لوح.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "19ad705a-2a2e-4fa9-a861-47bd895098f8"
+        }
+      ],
+      "options": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "19ad705a-2a2e-4fa9-a861-47bd895098f8"
+        },
+        {
+          "label": "لون مخصص",
+          "value": "custom",
+          "key": "7160fa78-c362-4d4a-b52a-496755384882"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_2_color",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-format-color-fill",
+      "label": "لون الأشرطة والأقسام",
+      "description": "اللون النهاري للسطح الثاني. يتبعه بئر صورة المنتج افتراضيًا، فحين تغيّر هذا اللون يتحرك معك الحوض الذي تقف عليه صورة المنتج.",
+      "required": false,
+      "value": "#f5f7f9",
+      "conditions": [
+        {
+          "id": "global_surface_2_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_2_color_dark",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-brightness",
+      "label": "لون الأشرطة والأقسام ليلًا",
+      "description": "لون السطح الثاني في الوضع الليلي. يُستخدم أيضًا لونًا لبئر صورة المنتج ليلًا، فاختره بحيث تظهر الصورة فوقه بوضوح.",
+      "required": false,
+      "value": "#1b212c",
+      "conditions": [
+        {
+          "id": "global_surface_2_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_3_mode",
+      "key": "3a0d158d-b738-4fcf-958b-d731da9e3e28",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-layer",
+      "label": "السطح الثالث (الغائر)",
+      "description": "أعمق سطح: الخلفيات المضغوطة داخل البطاقات والحقول. عكس اتجاه الأول — أغمق من الصفحة لا أفتح — حتى يقرأه الزائر كحفرة لا كبروز.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "ecf5d208-86a8-4d00-91c0-d7b696cf44fa"
+        }
+      ],
+      "options": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "ecf5d208-86a8-4d00-91c0-d7b696cf44fa"
+        },
+        {
+          "label": "لون مخصص",
+          "value": "custom",
+          "key": "0c4e8bf0-f57e-4e2d-90b2-3045a34a837d"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_3_color",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-format-color-fill",
+      "label": "لون الحقول والمناطق الغائرة",
+      "description": "اللون النهاري للسطح الثالث. اجعله أغمق من السطح الأول بدرجة أو درجتين، وإلا فقد الفرق بين «بروز» و«حفرة» معناه.",
+      "required": false,
+      "value": "#eceff3",
+      "conditions": [
+        {
+          "id": "global_surface_3_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "id": "global_surface_3_color_dark",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-brightness",
+      "label": "لون الحقول والمناطق الغائرة ليلًا",
+      "description": "لون السطح الثالث في الوضع الليلي. في الليل ينقلب الاتجاه: الأغمق هو الأعمق، فاجعله أغمق من لون السطح الأول الليلي.",
+      "required": false,
+      "value": "#242b37",
+      "conditions": [
+        {
+          "id": "global_surface_3_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "id": "global_muted_text_mode",
+      "key": "5f9b03d2-618a-46b8-b050-c9bfd9c20e28",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-format-color-text",
+      "label": "النص الخافت",
+      "description": "لون التسميات الصغيرة والسعر القديم والعدّادات — النص الذي يجب أن يُقرأ ولا ينافس النص الأساسي. مستقل عن الخلفية عمدًا: من يريد تسميات أوضح لا يجب أن يحرّك صفحته كلها.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "d9608004-284c-48a9-8232-11e680ce1543"
+        }
+      ],
+      "options": [
+        {
+          "label": "اتبع الإعداد العام",
+          "value": "inherit",
+          "key": "d9608004-284c-48a9-8232-11e680ce1543"
+        },
+        {
+          "label": "لون مخصص",
+          "value": "custom",
+          "key": "3600285b-fb2a-46db-8a7d-e5f5ad234ad2"
+        }
+      ]
+    },
+    {
+      "id": "global_muted_text_color",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-format-color-text",
+      "label": "لون النص الخافت",
+      "description": "اللون النهاري للنص الخافت. كلما اقترب من لون النص الأساسي قلّ التمييز بينهما، وكلما ابتعد صعب قراءته على الأسطح الفاتحة. اختبره على أصغر نص عندك.",
+      "required": false,
+      "value": "#7c8082",
+      "conditions": [
+        {
+          "id": "global_muted_text_mode",
+          "operation": "=",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "id": "global_muted_text_color_dark",
+      "type": "string",
+      "format": "color",
+      "icon": "sicon-brightness",
+      "label": "لون النص الخافت ليلًا",
+      "description": "لون النص الخافت في الوضع الليلي. يحتاج إضاءة أعلى من النهاري لأن العين تقرأ النص الرمادي على خلفية داكنة أسوأ مما تقرأه على فاتحة.",
+      "required": false,
+      "value": "#8d95a2",
+      "conditions": [
+        {
+          "id": "global_muted_text_mode",
           "operation": "=",
           "value": "custom"
         }
@@ -216,15 +1107,23 @@
     {
       "type": "static",
       "format": "title",
+      "id": "static-title-global-interface",
+      "value": "إعدادات الواجهة",
+      "variant": "h4",
+      "icon": "sicon-typography"
+    },
+    {
+      "type": "static",
+      "format": "title",
       "id": "static-title-global-type",
-      "value": "الخطوط والنصوص",
+      "value": "الخطوط والنصوص · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-global-type",
-      "value": "أحجام النصوص وسُمكها والمسافة بين الأسطر. تغيير واحد هنا يحرّك المقياس كله — العناوين وأسماء المنتجات والأزرار والوصف — لأن كل الأحجام مضروبة في مقياس واحد. خط المتجر نفسه يأتي من إعدادات سلة، ولا يُكرَّر هنا."
+      "value": "مقياس واحد يكبّر أو يصغّر العناوين وأسماء المنتجات والأوصاف والأزرار معًا، فيبقى كل شيء متناسبًا. «خط المتجر» يترك النصوص على خط متجرك من لوحة سلة، ويمكنك اختيار خط بديل للنصوص."
     },
     {
       "id": "global_type_scale",
@@ -317,6 +1216,40 @@
       ]
     },
     {
+      "id": "global_base_font",
+      "key": "ee3800f2-1f89-45ed-8542-2c4109148443",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-typography",
+      "label": "خط النصوص الأساسي",
+      "description": "يضبط خط المتن في الصفحة كلها. «خط المتجر» يُبقي خط سلة، و«الخط التحريري» يعطيه طابعًا مختلفًا. العناصر التي تملك خطًا خاصًا — مثل العناوين — لا تتغير تلقائيًا.",
+      "required": false,
+      "options": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "6f54ce62-893f-4846-8fbf-7e1ce92f8f6a"
+        },
+        {
+          "label": "خط المتجر",
+          "value": "main",
+          "key": "1c3ca60f-2cec-4ea7-85d0-e5c960d4b60b"
+        },
+        {
+          "label": "الخط التحريري",
+          "value": "display",
+          "key": "8b0f13e3-7a3b-4ec9-95d5-898361fb62d8"
+        }
+      ],
+      "selected": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "a4120180-ee50-43ad-addd-0f7800e0686d"
+        }
+      ]
+    },
+    {
       "id": "global_heading_font",
       "key": "024b3fce-88fe-4430-89d0-cc59dfe177e5",
       "type": "items",
@@ -395,14 +1328,14 @@
       "type": "static",
       "format": "title",
       "id": "static-title-global-scale",
-      "value": "المقاسات والمساحات",
+      "value": "المقاسات والمساحات · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-global-scale",
-      "value": "عرض المحتوى وهوامشه والمسافات بين الأقسام وكثافة العناصر داخل القسم. هذه القيم تحدد شكل الشبكة في كل الصفحات، وتُقرأ قبل أن يقرأ أي قسم قيمته الخاصة، فالقسم الذي خصّص قيمته يبقى على تصميمه."
+      "value": "عرض المحتوى ومسافاته: كم يبعد المحتوى عن حواف الشاشة، والمسافة بين قسم وقسم، وكثافة العناصر، واستدارة الزوايا في البطاقات والصور. القسم الذي خصّص قيمته يبقى على تصميمه."
     },
     {
       "id": "global_container",
@@ -500,8 +1433,8 @@
       "type": "items",
       "format": "dropdown-list",
       "icon": "sicon-row-vertical",
-      "label": "المسافة بين الأقسام",
-      "description": "فراغ يُضاف بين قسمين متتاليين في الصفحة الرئيسية. الافتراضي بلا فاصل: كل قسم يقدّم مساحته الخاصة. زدها إذا كانت الأقسام متلاصقة وتحتاج تنفّسًا — لا تُضف مسافة داخل القسم نفسه.",
+      "label": "المسافة بين الأقسام المتجاورة",
+      "description": "فراغ إضافي بين أي قسمين متجاورين يحملان الصنف .s-block؛ في الصفحة الرئيسية هذا هو الفاصل بين البلوكات، وقد يظهر أيضًا حيث يضع التاجر بلوكات في صفحة أخرى. لا يضيف مسافة داخل القسم ولا يغيّر تباعد العناصر بداخله.",
       "source": "Manual",
       "required": false,
       "selected": [
@@ -581,7 +1514,7 @@
       "format": "dropdown-list",
       "icon": "sicon-border-radius",
       "label": "استدارة الزوايا",
-      "description": "استدارة موحّدة لكل الزوايا في المتجر: البطاقات والصور والألواح والحقول. المقياس متناسب، فاختيار «خفيفة» يصغّر كل درجة بنسبتها ولا يجمّدها على رقم واحد. لا يمسّ كارت المنتج (له إعداد مستقل) ولا الأزرار (لها إعداد مستقل).",
+      "description": "يضبط ميل الزوايا في الصفحة كلها: البطاقات والأزرار والحقول والصور، بنسب متساوية. كل عنصر له إعداد خاص يحتفظ بقيمته.",
       "source": "Manual",
       "required": false,
       "selected": [
@@ -678,14 +1611,14 @@
       "type": "static",
       "format": "title",
       "id": "static-title-global-elevation",
-      "value": "الظلال والحدود",
+      "value": "الظلال والحدود · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-global-elevation",
-      "value": "عمق البطاقات والقوائم والنوافذ، ووضوح الخطوط الرقيقة حولها. الظل في هذا الثيم هو حبر النص نفسه بشفافية منخفضة، فيعمل على أي خلفية يختارها التاجر. «بدون ظلال» تعني كل المستويات: البطاقة والقائمة والدرج والنافذة."
+      "value": "عمق البطاقات والقوائم والنوافذ، ووضوح حدودها الفاصلة. الظل يتبع لون نص الصفحة نفسه، فيبدو طبيعيًا على أي خلفية اخترتها. و«قوة الحدود» تضبط وزن الخطوط الرفيعة نهارًا وليلاً."
     },
     {
       "id": "global_shadow",
@@ -744,17 +1677,100 @@
       "selected": true
     },
     {
+      "id": "global_border_strength",
+      "key": "9f34d743-c503-4338-aaa1-670c52a10030",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-border-radius",
+      "label": "سماكة الحدود والفواصل",
+      "description": "وضوح الخطوط الرفيعة حول البطاقات وحقول الإدخال والفواصل، نهارًا وليلاً. «خفيفة» تُبقي الإطارات هادئة، و«قوية» تُظهرها بوضوح. للوضع الليلي درجة مناسبة من نفس الوزن، فالتغيير يظهر في الحالتين.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "5695fd01-a792-42be-ac74-056e238b1ffe"
+        }
+      ],
+      "options": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "5695fd01-a792-42be-ac74-056e238b1ffe"
+        },
+        {
+          "label": "خفيف",
+          "value": "soft",
+          "key": "86568218-14fa-406d-a780-72cf7ca43ea8"
+        },
+        {
+          "label": "قوي",
+          "value": "strong",
+          "key": "a888358d-b8ca-4459-ac69-4e501fdc6419"
+        }
+      ]
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-global-overlay",
+      "value": "الطبقات والتعتيم · CSS",
+      "variant": "h6"
+    },
+    {
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-global-overlay",
+      "value": "درجة تعتيم حجابات النوافذ والأدراج، وطبقات التعتيم في بلوكات الصفحة الرئيسية. لا تتحكم في حجاب صورة أو فيديو خلفية الصفحة، ولا في لون الصفحة أثناء قفل التمرير."
+    },
+    {
+      "id": "global_overlay",
+      "key": "669d2f46-957f-410e-97d4-3b6da782f8c3",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-color-swatch",
+      "label": "شدة التعتيم",
+      "description": "درجة تعتيم الحجاب الذي يغطي الصفحة خلف النوافذ والأدراج الجانبية، وطبقات التعتيم داخل بلوكات الصفحة الرئيسية. «فاتح» يُبقي ما خلفها أوضح، و«داكن» يزيده. لا يتحكم في تعتيم صورة أو فيديو خلفية الصفحة.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "194e4212-fbc0-4828-b673-28ce4987f7bb"
+        }
+      ],
+      "options": [
+        {
+          "label": "افتراضي الثيم",
+          "value": "theme",
+          "key": "194e4212-fbc0-4828-b673-28ce4987f7bb"
+        },
+        {
+          "label": "فاتح",
+          "value": "light",
+          "key": "909f439e-9134-475b-ac83-cb097103dec9"
+        },
+        {
+          "label": "داكن",
+          "value": "dark",
+          "key": "01998111-636c-41a9-b770-e7863394969f"
+        }
+      ]
+    },
+    {
       "type": "static",
       "format": "title",
       "id": "static-title-global-buttons",
-      "value": "الأزرار",
+      "value": "الأزرار · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-global-buttons",
-      "value": "شكل كل أزرار المتجر وحجمها: أزرار الإضافة إلى السلة، وإتمام الطلب، وأزرار أقسام الصفحة الرئيسية. تُطبَّق على أزرار الثيم وأزرار سلة المدمجة معًا، وتترك الأزرار التي صُمّمت بشكل خاص على حالها إن لم تختر شيئًا."
+      "value": "الشكل يصل أزرار الثيم وأزرار سلة معًا. أما الارتفاع وحجم الخط والوزن فتطبَّق على أزرار الثيم، ولأزرار سلة مقاساتها الخاصة."
     },
     {
       "id": "global_button_shape",
@@ -935,14 +1951,14 @@
       "type": "static",
       "format": "title",
       "id": "static-title-global-icons",
-      "value": "الأيقونات",
+      "value": "الأيقونات · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-global-icons",
-      "value": "حجم واحد لأيقونات المتجر: السلة، البحث، المفضلة، الحساب، أسهم المعارض، أيقونات القوائم. الأيقونات تأخذ لون النص الذي حولها تلقائيًا، فلا تحتاج إعدادًا مستقلًا للون."
+      "value": "حجم واحد لرموز الواجهة التي تحمل «icon» في صنفها، مثل البحث والسلة وأزرار المعرض. لا يغيّر حجم الأزرار المحيطة، ولون الرمز يتبع النص المحيط به تلقائيًا."
     },
     {
       "id": "global_icon_size",
@@ -951,7 +1967,7 @@
       "format": "dropdown-list",
       "icon": "sicon-layout",
       "label": "حجم الأيقونات",
-      "description": "القياس الموحّد لكل الأيقونات. رقم أكبر يزيد وضوحها على الشاشات الصغيرة ويوسّع الأزرار التي تحيط بها، وأصغر يجعل الشرائط أعلى كثافة. «افتراضي الثيم» يترك كل أيقونة على مقاسها المصمّم.",
+      "description": "يضبط حجم الرسم نفسه لأي رمز يحمل «icon» في صنفه — مثل أيقونات البحث والسلة وأزرار المعرض — سواء كان خط سلة أو SVG. لا يضبط ارتفاع الزر ولا عرضه؛ القاعدة تستهدف عنصر الرمز لا غلافه. «افتراضي الثيم» يترك كل رمز على مقاسه المصمّم.",
       "source": "Manual",
       "required": false,
       "selected": [
@@ -998,14 +2014,22 @@
       "type": "static",
       "format": "title",
       "id": "static-title-global-motion",
-      "value": "الحركة والتفاعل",
+      "value": "الحركة",
+      "variant": "h4",
+      "icon": "sicon-motion"
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-global-motion-speed",
+      "value": "الحركة والظهور التدريجي · JS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
-      "id": "static-desc-global-motion",
-      "value": "سرعة انتقالات المتجر ومنحنى حركتها، وظهور العناصر أثناء التمرير. هذه القيم لا تُغيّر الشكل بل الإحساس: متجر هادئ يتحرك ببطء، ومتجر سريع يستجيب فورًا. كل الحركات تحترم إعداد تقليل الحركة في جهاز الزائر في كل الأحوال."
+      "id": "static-desc-global-motion-speed",
+      "value": "هذه الخيارات تغيّر إحساس المتجر لا شكله. «تقليل الحركة» يوقف كل الأنيميشن في المتجر، و«إظهار العناصر أثناء التمرير» يجعل الأقسام تظهر بهدوء عند وصولك إليها. الخياران يظهران لكل زائر مهما كان جهازه، والزائر الذي يطلب تقليل الحركة في نظامه لا يرى أي حركة في الحالتين."
     },
     {
       "id": "global_motion_speed",
@@ -1014,7 +2038,7 @@
       "format": "dropdown-list",
       "icon": "sicon-motion",
       "label": "سرعة الحركة",
-      "description": "مضاعف واحد لكل مدة انتقال في المتجر: فتح القوائم، تبديل الصور، ظهور الشرائط، تأثيرات التحويم. «هادئة» تُبطئ كل شيء بنسبة واحدة، و«سريعة» تُسرّعه. «بدون حركة» تُنهي كل انتقال في ١ مللي ثانية بدل إيقافه تمامًا، حتى لا تبقى عناصر عالقة في منتصف حركتها.",
+      "description": "مدة كل حركة في المتجر: فتح القوائم، تبديل الصور، ظهور الشرائط، تأثيرات التحويم. «هادئة» تُبطئها كلها بنسبة واحدة، و«سريعة» تُسرّعها. «بدون حركة» يجعلها تنتهي فورًا بدل أن تتوقف في منتصفها، فلا تبقى عناصر عالقة.",
       "source": "Manual",
       "required": false,
       "selected": [
@@ -1054,7 +2078,7 @@
       "format": "dropdown-list",
       "icon": "sicon-motion",
       "label": "منحنى الحركة",
-      "description": "طريقة تسارع الحركة وتباطئها. «ناعم» يبدأ ببطء وينتهي بهدوء، و«حادّ» يستجيب فورًا مع ارتداد خفيف، و«خطي» بسرعة ثابتة. يُطبَّق على الانتقالات كلها في المتجر.",
+      "description": "إحساس الحركة لا مدّتها. «ناعم» يبدأ ببطء ثم يستقر، و«حادّ» ينطلق سريعًا ويتوقف فجأة، و«خطي» بسرعة ثابتة بلا تسارع.",
       "source": "Manual",
       "required": false,
       "selected": [
@@ -1093,7 +2117,7 @@
       "format": "switch",
       "icon": "sicon-motion",
       "label": "تقليل الحركة للجميع",
-      "description": "يُنهي كل الحركات والانتقالات في المتجر لكل الزوار، لا لمن فعّلها في جهازه فقط. مفيد للمتاجر التي تعاني من شكاوى الدوار الحركي. لا يخفي أي محتوى: العناصر تظهر في مكانها النهائي مباشرة.",
+      "description": "يوقف كل حركة في المتجر لكل الزوار، لا لمن طلبها في جهازه فقط. يوقف أيضًا الظهور التدريجي أثناء التمرير. لا يخفي أي محتوى: كل عنصر يظهر في مكانه النهائي مباشرة.",
       "required": false,
       "value": false,
       "selected": false
@@ -1104,7 +2128,7 @@
       "format": "switch",
       "icon": "sicon-toggle-off",
       "label": "إظهار العناصر تدريجيًا أثناء التمرير",
-      "description": "كل قسم يظهر بهدوء عند وصوله إلى الشاشة: العناوين ترتفع كلمة بكلمة، والكروت تتتابع بفاصل ٠٫١٦ ثانية. تحدث مرة واحدة، ولا تُخفي المحتوى إن كانت الحركة معطّلة في جهاز الزائر.",
+      "description": "يُظهر عناصر الصفحة بحركة خفيفة عند وصولها إلى الشاشة، مرة واحدة لكل زائر، في كل صفحات المتجر. العناصر التي لها حركتها الخاصة مستثناة، ولا يعمل مع تقليل الحركة من الجهاز أو من إعداد «تقليل الحركة للجميع».",
       "required": false,
       "value": true,
       "selected": true
@@ -1112,63 +2136,21 @@
     {
       "type": "static",
       "format": "title",
-      "id": "static-title-global-surfaces",
-      "value": "الأسطح والطبقات",
-      "variant": "h6"
+      "id": "static-label2",
+      "value": "الهيدر والتنقل",
+      "variant": "h4"
     },
     {
       "type": "static",
       "format": "description",
-      "id": "static-desc-global-surfaces",
-      "value": "الطبقة التي تفصل ما فوق الصفحة عمّا تحتها: خلفية أدراج السلة والقوائم الجانبية والنوافذ المنبثقة، وتظليل الصور التي تُكتب فوقها العناوين. قيمة واحدة تحكمها كلها حتى لا تختلف شدة التعتيم من قسم لآخر."
-    },
-    {
-      "id": "global_overlay",
-      "key": "669d2f46-957f-410e-97d4-3b6da782f8c3",
-      "type": "items",
-      "format": "dropdown-list",
-      "icon": "sicon-color-swatch",
-      "label": "تعتيم الطبقات",
-      "description": "شدة التعتيم خلف النوافذ والأدراج، وفوق الصور التي تحمل نصًا. «فاتحة» تُبقي الصورة مرئية بوضوح، و«داكنة» تعطي النص تباينًا أعلى على الصور المزدحمة. «افتراضي الثيم» يترك كل سطح على شدة تصميمه.",
-      "source": "Manual",
-      "required": false,
-      "selected": [
-        {
-          "label": "افتراضي الثيم",
-          "value": "theme",
-          "key": "194e4212-fbc0-4828-b673-28ce4987f7bb"
-        }
-      ],
-      "options": [
-        {
-          "label": "افتراضي الثيم",
-          "value": "theme",
-          "key": "194e4212-fbc0-4828-b673-28ce4987f7bb"
-        },
-        {
-          "label": "فاتحة",
-          "value": "light",
-          "key": "909f439e-9134-475b-ac83-cb097103dec9"
-        },
-        {
-          "label": "داكنة",
-          "value": "dark",
-          "key": "01998111-636c-41a9-b770-e7863394969f"
-        }
-      ]
-    },
-    {
-      "type": "static",
-      "format": "title",
-      "id": "static-label2",
-      "value": "الهيدر والقائمة",
-      "variant": "h6"
+      "id": "static-desc-header",
+      "value": "الهيدر والميجا منيو وكارت المنتج داخلها. الترتيب من البنية إلى السطح ثم المحتوى، فالتخصيص هنا لا يمسّ بقية المتجر."
     },
     {
       "type": "static",
       "format": "title",
       "id": "static-title-hf-shape",
-      "value": "الشكل والبنية",
+      "value": "الشكل والبنية · HTML",
       "variant": "h6"
     },
     {
@@ -1254,7 +2236,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-hf-logo",
-      "value": "الشعار",
+      "value": "الشعار · HTML",
       "variant": "h6"
     },
     {
@@ -1272,7 +2254,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-hf-sticky",
-      "value": "التثبيت والسطح",
+      "value": "التثبيت والسطح · JS",
       "variant": "h6"
     },
     {
@@ -1347,7 +2329,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-hf-colors",
-      "value": "الألوان",
+      "value": "الألوان · CSS",
       "variant": "h6"
     },
     {
@@ -1374,7 +2356,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-hf-links",
-      "value": "الروابط",
+      "value": "الروابط والخط · CSS",
       "variant": "h6"
     },
     {
@@ -1453,7 +2435,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-hf-icons",
-      "value": "الأزرار والأيقونات",
+      "value": "الأزرار والأيقونات · HTML",
       "variant": "h6"
     },
     {
@@ -1607,14 +2589,14 @@
       "type": "static",
       "format": "title",
       "id": "static-title-hf-curtain",
-      "value": "الميجا منيو",
+      "value": "الميجا منيو · HTML",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-hf-curtain",
-      "value": "سلة تدعم مستويين من التصنيفات، لذا لا تُبنى الخانة الثالثة من التصنيفات. اربط كل خانة بتصنيف لتظهر عند تمرير المؤشر على التصنيف أو أحد فروعه. كل خانة إما منتج مميز أو صورة."
+      "value": "اربط كل خانة بتصنيف لتظهر عند تمرير المؤشر عليه أو على فروعه. كل خانة إما منتج مميز أو صورة."
     },
     {
       "id": "header_mega_layout",
@@ -1649,14 +2631,14 @@
       "type": "static",
       "format": "title",
       "id": "static-title-mega-card",
-      "value": "كارت المنتج في الميجا منيو",
+      "value": "كارت الميجا منيو · CSS",
       "variant": "h6"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-mega-card",
-      "value": "كروت الميجا منيو ترث «إعدادات كارت المنتج» تلقائيًا: الألوان والاستدارة ونسبة الصورة والخط والظل. فعّل التخصيص لتغيير خصائص بعينها هنا فقط دون بقية المتجر؛ كل خاصية تبقى على «مثل المتجر» ترجع للإعداد العام فورًا وبمجرد تغييره لاحقًا."
+      "value": "كروت الميجا منيو ترث إعدادات كارت المنتج تلقائيًا. فعّل التخصيص لتغيير خصائص بعينها هنا فقط؛ وكل خاصية تبقى على «مثل المتجر» تعود للإعداد العام فورًا."
     },
     {
       "type": "boolean",
@@ -2389,13 +3371,138 @@
       "format": "title",
       "id": "static-title-product-card",
       "value": "كارت المنتج",
-      "variant": "h6"
+      "variant": "h4"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-product-card",
-      "value": "تُطبَّق على كارت المنتج في كل الصفحات: الرئيسية والتصنيفات والبحث والمنتجات المشابهة. تغيير واحد هنا يسري على الجميع."
+      "value": "تُطبَّق على كارت المنتج في كل الصفحات. العناصر أولًا، ثم الصورة، ثم التفاعل، ثم السطح، ثم تفاصيل الشارة."
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-pc-content",
+      "value": "المحتوى والعناصر · HTML",
+      "variant": "h6"
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-tag",
+      "label": "شارة المنتج",
+      "description": "تلتصق بحافة الكارت العلوية: نصفها على الصفحة ونصفها على الصورة، ويحيط بها إطار من لون الكارت نفسه فتبدو مقتطعة منه. تحمل «العنوان الترويجي» من صفحة المنتج أو شارة الحملة أو نسبة الخصم أو «نفدت الكمية».",
+      "id": "product_card_badge",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-note",
+      "label": "الوصف المختصر",
+      "description": "سطر تحت اسم المنتج من «الوصف المختصر»، وإن غاب يُقتطع من وصف المنتج. إطفاؤه يجعل الكارت اسمًا وسعرًا فقط.",
+      "id": "product_card_desc",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "number",
+      "icon": "sicon-format-text",
+      "label": "عدد أسطر الوصف",
+      "description": "ما زاد على هذا العدد يُقتطع بثلاث نقاط. سطر واحد يجعل صف الكروت أقصر وأهدأ.",
+      "id": "product_card_desc_lines",
+      "format": "integer",
+      "required": false,
+      "value": 1,
+      "minimum": 1,
+      "maximum": 4,
+      "step": 1,
+      "conditions": [
+        {
+          "id": "product_card_desc",
+          "operation": "=",
+          "value": true
+        }
+      ]
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-star2",
+      "label": "تقييم النجوم",
+      "description": "يظهر متوسط التقييم أسفل الوصف. المنتج بلا مراجعات يظهر له «لا تقييمات» إن كان خياره مفعّلًا.",
+      "id": "product_card_rating",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-messages",
+      "label": "عدد التقييمات",
+      "description": "يُكتب بين قوسين بعد المتوسط، مثل ٤٫٨ (١٢٠).",
+      "id": "product_card_rating_count",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true,
+      "conditions": [
+        {
+          "id": "product_card_rating",
+          "operation": "=",
+          "value": true
+        }
+      ]
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-star-o",
+      "label": "إظهار حالة عدم وجود تقييمات",
+      "description": "يعرض «لا تقييمات» للمنتجات التي لم تُراجَع. إخفاؤه يجعل الكارت أهدأ ولا يؤثر على محاذاة صف الكروت.",
+      "id": "product_card_rating_empty",
+      "format": "switch",
+      "required": false,
+      "value": false,
+      "selected": false,
+      "conditions": [
+        {
+          "id": "product_card_rating",
+          "operation": "=",
+          "value": true
+        }
+      ]
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-heart",
+      "label": "زر المفضلة",
+      "description": "قلب أعلى الصورة يحفظ المنتج دون فتح صفحته. إطفاؤه يترك المفضلة في صفحة المنتج.",
+      "id": "product_card_wishlist",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "زر «أعلمني عند التوفر»",
+      "description": "يظهر في كارت المنتج النافد بدل زر الإضافة، ويسجّل طلب إشعار عند توفره.",
+      "id": "notify_when_available_in_card",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-pc-media",
+      "value": "الصور والعرض · CSS",
+      "variant": "h6"
     },
     {
       "id": "product_card_img_ratio",
@@ -2505,6 +3612,13 @@
       "source": "Manual"
     },
     {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-pc-interaction",
+      "value": "التفاعل · JS",
+      "variant": "h6"
+    },
+    {
       "id": "product_card_hover",
       "key": "6487deca-a4ef-4aab-a422-bb578413193f",
       "type": "items",
@@ -2556,21 +3670,155 @@
       "selected": true
     },
     {
-      "type": "boolean",
-      "icon": "sicon-tag",
-      "label": "شارة المنتج",
-      "description": "تلتصق بحافة الكارت العلوية: نصفها على الصفحة ونصفها على الصورة، ويحيط بها إطار من لون الكارت نفسه فتبدو مقتطعة منه. تحمل «العنوان الترويجي» من صفحة المنتج أو شارة الحملة أو نسبة الخصم أو «نفدت الكمية».",
-      "id": "product_card_badge",
-      "format": "switch",
-      "required": false,
-      "value": true,
-      "selected": true
+      "type": "static",
+      "format": "title",
+      "id": "static-title-pc-style",
+      "value": "السطح والخط · CSS",
+      "variant": "h6"
     },
+    {
+      "id": "product_card_cart_style",
+      "key": "6565312b-10b4-4ac3-bb54-b6a02853fd36",
+      "type": "items",
+      "format": "dropdown-list",
+      "label": "شكل زر الإضافة إلى السلة",
+      "description": "دائري: زر صغير بأيقونة سلة بجانب السعر. شريط: زر مكتوب بعرض الكارت، أوضح لكنه يستهلك مساحة.",
+      "icon": "sicon-cart",
+      "required": false,
+      "selected": [
         {
+          "label": "دائري بأيقونة (افتراضي)",
+          "value": "circle",
+          "key": "94cd5ce2-7b04-4614-9539-d7cd5c4568aa"
+        }
+      ],
+      "options": [
+        {
+          "label": "دائري بأيقونة",
+          "value": "circle",
+          "key": "958d8478-3301-47a3-83b4-58877b311ddc"
+        },
+        {
+          "label": "شريط مكتوب",
+          "value": "bar",
+          "key": "43b6344c-c858-4479-8eb6-66eb7600329f"
+        }
+      ],
+      "source": "Manual"
+    },
+    {
+      "type": "number",
+      "icon": "sicon-radiobutton",
+      "label": "استدارة زوايا الكارت",
+      "description": "٠ زوايا حادة، و٤٤ تصل إلى شكل الحبة. القيمة الافتراضية ٢٢.",
+      "id": "product_card_radius",
+      "format": "integer",
+      "required": false,
+      "value": 22,
+      "minimum": 0,
+      "maximum": 44,
+      "step": 2
+    },
+    {
+      "type": "string",
+      "icon": "sicon-format-color-fill",
+      "label": "لون خلفية الكارت",
+      "description": "أفتح من خلفية الصفحة يجعل الكارت يبرز، وأغمق يجعل الصورة هي البطلة. يُطبَّق في الوضع النهاري؛ وفي الليلي للكارت ألوانه.",
+      "id": "product_card_bg",
+      "format": "color",
+      "required": false,
+      "value": "#fdfaf3"
+    },
+    {
+      "type": "string",
+      "icon": "sicon-format-color-fill",
+      "label": "لون خلفية الصورة",
+      "description": "اللوح الذي تجلس عليه الصورة، ويظهر حول المنتجات ذات الخلفية الشفافة. نهاري فقط.",
+      "id": "product_card_image_bg",
+      "format": "color",
+      "required": false,
+      "value": "#f4ebdc"
+    },
+    {
+      "type": "string",
+      "icon": "sicon-format-color-text",
+      "label": "لون نصوص الكارت",
+      "description": "الاسم والسعر والتقييم. اختر لونًا يتباين مع خلفية الكارت. نهاري فقط.",
+      "id": "product_card_ink",
+      "format": "color",
+      "required": false,
+      "value": "#2b2519"
+    },
+    {
+      "id": "product_card_shadow",
+      "key": "5c9f64ca-6a1b-4d6a-8c4a-4e87f5af6eff",
+      "type": "items",
+      "format": "dropdown-list",
+      "label": "ظل الكارت",
+      "description": "بلا ظل يندمج الكارت مع الصفحة، والخفيف يفصله قليلًا، والمرتفع يجعله يطفو.",
+      "icon": "sicon-layer",
+      "required": false,
+      "selected": [
+        {
+          "label": "خفيف (افتراضي)",
+          "value": "soft",
+          "key": "4447943e-1e4d-4302-bd81-42ddd78ae629"
+        }
+      ],
+      "options": [
+        {
+          "label": "بلا ظل",
+          "value": "none",
+          "key": "281376fd-69ca-4fb5-b82d-724db59adf54"
+        },
+        {
+          "label": "خفيف",
+          "value": "soft",
+          "key": "964316c8-81bb-4777-940a-2103a3dbf359"
+        },
+        {
+          "label": "مرتفع",
+          "value": "lift",
+          "key": "84009d4e-ef42-4f93-8510-a947daa8aa84"
+        }
+      ],
+      "source": "Manual"
+    },
+    {
+      "id": "product_card_title_font",
+      "key": "13540ec9-77ea-4e95-83ea-458384689f19",
+      "type": "items",
+      "format": "dropdown-list",
+      "label": "خط اسم المنتج",
+      "description": "خط المتجر يبقي الكارت متسقًا مع الصفحة. السيريف يمنح الاسم طابعًا تحريريًا، والأسماء العربية تبقى بخط المتجر.",
+      "icon": "sicon-format-text",
+      "required": false,
+      "selected": [
+        {
+          "label": "خط المتجر (افتراضي)",
+          "value": "main",
+          "key": "a43e9923-eac2-4a3c-a571-116392336d0b"
+        }
+      ],
+      "options": [
+        {
+          "label": "خط المتجر",
+          "value": "main",
+          "key": "26cb9aa3-3d54-4a89-8cf0-b25d74fdb03a"
+        },
+        {
+          "label": "سيريف تحريري",
+          "value": "serif",
+          "key": "11d98ef7-0d69-4644-94b0-86e868aa2f8b"
+        }
+      ],
+      "source": "Manual"
+    },
+    {
       "type": "static",
       "format": "title",
       "id": "static-title-badge-place",
-      "value": "مكان الشارة وشكلها",
+      "value": "مكان الشارة وشكلها · CSS",
       "variant": "h6"
     },
     {
@@ -2769,7 +4017,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-badge-face",
-      "value": "سطح الشارة وإطارها",
+      "value": "سطح الشارة وإطارها · CSS",
       "variant": "h6"
     },
     {
@@ -2919,7 +4167,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-badge-type",
-      "value": "الخط والحشو والتفاصيل",
+      "value": "خط الشارة وحشوها · CSS",
       "variant": "h6"
     },
     {
@@ -3075,7 +4323,7 @@
       "type": "static",
       "format": "title",
       "id": "static-title-badge-content",
-      "value": "محتوى الشارة ونبرتها",
+      "value": "نص الشارة · HTML",
       "variant": "h6"
     },
     {
@@ -3113,6 +4361,13 @@
         }
       ],
       "placeholder": "-{value}%"
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-badge-tone",
+      "value": "نبرة الشارة · CSS",
+      "variant": "h6"
     },
     {
       "id": "product_card_badge_out_tone",
@@ -3209,248 +4464,23 @@
       "source": "Manual"
     },
     {
-      "type": "boolean",
-      "icon": "sicon-note",
-      "label": "الوصف المختصر",
-      "description": "سطر تحت اسم المنتج من «الوصف المختصر»، وإن غاب يُقتطع من وصف المنتج. إطفاؤه يجعل الكارت اسمًا وسعرًا فقط.",
-      "id": "product_card_desc",
-      "format": "switch",
-      "required": false,
-      "value": true,
-      "selected": true
-    },
-    {
-      "type": "number",
-      "icon": "sicon-format-text",
-      "label": "عدد أسطر الوصف",
-      "description": "ما زاد على هذا العدد يُقتطع بثلاث نقاط. سطر واحد يجعل صف الكروت أقصر وأهدأ.",
-      "id": "product_card_desc_lines",
-      "format": "integer",
-      "required": false,
-      "value": 1,
-      "minimum": 1,
-      "maximum": 4,
-      "step": 1,
-      "conditions": [
-        {
-          "id": "product_card_desc",
-          "operation": "=",
-          "value": true
-        }
-      ]
-    },
-    {
-      "type": "boolean",
-      "icon": "sicon-star2",
-      "label": "تقييم النجوم",
-      "description": "يظهر متوسط التقييم أسفل الوصف. المنتج بلا مراجعات يظهر له «لا تقييمات» إن كان خياره مفعّلًا.",
-      "id": "product_card_rating",
-      "format": "switch",
-      "required": false,
-      "value": true,
-      "selected": true
-    },
-    {
-      "type": "boolean",
-      "icon": "sicon-messages",
-      "label": "عدد التقييمات",
-      "description": "يُكتب بين قوسين بعد المتوسط، مثل ٤٫٨ (١٢٠).",
-      "id": "product_card_rating_count",
-      "format": "switch",
-      "required": false,
-      "value": true,
-      "selected": true,
-      "conditions": [
-        {
-          "id": "product_card_rating",
-          "operation": "=",
-          "value": true
-        }
-      ]
-    },
-    {
-      "type": "boolean",
-      "icon": "sicon-star-o",
-      "label": "إظهار حالة عدم وجود تقييمات",
-      "description": "يعرض «لا تقييمات» للمنتجات التي لم تُراجَع. إخفاؤه يجعل الكارت أهدأ ولا يؤثر على محاذاة صف الكروت.",
-      "id": "product_card_rating_empty",
-      "format": "switch",
-      "required": false,
-      "value": false,
-      "selected": false,
-      "conditions": [
-        {
-          "id": "product_card_rating",
-          "operation": "=",
-          "value": true
-        }
-      ]
-    },
-    {
-      "type": "boolean",
-      "icon": "sicon-heart",
-      "label": "زر المفضلة",
-      "description": "قلب أعلى الصورة يحفظ المنتج دون فتح صفحته. إطفاؤه يترك المفضلة في صفحة المنتج.",
-      "id": "product_card_wishlist",
-      "format": "switch",
-      "required": false,
-      "value": true,
-      "selected": true
-    },
-    {
-      "id": "product_card_cart_style",
-      "key": "6565312b-10b4-4ac3-bb54-b6a02853fd36",
-      "type": "items",
-      "format": "dropdown-list",
-      "label": "شكل زر الإضافة إلى السلة",
-      "description": "دائري: زر صغير بأيقونة سلة بجانب السعر. شريط: زر مكتوب بعرض الكارت، أوضح لكنه يستهلك مساحة.",
-      "icon": "sicon-cart",
-      "required": false,
-      "selected": [
-        {
-          "label": "دائري بأيقونة (افتراضي)",
-          "value": "circle",
-          "key": "94cd5ce2-7b04-4614-9539-d7cd5c4568aa"
-        }
-      ],
-      "options": [
-        {
-          "label": "دائري بأيقونة",
-          "value": "circle",
-          "key": "958d8478-3301-47a3-83b4-58877b311ddc"
-        },
-        {
-          "label": "شريط مكتوب",
-          "value": "bar",
-          "key": "43b6344c-c858-4479-8eb6-66eb7600329f"
-        }
-      ],
-      "source": "Manual"
-    },
-    {
-      "type": "number",
-      "icon": "sicon-radiobutton",
-      "label": "استدارة زوايا الكارت",
-      "description": "٠ زوايا حادة، و٤٤ تصل إلى شكل الحبة. القيمة الافتراضية ٢٢.",
-      "id": "product_card_radius",
-      "format": "integer",
-      "required": false,
-      "value": 22,
-      "minimum": 0,
-      "maximum": 44,
-      "step": 2
-    },
-    {
-      "type": "string",
-      "icon": "sicon-format-color-fill",
-      "label": "لون خلفية الكارت",
-      "description": "أفتح من خلفية الصفحة يجعل الكارت يبرز، وأغمق يجعل الصورة هي البطلة. يُطبَّق في الوضع النهاري؛ وفي الليلي للكارت ألوانه.",
-      "id": "product_card_bg",
-      "format": "color",
-      "required": false,
-      "value": "#fdfaf3"
-    },
-    {
-      "type": "string",
-      "icon": "sicon-format-color-fill",
-      "label": "لون خلفية الصورة",
-      "description": "اللوح الذي تجلس عليه الصورة، ويظهر حول المنتجات ذات الخلفية الشفافة. نهاري فقط.",
-      "id": "product_card_image_bg",
-      "format": "color",
-      "required": false,
-      "value": "#f4ebdc"
-    },
-    {
-      "type": "string",
-      "icon": "sicon-format-color-text",
-      "label": "لون نصوص الكارت",
-      "description": "الاسم والسعر والتقييم. اختر لونًا يتباين مع خلفية الكارت. نهاري فقط.",
-      "id": "product_card_ink",
-      "format": "color",
-      "required": false,
-      "value": "#2b2519"
-    },
-    {
-      "id": "product_card_shadow",
-      "key": "5c9f64ca-6a1b-4d6a-8c4a-4e87f5af6eff",
-      "type": "items",
-      "format": "dropdown-list",
-      "label": "ظل الكارت",
-      "description": "بلا ظل يندمج الكارت مع الصفحة، والخفيف يفصله قليلًا، والمرتفع يجعله يطفو.",
-      "icon": "sicon-layer",
-      "required": false,
-      "selected": [
-        {
-          "label": "خفيف (افتراضي)",
-          "value": "soft",
-          "key": "4447943e-1e4d-4302-bd81-42ddd78ae629"
-        }
-      ],
-      "options": [
-        {
-          "label": "بلا ظل",
-          "value": "none",
-          "key": "281376fd-69ca-4fb5-b82d-724db59adf54"
-        },
-        {
-          "label": "خفيف",
-          "value": "soft",
-          "key": "964316c8-81bb-4777-940a-2103a3dbf359"
-        },
-        {
-          "label": "مرتفع",
-          "value": "lift",
-          "key": "84009d4e-ef42-4f93-8510-a947daa8aa84"
-        }
-      ],
-      "source": "Manual"
-    },
-    {
-      "id": "product_card_title_font",
-      "key": "13540ec9-77ea-4e95-83ea-458384689f19",
-      "type": "items",
-      "format": "dropdown-list",
-      "label": "خط اسم المنتج",
-      "description": "خط المتجر يبقي الكارت متسقًا مع الصفحة. السيريف يمنح الاسم طابعًا تحريريًا، والأسماء العربية تبقى بخط المتجر.",
-      "icon": "sicon-format-text",
-      "required": false,
-      "selected": [
-        {
-          "label": "خط المتجر (افتراضي)",
-          "value": "main",
-          "key": "a43e9923-eac2-4a3c-a571-116392336d0b"
-        }
-      ],
-      "options": [
-        {
-          "label": "خط المتجر",
-          "value": "main",
-          "key": "26cb9aa3-3d54-4a89-8cf0-b25d74fdb03a"
-        },
-        {
-          "label": "سيريف تحريري",
-          "value": "serif",
-          "key": "11d98ef7-0d69-4644-94b0-86e868aa2f8b"
-        }
-      ],
-      "source": "Manual"
-    },
-    {
-      "type": "boolean",
-      "icon": "sicon-toggle-off",
-      "label": "زر «أعلمني عند التوفر»",
-      "description": "يظهر في كارت المنتج النافد بدل زر الإضافة، ويسجّل طلب إشعار عند توفره.",
-      "id": "notify_when_available_in_card",
-      "format": "switch",
-      "required": false,
-      "value": true,
-      "selected": true
-    },
-    {
       "type": "static",
       "format": "title",
       "id": "static-label6",
       "value": "صفحة المنتج",
+      "variant": "h4"
+    },
+    {
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-product",
+      "value": "ما يظهر في صفحة المنتج وصفحات القوائم: المحتوى أولًا، ثم عرض الصور، ثم السلوك."
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-product-nav",
+      "value": "التنقل والمحتوى · HTML",
       "variant": "h6"
     },
     {
@@ -3487,15 +4517,11 @@
       "selected": true
     },
     {
-      "type": "boolean",
-      "icon": "sicon-toggle-off",
-      "label": "تثبيت زر الإضافة أسفل الجوال",
-      "description": "يبقي زر الإضافة والكمية ظاهرين أسفل الشاشة أثناء تمرير صفحة المنتج على الجوال. لا تأثير له على سطح المكتب.",
-      "id": "sticky_add_to_cart",
-      "format": "switch",
-      "required": false,
-      "value": true,
-      "selected": true
+      "type": "static",
+      "format": "title",
+      "id": "static-title-product-media",
+      "value": "عرض الصور · CSS",
+      "variant": "h6"
     },
     {
       "id": "slider_background_size",
@@ -3528,6 +4554,24 @@
       "required": true
     },
     {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-product-actions",
+      "value": "السلوك والتفاعل · JS",
+      "variant": "h6"
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "تثبيت زر الإضافة أسفل الجوال",
+      "description": "يبقي زر الإضافة والكمية ظاهرين أسفل الشاشة أثناء تمرير صفحة المنتج على الجوال. لا تأثير له على سطح المكتب.",
+      "id": "sticky_add_to_cart",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
       "type": "boolean",
       "icon": "sicon-toggle-off",
       "label": "تكبير الصور في سليدر صور المنتج",
@@ -3539,10 +4583,187 @@
       "selected": true
     },
     {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-product-layout",
+      "value": "تخطيط صفحة المنتج · HTML",
+      "variant": "h6"
+    },
+    {
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-product-layout",
+      "value": "خيارات هذه المجموعة تخصّ صفحة المنتج وحدها: ترتيب الصور، وما يُعرض بعد منطقة الشراء. الألوان والخطوط والاستدارة والمسافات تتبع إعدادات المتجر العامة، ولا تتكرّر هنا."
+    },
+    {
+      "id": "product_gallery_layout",
+      "type": "items",
+      "format": "dropdown-list",
+      "label": "تخطيط صور المنتج",
+      "description": "تحت الصورة: شريط المصغّرات أسفل المعرض (الافتراضي). بجانب الصورة: شريط رأسي على يمين المعرض في الشاشات الكبيرة. بلا مصغّرات: المعرض بنقاط فقط، وهو الأنسب لمنتج بصورتين أو ثلاث.",
+      "labelHTML": null,
+      "icon": "sicon-list",
+      "selected": [
+        {
+          "label": "مصغّرات تحت الصورة",
+          "value": "under",
+          "key": "pp-gl-under"
+        }
+      ],
+      "options": [
+        {
+          "label": "مصغّرات تحت الصورة",
+          "value": "under",
+          "key": "pp-gl-under"
+        },
+        {
+          "label": "مصغّرات بجانب الصورة",
+          "value": "side",
+          "key": "pp-gl-side"
+        },
+        {
+          "label": "بلا مصغّرات (نقاط فقط)",
+          "value": "dots",
+          "key": "pp-gl-dots"
+        }
+      ],
+      "source": "Manual",
+      "required": true
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "عدّاد الصور",
+      "description": "رقم صغير فوق الصورة يبيّن موضعها من المجموعة، مثل «٣ / ٧». يظهر فقط عندما يكون للمنتج أكثر من صورة واحدة.",
+      "id": "product_gallery_counter",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "شارة نسبة الخصم",
+      "description": "شريحة بجانب السعر تعرض مقدار التخفيض، مثل «خصم ٢٢٪». تُحسب من سعر المنتج قبل الخصم وبعده، ولا تظهر إن لم يكن هناك خصم حقيقي.",
+      "id": "product_show_discount_chip",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "number",
+      "icon": "sicon-tag",
+      "label": "أقصى عدد للشارات",
+      "description": "أعلى عدد من الشارات يُسمح بعرضه فوق اسم المنتج (حالة التوفر، الطلب المسبق، الخصم). الاسم والسعر هما الأهم، فما زاد على الحد يُخفى بدل أن يزاحمهما. صفر يخفيها كلها.",
+      "id": "product_badges_max",
+      "format": "integer",
+      "required": false,
+      "value": 2,
+      "minimum": 0,
+      "maximum": 3,
+      "step": 1
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "قسم التوصيل والخدمات",
+      "description": "سطور قصيرة تحت منطقة الشراء: التوصيل، الاستلام من الفرع، الدفع عند الاستلام، وحالة التوفر. كل سطر يظهر فقط إذا كانت بيانات المنتج أو المتجر تؤكّده — لا تُكتب وعود من عندنا.",
+      "id": "product_show_trust",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "id": "product_details_mode",
+      "type": "items",
+      "format": "dropdown-list",
+      "label": "عرض الوصف والمواصفات",
+      "description": "أكورديون: الوصف يُطوى والمواصفات تُفتح مجموعةً مجموعة. تبويبات: زرّان فقط — «الوصف» و«المواصفات» — ويُعرض أحدهما في كل مرة. كلاهما يُبنى من الوصف والمواصفات الموجودة فعلًا، ولا يضيف قسمًا فارغًا.",
+      "labelHTML": null,
+      "icon": "sicon-list",
+      "selected": [
+        {
+          "label": "أكورديون",
+          "value": "accordion",
+          "key": "pp-dm-accordion"
+        }
+      ],
+      "options": [
+        {
+          "label": "أكورديون",
+          "value": "accordion",
+          "key": "pp-dm-accordion"
+        },
+        {
+          "label": "تبويبات",
+          "value": "tabs",
+          "key": "pp-dm-tabs"
+        }
+      ],
+      "source": "Manual",
+      "required": true
+    },
+    {
+      "id": "product_related_source",
+      "type": "items",
+      "format": "dropdown-list",
+      "label": "مصدر المنتجات المرتبطة",
+      "description": "منتجات مشابهة: ما تعتبره سلة مرتبطًا بهذا المنتج (الافتراضي). شوهدت مؤخرًا: سجل الزائر نفسه. الأكثر مبيعًا: من المتجر. من نفس العلامة: منتجات تحمل علامة هذا المنتج. القسم يختفي إن لم تُرجع القائمة شيئًا.",
+      "labelHTML": null,
+      "icon": "sicon-list",
+      "selected": [
+        {
+          "label": "منتجات مشابهة",
+          "value": "related",
+          "key": "pp-rs-related"
+        }
+      ],
+      "options": [
+        {
+          "label": "منتجات مشابهة",
+          "value": "related",
+          "key": "pp-rs-related"
+        },
+        {
+          "label": "شوهدت مؤخرًا",
+          "value": "recently",
+          "key": "pp-rs-recently"
+        },
+        {
+          "label": "الأكثر مبيعًا",
+          "value": "best_selling",
+          "key": "pp-rs-best"
+        },
+        {
+          "label": "من نفس العلامة",
+          "value": "brand",
+          "key": "pp-rs-brand"
+        }
+      ],
+      "source": "Manual",
+      "required": true
+    },
+    {
       "id": "static-title-cart",
       "type": "static",
       "format": "title",
       "value": "السلة",
+      "variant": "h4"
+    },
+    {
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-cart",
+      "value": "طريقة فتح السلة وطريقة إخبار الزائر بما حدث. كلاهما سلوك، لا مظهر."
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-cart-drawer",
+      "value": "درج السلة · JS",
       "variant": "h6"
     },
     {
@@ -3555,6 +4776,13 @@
       "required": false,
       "value": true,
       "selected": true
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-cart-feedback",
+      "value": "التنبيهات · JS",
+      "variant": "h6"
     },
     {
       "type": "boolean",
@@ -3578,14 +4806,21 @@
       "id": "static-title-homepage",
       "type": "static",
       "format": "title",
-      "value": "بلوكات محددة",
-      "variant": "h6"
+      "value": "إعدادات بلوكات الرئيسية",
+      "variant": "h4"
     },
     {
       "type": "static",
       "format": "description",
       "id": "static-desc-home-blocks",
-      "value": "هذه الإعدادات لا تخصّ المتجر كله: كل واحد منها يخصّ بلوكًا واحدًا في الصفحة الرئيسية، وُضعت هنا لأنها كانت في قائمة الإعدادات العامة. تغييرها لا يمسّ أي بلوك آخر."
+      "value": "كل واحد يخصّ بلوكًا واحدًا في الصفحة الرئيسية، وُضع هنا لأنه كان في قائمة الإعدادات العامة. تغييره لا يمسّ بلوكًا آخر."
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-home-media",
+      "value": "صور البلوكات · CSS",
+      "variant": "h6"
     },
     {
       "id": "squar_photo_bg_image_size",
@@ -3618,6 +4853,13 @@
       "required": true
     },
     {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-home-layout",
+      "value": "بنية البلوكات · HTML",
+      "variant": "h6"
+    },
+    {
       "type": "boolean",
       "icon": "sicon-toggle-off",
       "label": "كروت عمودية في «المنتجات الثابتة»",
@@ -3627,6 +4869,13 @@
       "required": false,
       "value": false,
       "selected": false
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-home-actions",
+      "value": "أزرار البلوكات · JS",
+      "variant": "h6"
     },
     {
       "type": "boolean",
@@ -3642,13 +4891,55 @@
       "format": "title",
       "id": "static-label4",
       "value": "الفوتر",
+      "variant": "h4"
+    },
+    {
+      "type": "static",
+      "format": "description",
+      "id": "static-desc-footer",
+      "value": "كل إعدادات الفوتر في مكان واحد: التوزيع، والسطح والحبر، والمساحات، والتفاصيل. القيم الافتراضية تعني وراثة تصميم المتجر، ولون الفوتر مستقل عن الوضع الليلي للزائر."
+    },
+    {
+      "type": "static",
+      "format": "title",
+      "id": "static-title-footer-settings",
+      "value": "الإعدادات · CSS",
       "variant": "h6"
+    },
+    {
+      "id": "footer_layout",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-layout-01",
+      "label": "توزيع الفوتر",
+      "description": "أعمدة: ثلاثة أعمدة (الروابط، البراند، التطبيقات) فوق شريط قنوات التواصل، وهو توزيع التصميم. توسيط: كل المحتوى في عمود واحد ضيق في المنتصف.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "أعمدة (Columns)",
+          "value": "columns",
+          "key": "footer-layout-columns"
+        }
+      ],
+      "options": [
+        {
+          "label": "أعمدة (Columns)",
+          "value": "columns",
+          "key": "footer-layout-columns"
+        },
+        {
+          "label": "توسيط (Centered)",
+          "value": "centered",
+          "key": "footer-layout-centered"
+        }
+      ]
     },
     {
       "type": "boolean",
       "icon": "sicon-toggle-off",
       "label": "خلفية الفوتر داكنة",
-      "description": "يجعل الفوتر داكنًا في الوضعين النهاري والليلي. إيقافه يجعله فاتحًا.",
+      "description": "يجعل الفوتر داكنًا في الوضعين النهاري والليلي. إيقافه يجعله فاتحًا. هذا اختيار لون للفوتر وحده، وليس الوضع الليلي للمتجر.",
       "id": "footer_is_dark",
       "format": "switch",
       "required": false,
@@ -3656,11 +4947,254 @@
       "selected": true
     },
     {
-      "type": "static",
-      "format": "title",
-      "id": "static-title-scroll-reveal",
-      "value": "حركة الظهور أثناء التمرير",
-      "variant": "h6"
+      "type": "string",
+      "format": "color",
+      "id": "footer_surface_dark",
+      "label": "لون سطح الفوتر الداكن",
+      "description": "لون الخلفية عندما يكون الفوتر داكنًا. القيمة المعروضة هي لون تصميم الفوتر (‎#0E0F0F)؛ أي تغيير هو تجاوز للفوتر وحده، والعودة إليه تُعيد وراثة اللون.",
+      "value": "#0e0f0f",
+      "required": false
+    },
+    {
+      "type": "string",
+      "format": "color",
+      "id": "footer_surface_light",
+      "label": "لون سطح الفوتر الفاتح",
+      "description": "لون الخلفية عندما يكون الفوتر فاتحًا. القيمة المعروضة هي لون تصميم الفوتر الفاتح (أبيض)؛ أي تغيير هو تجاوز للفوتر وحده، والعودة إليه تُعيد وراثة اللون.",
+      "value": "#ffffff",
+      "required": false
+    },
+    {
+      "type": "string",
+      "format": "color",
+      "id": "footer_text_color_dark",
+      "label": "لون نص الفوتر الداكن",
+      "description": "لون العناوين والروابط على السطح الداكن. افتراض التصميم أبيض؛ وأي لون لا يقرأ بتباين ٤٫٥:١ على السطح يُستبدل بحبر متباين.",
+      "value": "#ffffff",
+      "required": false
+    },
+    {
+      "type": "string",
+      "format": "color",
+      "id": "footer_text_color_light",
+      "label": "لون نص الفوتر الفاتح",
+      "description": "لون العناوين والروابط على السطح الفاتح. افتراض التصميم ‎#111827؛ وأي لون لا يقرأ بتباين ٤٫٥:١ على السطح يُستبدل بحبر متباين.",
+      "value": "#111827",
+      "required": false
+    },
+    {
+      "id": "footer_gap",
+      "type": "number",
+      "format": "integer",
+      "icon": "sicon-spacing",
+      "label": "المسافة بين أعمدة الفوتر",
+      "description": "فراغ واحد بين الأعمدة الثلاثة، وبين عناصر العمود نفسه. من ١٦ إلى ٨٠ بكسل، والتصميم ٢٤ — أقل من ذلك تتلاصق الأعمدة — ويُضاعَف مع كثافة المساحات العامة في المتجر.",
+      "value": 24,
+      "required": false
+    },
+    {
+      "id": "footer_padding_y",
+      "type": "number",
+      "format": "integer",
+      "icon": "sicon-spacing",
+      "label": "حشو الفوتر عموديًا",
+      "description": "المسافة فوق محتوى الفوتر وتحته قبل شريط الحقوق. من ٤٠ إلى ١٢٠ بكسل — أقل من ذلك يفقد الفوتر تنفّسه — ويُضاعَف مع كثافة المساحات العامة في المتجر.",
+      "value": 64,
+      "required": false
+    },
+    {
+      "id": "footer_max_width",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-width",
+      "label": "عرض محتوى الفوتر",
+      "description": "عرض العمود الأقصى داخل الفوتر. ١٤٤٠ بكسل هو عرض التصميم؛ الاختيارات الأضيق تجمع المحتوى والأوسع تتركه يتنفّس على الشاشات الكبيرة.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "١٤٤٠ بكسل",
+          "value": "1440",
+          "key": "footer-max-1440"
+        }
+      ],
+      "options": [
+        {
+          "label": "١٠٨٠ بكسل",
+          "value": "1080",
+          "key": "footer-max-1080"
+        },
+        {
+          "label": "١٢٨٠ بكسل",
+          "value": "1280",
+          "key": "footer-max-1280"
+        },
+        {
+          "label": "١٤٤٠ بكسل",
+          "value": "1440",
+          "key": "footer-max-1440"
+        }
+      ]
+    },
+    {
+      "id": "footer_radius",
+      "type": "items",
+      "format": "dropdown-list",
+      "icon": "sicon-border-radius",
+      "label": "استدارة عناصر الفوتر",
+      "description": "زوايا أيقونات التواصل الاجتماعي وأيقونات التواصل وشارات الدفع والثقة. «وراثة من المتجر» تتبع استدارة البطاقات، وأي رقم يتجاوزها للفوتر وحده.",
+      "source": "Manual",
+      "required": false,
+      "selected": [
+        {
+          "label": "وراثة من المتجر",
+          "value": "inherit",
+          "key": "footer-radius-inherit"
+        }
+      ],
+      "options": [
+        {
+          "label": "وراثة من المتجر",
+          "value": "inherit",
+          "key": "footer-radius-inherit"
+        },
+        {
+          "label": "حادة (0)",
+          "value": "0",
+          "key": "footer-radius-0"
+        },
+        {
+          "label": "٨ بكسل",
+          "value": "8",
+          "key": "footer-radius-8"
+        },
+        {
+          "label": "١٢ بكسل",
+          "value": "12",
+          "key": "footer-radius-12"
+        },
+        {
+          "label": "١٨ بكسل",
+          "value": "18",
+          "key": "footer-radius-18"
+        }
+      ]
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "شارة الرقم الضريبي",
+      "description": "تظهر تلقائيًا عندما يكون للمتجر رقم ضريبي مسجّل في لوحة سلة، ومثلها شهادة الضريبة إن رُفعت هناك. إيقافها يخفيها من الفوتر وحده ولا يمسح الرقم.",
+      "id": "footer_show_tax",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "string",
+      "icon": "sicon-note",
+      "label": "رقم ضريبي للفوتر",
+      "description": "اتركه فارغًا ليُستخدم الرقم المسجّل في لوحة سلة — وهو المرجع في المتجر الحقيقي. اكتبه هنا فقط إن كانت بيانات المنصة لا تحمل رقمًا بعد (متجر معاينة أو تاجر لم يسجّله)، فيظهر بدلًا منها.",
+      "id": "footer_tax_number",
+      "format": "text",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "footer_show_tax",
+          "operation": "=",
+          "value": true
+        }
+      ],
+      "placeholder": "310000000000003"
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "شارة منصة الأعمال",
+      "description": "تظهر عندما يكون المتجر موثّقًا في منصة الأعمال (SBC) وله رقم شهادة، وتفتح صفحة التحقق عند الضغط. إيقافها يخفيها من الفوتر وحده.",
+      "id": "footer_show_sbc",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "string",
+      "icon": "sicon-check-circle",
+      "label": "رقم شهادة منصة الأعمال",
+      "description": "اتركه فارغًا ليُستخدم رقم الشهادة المسجّل في لوحة سلة. اكتبه هنا فقط لمعاينة الشارة أو لمتجر لم يكمل التوثيق؛ الرابط يفتح صفحة التحقق في منصة الأعمال.",
+      "id": "footer_sbc_id",
+      "format": "text",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "footer_show_sbc",
+          "operation": "=",
+          "value": true
+        }
+      ],
+      "placeholder": "1010000000"
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "شريط النشرة البريدية",
+      "description": "شريط أعلى الفوتر: جملة قصيرة وحقل بريد. سلة لا توفّر اشتراكًا في النشرة من المتجر، لذلك يظهر الشريط فقط بعد وضع رابط نموذج الاشتراك أدناه؛ بدونه يُخفى كاملًا.",
+      "id": "footer_show_newsletter",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
+    },
+    {
+      "type": "string",
+      "icon": "sicon-note",
+      "label": "نص شريط النشرة",
+      "description": "الجملة التي تظهر بجانب حقل البريد. اتركها فارغة ليُستخدم نص الثيم المترجم: «اشترك في النشرة البريدية الآن واحصل على خصومات رائعة».",
+      "id": "footer_newsletter_title",
+      "format": "text",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "footer_show_newsletter",
+          "operation": "=",
+          "value": true
+        }
+      ],
+      "placeholder": "اشترك في النشرة البريدية الآن واحصل على خصومات رائعة"
+    },
+    {
+      "type": "string",
+      "icon": "sicon-link",
+      "label": "رابط نموذج الاشتراك",
+      "description": "رابط https الذي يُرسل إليه النموذج — رابط نموذج Mailchimp أو أي جامع بريد. بدونه لا يظهر الشريط أصلًا، لأن حقلًا لا يُرسل إلى شيء أسوأ من غيابه. يُفتح الاشتراك في تبويب جديد.",
+      "id": "footer_newsletter_action",
+      "format": "text",
+      "required": false,
+      "value": "",
+      "conditions": [
+        {
+          "id": "footer_show_newsletter",
+          "operation": "=",
+          "value": true
+        }
+      ],
+      "placeholder": "https://…list-manage.com/subscribe/post?u=…&id=…"
+    },
+    {
+      "type": "boolean",
+      "icon": "sicon-toggle-off",
+      "label": "تهدئة شارات الفوتر",
+      "description": "يُخفض شفافية شارات الدفع والتطبيقات والثقة حتى يمرّ المؤشر فوقها، فتبقى ألوانها دون أن تزاحم نص الفوتر. إيقافه يُبقيها بمظهرها الكامل دائمًا.",
+      "id": "footer_quiet_badges",
+      "format": "switch",
+      "required": false,
+      "value": true,
+      "selected": true
     }
   ],
   "components": [

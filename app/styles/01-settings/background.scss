@@ -1,0 +1,167 @@
+/* ==========================================================================
+   THE PAGE BACKGROUND LAYER
+
+   A background is a TYPE, not a colour. `storeBackground.ts` composes the CSS
+   string for the chosen type; this file paints it, and nothing else does.
+
+   WHY A LAYER AND NOT `body { background-image }`
+   -----------------------------------------------
+   `body` is painted from `--bg-store`, and a `background-attachment: fixed`
+   image on it is broken on iOS (it scrolls, or repaints the whole page per
+   frame). A fixed layer is the same visual result with none of that: the
+   compositor keeps one plane, the page scrolls over it, and the layer costs
+   nothing while off-screen because it never leaves the viewport.
+
+   WHY THE TWO MODES ARE MAPPED HERE AND NOT INLINE
+   ------------------------------------------------
+   The layer's media is a composed string — `linear-gradient(…)`, `url(…)`, a
+   pattern. Night is a VISITOR state (`html.dark`), and an inline declaration on
+   `<html>` out-ranks every stylesheet rule, so a day string written inline
+   could never be replaced by its night face. The `--gs-bg-media-day` /
+   `-night` pair is emitted by `globalVars()` and picked here, exactly the way
+   the palette bridge picks its own faces.
+
+   An untouched store emits none of these variables: `var(--gs-bg-media-day,
+   none)` resolves to `none`, and the layer paints nothing. There is no
+   `.store-bg` element in the DOM at all in that case (see `StoreBackground`),
+   so this costs zero bytes of work, not just zero pixels.
+   ========================================================================== */
+
+html:not(.dark) {
+  --bg-media: var(--gs-bg-media-day, none);
+  --bg-media-scrim: var(--gs-bg-scrim, transparent);
+}
+
+html.dark {
+  --bg-media: var(--gs-bg-media-night, none);
+  --bg-media-scrim: var(--gs-bg-scrim-night, transparent);
+}
+
+/* The layer itself. `z-index: -1` puts it under every in-flow box but above the
+   canvas, which is exactly where a page background belongs — the same place the
+   browser paints `body`'s own colour. */
+.store-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image: var(--bg-media, none);
+  background-size: var(--gs-bg-media-size, cover);
+  background-position: var(--gs-bg-media-position, center);
+  background-repeat: var(--gs-bg-media-repeat, no-repeat);
+}
+
+/* The two element-based types. `object-fit: cover` is the video's equivalent of
+   `background-size: cover`; without it a 16:9 clip letterboxes on a tall phone
+   and the page shows a band of canvas above and below it. */
+.store-bg__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+/* The veil. It sits above the media and below the page, so text contrast is a
+   property of the background, not of every block that happens to sit on it. */
+.store-bg__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-media-scrim, transparent);
+}
+
+/* THE STRUCTURAL HALF, AND THE ONE NOBODY WOULD GUESS
+   --------------------------------------------------
+   `.app-inner` is an opaque sheet that covers the viewport. Every media
+   background is invisible behind it until that sheet is transparent, which is
+   why the attribute exists at all: `data-bg-media` is emitted only when a media
+   type is actually usable, so an untouched store keeps its opaque shell and its
+   exact current rendering.
+
+   TWO selectors, not one. The night face of the shell is `html.dark .app-inner`
+   (0,2,1); a bare `html[data-bg-media] .app-inner` is the same weight and would
+   lose on source order alone, leaving a dark store with the layer painted and
+   never seen. The night selector is one class heavier (0,3,1) and wins on
+   specificity — no `!important`, and nothing else in the sheet has to move.
+
+   `background-color` and not `background`: the element may carry its own image
+   in future, and this rule only removes the paint that hides the layer. */
+html[data-bg-media] .app-inner,
+html.dark[data-bg-media] .app-inner {
+  background-color: transparent;
+}
+
+/* THE GUTTER — measured, not guessed
+   ----------------------------------
+   `app.css` reserves the viewport scrollbar gutter (`html { scrollbar-gutter:
+   stable }`) so opening a drawer never shifts the page. A `position: fixed` box
+   is CLIPPED to the scrollport, which is that gutter narrower than the viewport
+   — verified by reading pixels out of a screenshot: the layer's box ended at
+   640 while the last ~15px of the page stayed canvas-coloured.
+
+   Nothing on the layer can paint there. The only surface that reaches the
+   gutter is the page itself, so the page is painted with its own colour and
+   `body` stops painting over it. Without this the band was WHITE regardless of
+   the image — the one thing that must never show through a background the
+   merchant chose.
+
+   Night uses the SHELL, not `--surface-1`: a merchant recolouring the panels
+   must not recolour the letterbox beside a `contain` image. The literal is the
+   night shell the theme ships, so an untouched store paints the same byte as
+   before; a flat background colour still wins through `--gs-shell-night`.
+
+   `body` is made transparent only under the attribute, and only because its
+   background would otherwise paint as a box ABOVE a negative `z-index` child
+   and hide the layer entirely. An untouched store matches neither selector. */
+html[data-bg-media] {
+  background-color: var(--bg-store);
+}
+
+html.dark[data-bg-media] {
+  background-color: var(--gs-shell-night, #141923);
+}
+
+/* TWO selectors, not one — the same reason as `.app-inner` above, and measured
+   the same way. `02-generic/dark.scss` carries `html.dark body { background:
+   var(--bg-page) }`, which is `(0,1,2)` — exactly the weight of
+   `html[data-bg-media] body` — and that file is imported LATER, so the night
+   rule won on source order and repainted `body` opaque. Effect: every media
+   background was invisible in night mode while working by day (pixel diff:
+   hiding body's paint changed 65% of the viewport). The night selector is one
+   attribute heavier `(0,2,2)` and wins on specificity — no `!important`. */
+html[data-bg-media] body,
+html.dark[data-bg-media] body {
+  background-color: transparent;
+}
+
+/* The canvas is the fallback UNDER the layer. When a media type is chosen the
+   merchant may also have picked a flat colour for the type they moved away
+   from; the layer covers it, and the colour still paints during the first
+   frame before the image decodes — which is better than white. */
+
+/* A background video is decorative: it must not move for a visitor who asked
+   for stillness, and it must not play for a merchant who switched motion off
+   for the whole store. The element is hidden rather than paused so the poster
+   (or the canvas) shows through in the same place. */
+@media (prefers-reduced-motion: reduce) {
+  .store-bg__video {
+    display: none;
+  }
+}
+
+html[data-reduce-motion='1'] .store-bg__video {
+  display: none;
+}
+
+/* "Desktop only" is a CSS decision, not a JavaScript one: the element is
+   rendered on both, and the small-screen rule hides it while the poster (which
+   is the layer's own image) keeps painting. Doing it in JS would mean the
+   server could not render the same markup for both, and the first frame would
+   differ between SSR and hydration. */
+@media (max-width: 1023px) {
+  .store-bg[data-bg-devices='desktop'] .store-bg__video {
+    display: none;
+  }
+}

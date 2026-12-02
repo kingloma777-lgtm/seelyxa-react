@@ -3,10 +3,13 @@ import type { KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '@salla.sa/twilight-theme-engine/i18n';
 import type { ProductImage } from '@salla.sa/twilight-theme-engine/types';
+import { ArrowLeftIcon, ArrowRightIcon } from '../icons';
 
 /**
  * The card's image gallery: every photo the product has, swipeable, with the
- * dots the reference design puts between the picture and the name.
+ * dots on the photo and a pair of small arrows at its sides. The arrows use the
+ * same `goTo` as the dots, so touch, keyboard and mouse all land on the same
+ * slide.
  *
  * Two portals, because neither host is ours:
  *
@@ -15,13 +18,12 @@ import type { ProductImage } from '@salla.sa/twilight-theme-engine/types';
  *   picture clickable — a sibling track would leave a dead rectangle where the
  *   product photo is. The engine's own `<img>` is hidden (not removed) so the
  *   same photo is not decoded and announced twice.
- * - the **dots** go into the card's image plate, on top of the photo's bottom
- *   edge. They used to own a row in the content grid, which cost 11px of every
- *   card and pushed the name below the picture's own edge. They cannot go
- *   inside the track's anchor: buttons nested in a link are invalid, and the
- *   anchor swallows the drag. The plate is a plain `<div>`, so they are safe
- *   there. `content` stays as the fallback host for any other card that has no
- *   plate of its own.
+ * - the **dots and arrows** go into the card's image plate, over the photo.
+ *   They used to own a row in the content grid, which cost 11px of every card
+ *   and pushed the name below the picture's own edge. They cannot go inside
+ *   the track's anchor: buttons nested in a link are invalid, and the anchor
+ *   swallows the drag. The plate is a plain `<div>`, so they are safe there.
+ *   `content` stays as the fallback host for any card without its own plate.
  *
  * Swipe is native: `overflow-x: auto` + `scroll-snap-type: x mandatory` gives
  * touch dragging, momentum and snapping without a line of JavaScript. The only
@@ -137,6 +139,17 @@ export function ProductCardGallery({
     slide?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }, []);
 
+  /* The arrows are a mouse path to the same slide the dots and the swipe
+     already reach. Wrapping at both ends keeps the pair alive on a two-photo
+     product instead of leaving one dead control. The glyphs are mirrored in
+     CSS by `[dir='ltr']`; the card does not read direction in JavaScript. */
+  const step = useCallback(
+    (by: number) => {
+      goTo((index + by + count) % count);
+    },
+    [count, goTo, index]
+  );
+
   /* Roving tabindex — one tab stop per card, arrows to move between photos.
      Twenty cards × four dots would otherwise be eighty extra stops. */
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -172,6 +185,30 @@ export function ProductCardGallery({
         </div>,
         anchor
       )}
+
+      {count > 1 &&
+        dotsTarget &&
+        createPortal(
+          <div className="pc-card-arrows" role="group" aria-label={t('product_card.photos', 'صور المنتج')}>
+            <button
+              type="button"
+              className="pc-card-arrow pc-card-arrow--prev"
+              aria-label={t('product_card.prev_photo', 'الصورة السابقة')}
+              onClick={() => step(-1)}
+            >
+              <ArrowRightIcon aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="pc-card-arrow pc-card-arrow--next"
+              aria-label={t('product_card.next_photo', 'الصورة التالية')}
+              onClick={() => step(1)}
+            >
+              <ArrowLeftIcon aria-hidden="true" />
+            </button>
+          </div>,
+          dotsTarget
+        )}
 
       {count > 1 &&
         dotsTarget &&

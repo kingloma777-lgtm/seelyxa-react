@@ -64,7 +64,7 @@
 
 .s-product-card-content-pie-svg-bar {
   fill: none;
-  stroke: var(--color-primary);
+  stroke: var(--color-accent);
   stroke-dasharray: 100 100;
   stroke-dashoffset: 100;
 }
@@ -99,7 +99,7 @@
       fill: none;
 
       &.circle_bar {
-        stroke: var(--color-primary);
+        stroke: var(--color-accent);
         stroke-dasharray: 100 100;
         stroke-dashoffset: 100;
       }
@@ -115,13 +115,13 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    line-height: 1;
+    line-height: calc(1 * var(--line-scale, 1));
     font-size: var(--font-xsm);
 
     b {
       font-size: var(--font-md) !important;
       margin-bottom: 3px;
-      color: var(--color-primary);
+      color: var(--color-accent);
     }
   }
 }
@@ -265,66 +265,10 @@ salla-gifting {
   text-overflow: ellipsis;
 }
 
-/* Add to cart sticky bar */
-@media (max-width: 640px) {
-  .is-sticky-product-bar {
-    /* clear the sticky add-to-cart bar, which sits above the mobile bottom nav
-       (see `mobile-bottom-bar.scss`). More specific than that file's generic
-       `.app-inner` rule so it wins here.
-       190px = nav (52 content + 12 own gap) + 10 breathing room + this bar's own height. */
-    &.product-single .app-inner {
-      padding-bottom: calc(190px + var(--flow-safe-bottom));
-    }
-
-    .sticky-product-bar {
-      @apply flex flex-wrap flex-col gap-2.5 sm:gap-4 fixed z-[2] bottom-0 p-3 justify-between items-center shadow-[-1px_-2px_9px_0_rgba(0,0,0,0.05)] transition duration-700 delay-500 translate-y-100 opacity-0 ease-elastic;
-      /* Floats inset from the screen edges, matching the bottom nav's own
-         rounded pill (mobile-bottom-bar.scss) rather than running flush edge
-         to edge. */
-      left: 16px;
-      right: 16px;
-      width: auto;
-      @apply rounded;
-      /* nav (52 content + 12 own gap) + 10 breathing room above it */
-      bottom: calc(70px + var(--safe-bottom));
-
-      &__quantity,
-      salla-add-product-button {
-        @apply translate-y-5 opacity-0 transition duration-700 ease-elastic w-full;
-      }
-
-      &__price,
-      .form-label {
-        @apply hidden;
-      }
-
-      &__quantity {
-        salla-quantity-input {
-          @apply w-full;
-          .s-quantity-input-container {
-            @apply w-full;
-          }
-          .s-quantity-input-input {
-            @apply w-[80%];
-          }
-        }
-        @apply m-0 delay-[900ms];
-      }
-
-      salla-add-product-button {
-        @apply w-auto m-0 flex-1 delay-1000;
-      }
-
-      .hydrated & {
-        &,
-        &__quantity,
-        salla-add-product-button {
-          @apply translate-y-0 opacity-100;
-        }
-      }
-    }
-  }
-}
+/* Add to cart sticky bar — the bar, its slot and its floating state live in
+   `04-components/product-page.scss` (§5). It is no longer fixed from the first
+   paint: `AddToCartForm` observes the bar in its own place in the form and only
+   lets it leave the page once it has scrolled off the top. */
 
 // Tabs fix
 .s-tabs-header * {
@@ -517,7 +461,7 @@ salla-gifting {
     .details-slider .promotion-title {
       top: auto;
       bottom: 3rem;
-      font-size: 0.725rem;
+      font-size: calc(0.725rem * var(--type-scale, 1));
       padding: 0.25rem 0.5rem !important;
     }
 
@@ -614,7 +558,7 @@ salla-gifting {
     }
 
     i {
-      font-size: 1.15rem;
+      font-size: calc(1.15rem * var(--type-scale, 1));
     }
 
     /* The back glyph is drawn as the RTL arrow (`ArrowRightIcon`), because the

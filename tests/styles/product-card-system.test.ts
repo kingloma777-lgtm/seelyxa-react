@@ -30,6 +30,11 @@ import tailwindcss from 'tailwindcss';
  */
 
 const themeRoot = fileURLToPath(new URL('../../', import.meta.url));
+
+/* Font sizes and line heights are now declared through the global scales.
+   At the default multiplier each computes to the literal pinned below. */
+const typeScaled = (v: string) => `calc(${v} * var(--type-scale, 1))`;
+const lineScaled = (v: string) => `calc(${v} * var(--line-scale, 1))`;
 const tailwindConfig = createRequire(import.meta.url)(`${themeRoot}tailwind.config.cjs`);
 
 async function compile(file: string): Promise<Root> {
@@ -321,7 +326,7 @@ describe('the label is one grid, and both cards share its rows', () => {
      line and the price, so a stretched card grows air UNDER the text instead of
      between the name and what it costs. The last row is TWO columns: the figure
      opens it, the cart disc closes it. */
-  const ROWS = 'minmax(18px, auto) auto auto minmax(auto, 1fr) auto';
+  const ROWS = 'auto auto auto minmax(auto, 1fr) auto';
   /* the mega card's body is its own grid and still spends a row on its action */
   const MEGA_ROWS = 'minmax(18px, auto) auto auto minmax(auto, 1fr) auto auto';
 
@@ -355,14 +360,14 @@ describe('the label is one grid, and both cards share its rows', () => {
     );
   });
 
-  it('reserves the meta row so a row of cards shares one baseline', () => {
-    /* Measured, not guessed: a card with a brand started its name 18px lower
-       than a neighbour without one, and the grid read as a staircase. The row
-       is reserved by the TRACK, and the rail's own height is fixed to match —
-       a margin here and a track there would disagree the moment the rail's
-       font changes. */
+  it('does NOT reserve the meta row on the store card', () => {
+    /* The row used to hold 13px open for a product with neither a score nor a
+       maker, so an unreviewed catalogue wore a blank band above every name.
+       The label's grid is now exactly as tall as its content, and the PRICE
+       floor (not the rail) is what lines a row of cards up. The mega card is a
+       different surface and still reserves its own row. */
     const rail = baseDeclarations(card, '.s-product-card-vertical .s-product-card-rating');
-    expect(rail['min-height']).toBe('13px');
+    expect(rail['min-height']).toBeUndefined();
     expect(rail['margin']).toBe('0');
     expect(rail['grid-area']).toBe('meta');
 
@@ -572,8 +577,13 @@ describe('the two cart skins are exclusive, whichever ancestor declared them', (
 
     const bar = baseDeclarations(card, BAR_BTN);
     expect(bar['width']).toBe('100%');
-    expect(bar['height']).toBe('40px');
-    expect(bar['background']).toBe('var(--color-primary)');
+    /* the bar is the card's one action, so it is the largest target on it */
+    expect(bar['height']).toBe('44px');
+    /* the accent, not the raw engine colour: `--color-accent` is the one token
+       that resolves merchant accent → Salla colour → theme, so `global_accent_color`
+       reaches the card's own add-to-cart action. `-reverse` stays the engine's:
+       it is the ink drawn ON a primary fill, which the theme must not invent. */
+    expect(bar['background']).toBe('var(--color-accent)');
     expect(bar['color']).toBe('var(--color-primary-reverse)');
   });
 
@@ -603,7 +613,7 @@ describe('the two cart skins are exclusive, whichever ancestor declared them', (
        the disc's width */
     const btn = atRuleDeclarations(card, 'container', '(max-width: 190px)', BAR_BTN);
     expect(btn['width']).toBe('100%');
-    expect(btn['height']).toBe('36px');
+    expect(btn['height']).toBe('40px');
 
     const wrap = atRuleDeclarations(
       card,
@@ -710,7 +720,7 @@ describe('the badge is a system, not a shape', () => {
     const label = baseDeclarations(card, '.pc-badge');
     const padY = Number(/var\(--pc-tag-pad-y, (\d+(?:\.\d+)?)px\)/.exec(label['padding'] ?? '')?.[1]);
     const fontSize = Number(/var\(--pc-tag-fs, (\d+(?:\.\d+)?)px\)/.exec(label['font-size'] ?? '')?.[1]);
-    const lineHeight = Number(label['line-height']);
+    const lineHeight = Number(/calc\((\d+(?:\.\d+)?)/.exec(label['line-height'] ?? '')?.[1] ?? label['line-height']);
     expect([padY, fontSize, lineHeight]).toEqual([6, 10, 1.3]);
     const height = fontSize * lineHeight + padY * 2;
     expect(height).toBe(25);
@@ -955,7 +965,7 @@ describe('the photo keeps the shape the merchant chose', () => {
        monogram is a watermark sized by the CARD's width (`cqw`), so it holds
        its proportion at 130px and at 300px without a media query. */
     const mono = baseDeclarations(card, '.pc-monogram');
-    expect(mono['font-size']).toBe('30cqw');
+    expect(mono['font-size']).toBe(typeScaled('30cqw'));
     expect(mono['position']).toBe('absolute');
     /* it must never eat a click meant for the product link */
     expect(mono['pointer-events']).toBe('none');
@@ -1018,7 +1028,10 @@ describe('night mode repaints both surfaces from the same tokens', () => {
        carries the weight, and both together left the old price at ~33% alpha. */
     const span = baseDeclarations(card, '.s-product-card-vertical .s-product-card-sale-price span');
     expect(span['opacity']).toBe('1');
-    expect(span['color']).toBe('var(--pc-muted)');
+    /* a solid mix, not the muted token: 62% ink measured ~3.4:1 for the one
+       number a discount shopper compares, and 76% clears AA */
+    expect(span['color']).toBe('color-mix(in srgb, var(--pc-ink) 76%, var(--pc-bg))');
+    expect(span['font-size']).toBe(typeScaled('13px'));
   });
 
   it('sizes the currency glyph under the figure, so the money reads as one number', () => {

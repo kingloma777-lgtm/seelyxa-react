@@ -28,6 +28,7 @@ vi.mock('@salla.sa/twilight-components-react/slider', () => ({
 
 vi.mock('@salla.sa/twilight-components-react/social-share', () => ({
   SallaSocialShare: () => null,
+  SallaSocialShareCore: () => null,
 }));
 
 const product = {

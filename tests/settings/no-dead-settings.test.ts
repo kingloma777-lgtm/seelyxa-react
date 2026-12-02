@@ -41,7 +41,7 @@ const appText = sources(path.join(themeRoot, 'app'))
   .join('\n');
 
 /** The family prefixes the readers strip before looking the value up. */
-const FAMILY_PREFIXES = ['product_card_', 'global_', 'mega_card_'];
+const FAMILY_PREFIXES = ['product_card_', 'global_', 'mega_card_', 'product_'];
 
 /**
  * Settings the ENGINE reads itself. Each one is verified against the installed

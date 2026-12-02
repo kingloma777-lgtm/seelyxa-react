@@ -149,23 +149,23 @@
 
 .selia-card__title {
   margin: 0;
-  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  font-size: calc(clamp(1rem, 1.35vw, 1.2rem) * var(--type-scale, 1));
   font-weight: 650;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--line-scale, 1));
   color: var(--ink-1);
 }
 
 .selia-card__desc,
 .selia-card__meta {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  font-size: calc(0.9rem * var(--type-scale, 1));
+  line-height: calc(1.7 * var(--line-scale, 1));
   color: var(--ink-3);
   text-wrap: pretty;
 }
 
 .selia-card__meta {
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--type-scale, 1));
   opacity: 0.8;
 }
 
@@ -178,7 +178,7 @@
   border-radius: 999px;
   background: var(--card-accent, var(--selia-accent));
   color: #fff;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--type-scale, 1));
   font-weight: 600;
 }
 
@@ -187,7 +187,7 @@
   inset-block-start: 14px;
   inset-inline-end: 14px;
   z-index: 1;
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--type-scale, 1));
   color: var(--card-accent, var(--selia-accent));
 }
 
@@ -250,12 +250,12 @@
 }
 
 .selia-tiles__title {
-  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  font-size: calc(clamp(1rem, 1.6vw, 1.4rem) * var(--type-scale, 1));
   font-weight: 650;
 }
 
 .selia-tiles__subtitle {
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--type-scale, 1));
   opacity: 0.9;
 }
 
@@ -267,7 +267,7 @@
   border-radius: 999px;
   background: var(--selia-accent);
   color: #fff;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--type-scale, 1));
 }
 
 /* Circle links: the family whose images are round and whose captions sit
@@ -390,15 +390,15 @@
 
 .selia-slide__copy h3 {
   margin: 0 0 0.35em;
-  font-size: clamp(1.5rem, 3.4vw, 3rem);
+  font-size: calc(clamp(1.5rem, 3.4vw, 3rem) * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 1.2;
+  line-height: calc(1.2 * var(--line-scale, 1));
 }
 
 .selia-slide__copy p {
   margin: 0;
-  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
-  line-height: 1.7;
+  font-size: calc(clamp(0.9rem, 1.2vw, 1.1rem) * var(--type-scale, 1));
+  line-height: calc(1.7 * var(--line-scale, 1));
 }
 
 /* ── products ───────────────────────────────────────────────────────────── */
@@ -444,8 +444,8 @@
 .selia-promo__sub,
 .selia-promo__body {
   margin: 0 0 1em;
-  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
-  line-height: 1.85;
+  font-size: calc(clamp(0.95rem, 1.2vw, 1.1rem) * var(--type-scale, 1));
+  line-height: calc(1.85 * var(--line-scale, 1));
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -517,7 +517,7 @@
   border-radius: 10px;
   background: var(--surface-1, #fff);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  font-size: calc(clamp(1rem, 1.6vw, 1.35rem) * var(--type-scale, 1));
   font-weight: 700;
   text-align: center;
 }
@@ -594,7 +594,7 @@
   content: '+';
   float: inline-end;
   color: var(--selia-accent);
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--type-scale, 1));
 }
 
 .selia-accordion__item[open] .selia-accordion__question::after {
@@ -604,7 +604,7 @@
 .selia-accordion__answer {
   padding: 0 20px 20px;
   color: var(--ink-3);
-  line-height: 1.8;
+  line-height: calc(1.8 * var(--line-scale, 1));
 }
 
 .selia-ba {
@@ -659,7 +659,7 @@
   border-radius: 999px;
   background: rgb(0 0 0 / 60%);
   color: #fff;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--type-scale, 1));
 }
 
 .selia-ba__label--start { inset-inline-start: 12px; }
@@ -683,7 +683,7 @@
   display: inline-flex;
   gap: 2px;
   color: var(--line-2);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--type-scale, 1));
 }
 
 .selia-stars .is-filled {
@@ -725,7 +725,7 @@
   border-radius: 999px;
   background: rgb(0 0 0 / 60%);
   color: #fff;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--type-scale, 1));
 }
 
 .selia-hotspots__dot {
@@ -751,7 +751,7 @@
   padding: 0;
   list-style: none;
   color: var(--ink-3);
-  font-size: 0.88rem;
+  font-size: calc(0.88rem * var(--type-scale, 1));
 }
 
 .selia-detailed__ticker li {
@@ -952,7 +952,7 @@
   border-radius: 999px;
   color: var(--ink-2);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--type-scale, 1));
   font-weight: 700;
   transition: border-color 0.2s, color 0.2s;
 }
@@ -1035,9 +1035,9 @@
   min-height: 40px;
   color: var(--ink-1);
   text-decoration: none;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 20px;
+  line-height: calc(20px * var(--line-scale, 1));
   transition: color 0.2s;
 }
 
@@ -1055,15 +1055,15 @@
 
 .selia-vcard__now {
   color: var(--ink-1);
-  font-size: 18px;
+  font-size: calc(18px * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 28px;
+  line-height: calc(28px * var(--line-scale, 1));
 }
 
 .selia-vcard__compare {
   color: var(--ink-3);
-  font-size: 14px;
-  line-height: 28px;
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(28px * var(--line-scale, 1));
 }
 
 .selia-vcard__add {
@@ -1082,7 +1082,7 @@
   border-radius: 12px;
   background: var(--selia-accent);
   color: #fff;
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale, 1));
   font-weight: 700;
   line-height: normal;
   transition: filter 0.2s;
@@ -1125,12 +1125,12 @@
 
   .selia-vcard__name {
     min-height: 36px;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: calc(13px * var(--type-scale, 1));
+    line-height: calc(18px * var(--line-scale, 1));
   }
 
   .selia-vcard__now {
-    font-size: 16px;
+    font-size: calc(16px * var(--type-scale, 1));
   }
 
   .selia--product-videos .selia__head::after {
@@ -1166,7 +1166,7 @@
 
   .selia-clock__cell {
     min-width: 44px;
-    font-size: 0.95rem;
+    font-size: calc(0.95rem * var(--type-scale, 1));
   }
 
   .selia[data-compact_mobile='1'] .selia__inner {
@@ -1270,9 +1270,9 @@
   margin: 0;
   padding-inline-start: 32px;
   color: var(--pv-ink);
-  font-size: 18px;
+  font-size: calc(18px * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 21.6px;
+  line-height: calc(21.6px * var(--line-scale, 1));
 }
 
 .selia-reels__title::before {
@@ -1295,8 +1295,8 @@
   margin: 8px 0 0;
   padding-inline-start: 64px;
   color: var(--pv-muted);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: calc(14px * var(--type-scale, 1));
+  line-height: calc(20px * var(--line-scale, 1));
 }
 
 .selia-reels__nav {
@@ -1560,9 +1560,9 @@
   overflow: hidden;
   min-height: 0;
   color: var(--pv-glass-ink);
-  font-size: 12px;
+  font-size: calc(12px * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 16px;
+  line-height: calc(16px * var(--line-scale, 1));
   text-decoration: none;
 }
 
@@ -1574,8 +1574,8 @@
 .selia-vcard__note {
   margin: 0;
   color: var(--pv-glass-ink-soft);
-  font-size: 10px;
-  line-height: 16px;
+  font-size: calc(10px * var(--type-scale, 1));
+  line-height: calc(16px * var(--line-scale, 1));
 }
 
 .selia-vcard__price {
@@ -1592,15 +1592,15 @@
   align-items: center;
   gap: 2px;
   color: var(--pv-price);
-  font-size: 16px;
+  font-size: calc(16px * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 24px;
+  line-height: calc(24px * var(--line-scale, 1));
 }
 
 .selia-vcard__now .sicon-sar,
 .selia-vcard__compare .sicon-sar {
-  font-size: 12px;
-  line-height: 1;
+  font-size: calc(12px * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
 }
 
 .selia-vcard__compare {
@@ -1608,9 +1608,9 @@
   align-items: center;
   gap: 2px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 12px;
+  font-size: calc(12px * var(--type-scale, 1));
   font-weight: 500;
-  line-height: 16px;
+  line-height: calc(16px * var(--line-scale, 1));
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
@@ -1639,9 +1639,9 @@
   /* the store's primary may be a pale lime: the ink follows it instead of
      assuming white, exactly like the family's own buttons */
   color: color-contrast(var(--pv-accent) vs #fff, #17181c);
-  font-size: 14px;
+  font-size: calc(14px * var(--type-scale, 1));
   font-weight: 700;
-  line-height: 20px;
+  line-height: calc(20px * var(--line-scale, 1));
   transition: filter 0.3s, transform 0.3s, box-shadow 0.3s;
 }
 
@@ -1652,8 +1652,8 @@
 }
 
 .selia-vcard__add .s-button-element > i {
-  font-size: 16px;
-  line-height: 1;
+  font-size: calc(16px * var(--type-scale, 1));
+  line-height: calc(1 * var(--line-scale, 1));
 }
 
 /* the round control is icon-only; the label stays for screen readers */
@@ -1770,13 +1770,13 @@
 
   .selia-reels__title {
     padding-inline-start: 16px;
-    font-size: 16px;
+    font-size: calc(16px * var(--type-scale, 1));
   }
 
   .selia-reels__subtitle {
     padding-inline-start: 16px;
-    font-size: 12px;
-    line-height: 18px;
+    font-size: calc(12px * var(--type-scale, 1));
+    line-height: calc(18px * var(--line-scale, 1));
   }
 
   .selia-vcard__controls {
@@ -1792,22 +1792,22 @@
   }
 
   .selia-vcard__name {
-    font-size: 12px;
-    line-height: 15px;
+    font-size: calc(12px * var(--type-scale, 1));
+    line-height: calc(15px * var(--line-scale, 1));
   }
 
   .selia-vcard__note {
-    font-size: 9px;
-    line-height: 13px;
+    font-size: calc(9px * var(--type-scale, 1));
+    line-height: calc(13px * var(--line-scale, 1));
   }
 
   .selia-vcard__now {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: calc(14px * var(--type-scale, 1));
+    line-height: calc(20px * var(--line-scale, 1));
   }
 
   .selia-vcard__compare {
-    font-size: 11px;
+    font-size: calc(11px * var(--type-scale, 1));
   }
 
   .selia-vcard__add .s-button-element {
