@@ -92,6 +92,22 @@ describe('the DOM a background type produces', () => {
     expect(video?.hasAttribute('autoplay')).toBe(false);
   });
 
+  it('a YouTube link renders a player element instead of a dead <video>', () => {
+    const { container } = renderWith({
+      global_bg_type: 'video',
+      global_bg_video: 'www.youtube.com/watch?v=XTHsLFnWYFw',
+    });
+    const frame = container.querySelector('iframe');
+    expect(frame).not.toBeNull();
+    expect(frame?.className).toBe('store-bg__embed');
+    expect(frame?.getAttribute('src')).toContain('/embed/XTHsLFnWYFw');
+    expect(frame?.getAttribute('allow')).toContain('autoplay');
+    expect(frame?.getAttribute('tabindex')).toBe('-1');
+    /* No `<video>` at all: a YouTube page is not a file, and shipping one
+       beside the player would just be a second element that can never load. */
+    expect(container.querySelector('video')).toBeNull();
+  });
+
   it('the device gate is an attribute, so CSS can honour it without JS', () => {
     const desktop = renderWith({
       global_bg_type: 'video',

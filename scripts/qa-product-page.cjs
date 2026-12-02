@@ -5,6 +5,12 @@ const path = require('path');
 /* `scripts/dev-local.cjs` takes the first free port (5173 unless something else
    already holds it), so the QA run follows `QA_BASE` instead of hard-coding one. */
 const BASE = process.env.QA_BASE || 'http://localhost:5173/dev-vgckq3fssfhjewwi/ar';
+/* The preview store is in maintenance for a plain visitor, so the dev server
+   shows the maintenance page unless the request carries the merchant bypass it
+   prints above the store (`?utm_source=dashboard&identifier=<storeId>`). */
+const MERCHANT = process.env.QA_MERCHANT_ID;
+const asMerchant = (url) =>
+  MERCHANT ? `${url}${url.includes('?') ? '&' : '?'}utm_source=dashboard&identifier=${MERCHANT}` : url;
 const OUT = path.join(__dirname, '..', 'qa-shots');
 
 const NEUTRAL_CSS = `
@@ -57,10 +63,10 @@ async function findProduct(page) {
      newest IN-STOCK item, which on this preview store is a one-image product —
      no thumb strip, no counter). `QA_PRODUCT_ID=1303461379` is the nine-image
      chair the report's screenshots use. */
-  if (process.env.QA_PRODUCT_ID) return `${BASE}/-/p${process.env.QA_PRODUCT_ID}`;
+  if (process.env.QA_PRODUCT_ID) return asMerchant(`${BASE}/-/p${process.env.QA_PRODUCT_ID}`);
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.goto(asMerchant(BASE), { waitUntil: 'domcontentloaded', timeout: 45000 });
       break;
     } catch (error) {
       if (attempt === 3) throw error;
@@ -94,7 +100,7 @@ async function findProduct(page) {
       return null;
     })
     .catch(() => null);
-  if (id) return `${BASE}/-/p${id}`;
+  if (id) return asMerchant(`${BASE}/-/p${id}`);
 
   await page.waitForFunction(() => document.querySelectorAll('a[href]').length > 20, {
     timeout: 20000,

@@ -583,6 +583,15 @@ export function AddToCartForm({
           ref={optionsRef}
           options={JSON.stringify(product.options)}
           productId={product.id}
+          /* One choice renders as a row of buttons instead of a native
+             `<select>`, so the chosen size / colour is visible at a glance and
+             an out-of-stock value can read as disabled. This is the
+             component's own documented layout switch
+             (`/web-components/salla-product-options`), not a second selection
+             implementation: the component still owns the inputs, validation
+             and `options[...]` form names. Multiple-choice values stay as the
+             component's default list, where checkboxes are the honest control. */
+          config={JSON.stringify({ 'single-option': { type: 'button' } })}
         />
       )}
 

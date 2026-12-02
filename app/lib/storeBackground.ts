@@ -1,4 +1,5 @@
 import { isCssColor, isCssUrl } from './cssColor';
+import { parseSlideVideo, youtubeEmbedUrl } from './slideVideo';
 
 /**
  * The page background as a SYSTEM, not a colour.
@@ -110,7 +111,14 @@ export interface BgLayer {
   scrim: string;
   scrimNight: string;
   /** Set only for the two types that need an element. */
-  video: { src: string; poster: string; scrub: boolean } | null;
+  video: {
+    /** A file the browser plays itself. Empty when `embed` is set. */
+    src: string;
+    /** A player URL for a host that serves a page, not a file (YouTube). */
+    embed: string;
+    poster: string;
+    scrub: boolean;
+  } | null;
 }
 
 /** Types that paint through the layer (everything except the flat colour). */
@@ -122,6 +130,24 @@ export function isLayerType(type: BgType): boolean {
 export function isVideoType(type: BgType): type is 'video' | 'scroll' {
   return type === 'video' || type === 'scroll';
 }
+
+/**
+ * A pasted link that is missing its scheme.
+ *
+ * `www.youtube.com/watch?v=…` and `cdn.example.com/clip.mp4` are what a merchant
+ * copies out of an address bar or a CDN panel, and `new URL()` refuses both — so
+ * the value was dropped and the field looked dead. Prefixing `https://` is safe:
+ * whatever comes back still has to survive `parseSlideVideo`, which accepts only
+ * http(s), so a scheme-less `javascript:` cannot sneak through this.
+ */
+const withScheme = (value: string): string => {
+  const text = value.trim();
+  if (!text) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(text)) return text; // already has a scheme
+  if (text.startsWith('//')) return `https:${text}`; // protocol-relative
+  if (text.startsWith('/')) return text; // site-relative (the dev preview upload)
+  return `https://${text}`;
+};
 
 /** A repeating gradient needs its cycle in pixels: `100%` inside
  *  `repeating-linear-gradient` means "one full gradient box", which collapses
@@ -213,8 +239,30 @@ export function backgroundLayer(bg: BackgroundSettings): BgLayer | null {
     case 'scroll': {
       const src = bg.type === 'video' ? bg.video.src : bg.scroll.src;
       const poster = bg.type === 'video' ? bg.video.poster : bg.scroll.poster;
-      if (!isCssUrl(src)) return null;
       const overlay: BgOverlay = bg.type === 'video' ? bg.video.overlay : 'medium';
+
+      /* A YOUTUBE LINK IS NOT A VIDEO FILE
+         ----------------------------------
+         `www.youtube.com/watch?v=…` is an HTML page. Two things went wrong
+         before this: without a scheme the whole value failed `isCssUrl` and the
+         layer came back `null` — no element, no attribute, no variables, so the
+         merchant's choice produced literally nothing and said nothing; with
+         `https://` it passed and became `<video src="…youtube.com/watch…">`,
+         which no browser can decode, so the field looked accepted and never
+         played.
+
+         The theme already answers this for slides: `parseSlideVideo` reads a
+         YouTube link into an id, and `youtubeEmbedUrl` builds the muted,
+         looping, chrome-less player this background needs. The background was
+         simply the one caller that never asked. */
+      const normalised = withScheme(src);
+      const parsed = normalised.startsWith('/')
+        ? isCssUrl(normalised)
+          ? ({ kind: 'file', src: normalised } as const)
+          : null
+        : parseSlideVideo(normalised);
+      if (!parsed) return null;
+
       /* The poster is the LAYER's image, not the video's attribute: it has to
          keep painting when the video is hidden for reduced motion, when the
          browser refuses to autoplay, and during the seconds before the first
@@ -229,9 +277,13 @@ export function backgroundLayer(bg: BackgroundSettings): BgLayer | null {
         scrim: scrim(overlay),
         scrimNight: scrim(overlay, NIGHT_EXTRA),
         video: {
-          src: src.trim(),
+          src: parsed.kind === 'file' ? parsed.src : '',
+          embed: parsed.kind === 'youtube' ? youtubeEmbedUrl(parsed.id) : '',
           poster: isCssUrl(poster) ? poster.trim() : '',
-          scrub: bg.type === 'scroll',
+          /* A player owns its own timeline, so an embed can never be scrubbed.
+             The scroll type falls back to playing it as a loop rather than
+             painting a still frame that never moves. */
+          scrub: bg.type === 'scroll' && parsed.kind === 'file',
         },
       };
     }

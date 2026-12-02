@@ -523,6 +523,44 @@ salla-social-share.pp-tool {
   }
 }
 
+/* ---------- choice pills ----------
+   `salla-product-options` renders a single choice either as a native
+   `<select>` or — with the documented `config` switch this theme passes — as
+   a row of pills: `label > input[type=radio] + .s-product-options-grid-mode-span`
+   (read from the live DOM; the radio itself is the component's, invisible).
+   Its own sheet paints the border and the global radius, but it paints no
+   selected state at all, so the shopper cannot see which size is chosen.
+   Only the state is added here — the inputs, their `options[...]` names and
+   the component's selection logic are untouched.
+
+   The selected pill is the solid ink / surface pair (the same inversion the
+   chips use), not the accent: an accent that is a light yellow would need a
+   second "ink on accent" token to stay legible, and the store already has
+   this pair. */
+.s-product-options-grid-mode {
+  label {
+    cursor: pointer;
+  }
+
+  input:checked + .s-product-options-grid-mode-span {
+    background: var(--ink-1, #231f1e);
+    color: var(--surface-1, #fff);
+    border-color: var(--ink-1, #231f1e);
+  }
+
+  input:focus-visible + .s-product-options-grid-mode-span {
+    outline: 2px solid var(--color-accent, #231f1e);
+    outline-offset: 2px;
+  }
+
+  /* A choice the product cannot supply — the component's own `is_out` data. */
+  input:disabled + .s-product-options-grid-mode-span {
+    opacity: 0.45;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+}
+
 /* ---------- branch availability ---------- */
 
 .pp-availability {
@@ -826,6 +864,14 @@ salla-social-share.pp-tool {
 
 .sticky-product-bar__slot {
   position: relative;
+}
+
+/* In flow, this row is inside the buy area — the price is already the loudest
+   figure a few lines above it, so the bar prints its figure only when it is
+   floating over the page and the buy box is out of view. The quantity and the
+   buttons stay; only the repeated figure goes. */
+.sticky-product-bar[data-floating='0'] .sticky-product-bar__quantity .price-wrapper {
+  display: none;
 }
 
 /* A fixed child cannot escape a containing block created by an ancestor's

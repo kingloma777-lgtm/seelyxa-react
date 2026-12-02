@@ -177,6 +177,27 @@ describe('the layer', () => {
     expect(rule['object-fit']).toBe('cover');
     expect(rule.border).toBe('0');
   });
+
+  it('the embed covers the viewport by the 16:9 trick, since an iframe has no object-fit', () => {
+    const rule = declarations(background, '.store-bg__embed');
+    expect(rule.position).toBe('absolute');
+    expect(rule.border).toBe('0');
+    /* sized in vw/vh with the opposite minimum, centred, and cropped by the
+       layer's own `overflow: hidden` — the only way to "cover" a frame */
+    expect(rule.width).toBe('100vw');
+    expect(rule.height).toBe('56.25vw');
+    expect(rule['min-width']).toBe('177.78vh');
+    expect(rule['min-height']).toBe('100vh');
+    expect(rule.transform).toBe('translate(-50%, -50%)');
+    expect(declarations(background, '.store-bg')['overflow']).toBe('hidden');
+  });
+
+  it('reduced motion hides the embed as well as the clip', () => {
+    const css = background.replace(/\/\*[\s\S]*?\*\//g, '');
+    const motion = css.match(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\}/);
+    expect(motion?.[0]).toContain('.store-bg__embed');
+    expect(css).toMatch(/html\[data-reduce-motion=["']1["']\][^{]*\.store-bg__embed/);
+  });
 });
 
 describe('the areas that own their identity', () => {  for (const file of [

@@ -227,9 +227,47 @@ describe('video — source, poster, devices, overlay', () => {
     expect(l?.image).toBe('url("/reference/a.jpg")');
     expect(l?.video).toEqual({
       src: 'https://x.test/a.mp4',
+      embed: '',
       poster: '/reference/a.jpg',
       scrub: false,
     });
+  });
+
+  it('a pasted link with no scheme is accepted, not silently dropped', () => {
+    /* Measured on a real store: `www.youtube.com/watch?v=…` failed `isCssUrl`,
+       the layer came back `null`, and the merchant's choice produced no
+       element, no attribute and no variables — with nothing said about it. */
+    const l = layer({ global_bg_type: 'video', global_bg_video: 'cdn.x.test/a.mp4' });
+    expect(l?.video?.src).toBe('https://cdn.x.test/a.mp4');
+    expect(l?.video?.embed).toBe('');
+  });
+
+  it('a YouTube page link becomes a player, not a <video> it cannot decode', () => {
+    for (const link of [
+      'https://www.youtube.com/watch?v=XTHsLFnWYFw',
+      'www.youtube.com/watch?v=XTHsLFnWYFw',
+      'https://youtu.be/XTHsLFnWYFw',
+    ]) {
+      const l = layer({ global_bg_type: 'video', global_bg_video: link });
+      expect(l?.video?.src, link).toBe('');
+      expect(l?.video?.embed, link).toContain('youtube-nocookie.com/embed/XTHsLFnWYFw');
+    }
+  });
+
+  it('the embed is muted, looping and chrome-less — a background, not a player', () => {
+    const url = layer({ global_bg_type: 'video', global_bg_video: 'youtu.be/XTHsLFnWYFw' })
+      ?.video?.embed as string;
+    const params = new URL(url).searchParams;
+    expect(params.get('autoplay')).toBe('1');
+    expect(params.get('mute')).toBe('1');
+    expect(params.get('loop')).toBe('1');
+    expect(params.get('playlist')).toBe('XTHsLFnWYFw');
+    expect(params.get('controls')).toBe('0');
+  });
+
+  it('a YouTube channel is not a video and produces no layer', () => {
+    expect(layer({ global_bg_type: 'video', global_bg_video: 'https://youtube.com/@somechannel' }))
+      .toBeNull();
   });
 
   it('without a poster the layer image is none but the clip still ships', () => {
@@ -265,6 +303,19 @@ describe('scroll — the scrubbed clip', () => {
     expect(l?.video?.scrub).toBe(true);
     expect(l?.image).toBe('url("/reference/a.jpg")');
     expect(a(base)['data-bg-media']).toBe('scroll');
+  });
+
+  it('a YouTube source cannot be scrubbed, so it plays as a loop instead', () => {
+    /* A player owns its own timeline. Painting a still frame that never moves
+       would look more broken than an honest loop, and `scrub` would make the
+       component write `currentTime` on an element that is not a `<video>`. */
+    const l = layer({
+      global_bg_type: 'scroll',
+      global_bg_scroll_video: 'https://www.youtube.com/watch?v=XTHsLFnWYFw',
+    });
+    expect(l?.video?.scrub).toBe(false);
+    expect(l?.video?.src).toBe('');
+    expect(l?.video?.embed).toContain('/embed/XTHsLFnWYFw');
   });
 
   it('DOCUMENTED GAP: the scroll type has no overlay field and is pinned to medium', () => {

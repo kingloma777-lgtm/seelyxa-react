@@ -64,6 +64,25 @@ html.dark {
   border: 0;
 }
 
+/* A YouTube background is an IFRAME, and an iframe has no `object-fit` — the
+   property is ignored and the player letterboxes inside its own box. The
+   equivalent is the classic cover trick: give the frame the player's 16:9 shape
+   at a size that always covers the viewport, centre it, and let `.store-bg`'s
+   `overflow: hidden` crop whatever hangs over. `min-width`/`min-height` are in
+   the opposite unit on purpose, so one of the two always wins. */
+.store-bg__embed {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 56.25vw;
+  min-width: 177.78vh;
+  min-height: 100vh;
+  transform: translate(-50%, -50%);
+  border: 0;
+  pointer-events: none;
+}
+
 /* The veil. It sits above the media and below the page, so text contrast is a
    property of the background, not of every block that happens to sit on it. */
 .store-bg__scrim {
@@ -146,12 +165,14 @@ html.dark[data-bg-media] body {
    for the whole store. The element is hidden rather than paused so the poster
    (or the canvas) shows through in the same place. */
 @media (prefers-reduced-motion: reduce) {
-  .store-bg__video {
+  .store-bg__video,
+  .store-bg__embed {
     display: none;
   }
 }
 
-html[data-reduce-motion='1'] .store-bg__video {
+html[data-reduce-motion='1'] .store-bg__video,
+html[data-reduce-motion='1'] .store-bg__embed {
   display: none;
 }
 

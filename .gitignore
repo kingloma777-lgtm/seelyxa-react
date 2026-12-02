@@ -23,6 +23,14 @@ twilight.json.bak-*
 twilight.preview.layout-backup.json
 selia-product-videos-preview.html
 
-
 # dev-local.cjs temp fallback when the system drive is full
 .tmp/
+
+# Local build archives, QA captures and one-off probes — not theme source.
+.playwright-cli/
+_dist_prev_*/
+qa-shots/
+docs/qa/
+scripts/.tmp*
+public/__bg-test/
+nul

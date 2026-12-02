@@ -33,6 +33,7 @@ export function StoreBackground() {
      every render, so depending on `video` would restart playback whenever an
      unrelated context value changed. */
   const videoSrc = video?.src ?? '';
+  const embedSrc = video?.embed ?? '';
   const videoPoster = video?.poster ?? '';
   const videoDevices = background.video.devices;
 
@@ -164,7 +165,21 @@ export function StoreBackground() {
       }
       aria-hidden="true"
     >
-      {video ? (
+      {embedSrc ? (
+        /* A host that serves a page rather than a file. `<video>` can never
+           decode it, which is why this is an element of its own; the player
+           URL is already muted, looping and chrome-less (see
+           `youtubeEmbedUrl`), so it behaves like the `<video>` beside it. */
+        <iframe
+          className="store-bg__embed"
+          src={embedSrc}
+          title=""
+          tabIndex={-1}
+          aria-hidden="true"
+          allow="autoplay; encrypted-media"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : video ? (
         <video
           ref={videoRef}
           className="store-bg__video"
